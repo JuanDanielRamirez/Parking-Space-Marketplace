@@ -35,8 +35,8 @@ The following step should be performed by every student in the team, including t
 
    | Student  | Full Name            | SFSU Email            | GitHub Username      | Discord Username      |  Role(s)  | Contract Signed (Yes or No) |
    |:--------:|:--------------------:|:---------------------:|:--------------------:|:---------------------:|:---------:|:---------------------------:|
-   |    #1    |                      |                       |                      |                       | Team-lead |             No              |
-   |    #2    |                      |                       |                      |                       |           |             No              |
+   |    #1    |  Stella Parker    |  sparker11@sfsu.edu   | @whoIsStella         | latchkeykid           | Team-lead |             YES              |
+   |    #2    |  Stella Parker    |sparker11@sfsu.edu     | @whoIsStella         | latchkeykid           |GitHub Master |             Yes              |
    |    #3    |                      |                       |                      |                       |           |             No              |
    |    #4    |                      |                       |                      |                       |           |             No              |
    |    #5    |                      |                       |                      |                       |           |             No              |
