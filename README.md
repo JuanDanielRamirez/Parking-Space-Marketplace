@@ -38,7 +38,7 @@ The following step should be performed by every student in the team, including t
    |    #1    |  Stella Parker    |  sparker11@sfsu.edu   | @whoIsStella         | latchkeykid           | Team-lead/Backend-Lead |             YES              |
    |    #2    |  Stella Parker    |sparker11@sfsu.edu     | @whoIsStella         | latchkeykid           |GitHub Master/Scrum Master |             Yes              |
    |    #3    |  Nathaniel Moreno | nmoreno@sfsu.edu      |       @NateM03       | ba_daniels            |Database Administrator |             Yes    |
-   |    #4    | Fatma Almosawi    | falmosawi@sfsu.edu    | @fatma-al            | fatma.almosawi        |              |             YES              |
+   |    #4    | Fatma Almosawi    | falmosawi@sfsu.edu    | @fatma-al            | fatma.almosawi        |Scrum Master     |             YES              |
    |    #5    | Krishna Shenoy                     | 920875953@sfsu.edu                      | @krishs44                     | krishnashenoy_71520                      | Technical Writer          |             Yes              |
    |    #6    | Juan Daniel Ramirez | jramirez9@sfsu.edu | @JuanDanielRamirez | juanramirez_05991 | Frontend Lead |             YES             |
    |    #7    |  El Julianna Embalzado | eembalzado@mail.sfsu.edu | julianna-embalzado  |  jejemon6201    |  software architect         |         YES           |
