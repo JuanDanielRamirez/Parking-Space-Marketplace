@@ -40,7 +40,7 @@ The following step should be performed by every student in the team, including t
    |    #3    |  Nathaniel Moreno | nmoreno@sfsu.edu      |       @NateM03       | ba_daniels            |Database Administrator |             Yes    |
    |    #4    | Fatma Almosawi    | falmosawi@sfsu.edu    | @fatma-al            | fatma.almosawi        |              |             YES              |
    |    #5    | Krishna Shenoy                     | 920875953@sfsu.edu                      | @krishs44                     | krishnashenoy_71520                      | Technical Writer          |             Yes              |
-   |    #6    |                      |                       |                      |                       |           |             No              |
+   |    #6    | Juan Daniel Ramirez | jramirez9@sfsu.edu | @JuanDanielRamirez | juanramirez_05991 | Frontend Lead |             YES             |
    |    #7    |                      |                       |                      |                       |           |             No              |
 
    - A role, in this course, indicates the main responsibility each student will handle, but **EVERY STUDENT** must 
