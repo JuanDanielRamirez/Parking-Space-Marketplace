@@ -41,7 +41,7 @@ The following step should be performed by every student in the team, including t
    |    #4    | Fatma Almosawi    | falmosawi@sfsu.edu    | @fatma-al            | fatma.almosawi        |              |             YES              |
    |    #5    | Krishna Shenoy                     | 920875953@sfsu.edu                      | @krishs44                     | krishnashenoy_71520                      | Technical Writer          |             Yes              |
    |    #6    | Juan Daniel Ramirez | jramirez9@sfsu.edu | @JuanDanielRamirez | juanramirez_05991 | Frontend Lead |             YES             |
-   |    #7    |                      |                       |                      |                       |           |             No              |
+   |    #7    |  El Julianna Embalzado | eembalzado@mail.sfsu.edu | julianna-embalzado  |  jejemon6201    |  software architect         |         YES           |
 
    - A role, in this course, indicates the main responsibility each student will handle, but **EVERY STUDENT** must 
      contribute to **ALL** aspects of the project and documentation for this course.
