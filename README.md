@@ -65,7 +65,7 @@ project. It is crucial to ensure that the URL is always functional and accessibl
 
 
    |      Team Alias       |     Name of the Project     |     URL of the Project      | Decision-Making Policy (Consensus or Majority Rule) |
-   |:---------------------:|:---------------------------:|:---------------------------:|:---------------------------------------------------:|
+   |:The Fabulous Group:|:Parking Space Marketplace:|:---------------------------:|: Consensus :|
    |                       |            <br>             |            <br>             |           <br>                                      |
 
 
