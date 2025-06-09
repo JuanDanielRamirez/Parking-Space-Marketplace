@@ -63,10 +63,10 @@ The following step should be performed by every student in the team, including t
 **Important:** If the URL does not work at the time of testing, the team will receive no credit for the prototype or 
 project. It is crucial to ensure that the URL is always functional and accessible.
 
+| Team Alias           | Name of the Project         | URL of the Project         | Decision-Making Policy (Consensus or Majority Rule) |
+|----------------------|----------------------------|---------------------------|-----------------------------------------------------|
+| The Fabulous Group   | Parking Space Marketplace   |             | Consensus                                            |
 
-   |      Team Alias       |     Name of the Project     |     URL of the Project      | Decision-Making Policy (Consensus or Majority Rule) |
-   |:The Fabulous Group:|:Parking Space Marketplace:|:---------------------------:|: Consensus :|
-   |                       |            <br>             |            <br>             |           <br>                                      |
 
 
 **Important:** Remember to complete the copyright section at the bottom.
