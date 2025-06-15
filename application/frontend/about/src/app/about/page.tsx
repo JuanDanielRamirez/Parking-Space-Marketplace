@@ -1,5 +1,7 @@
 import Image from 'next/image'
 
+
+
 type TeamMember = {
   name: string
   roles: string[]
@@ -14,12 +16,12 @@ const team: TeamMember[] = [
     email: 'sparker11@sfsu.edu',
     image: '/team/boiler_plate_image.png',
   },
-  // {
-  //   name: 'human',
-  //   roles: ['Backend Developer'],
-  //   email: 'email',
-  //   image: 'GET AN IMAGE',
-  // },
+  {
+    name: 'Nathaniel Moreno',
+    roles: ['Database Administrator'],
+    email: 'nmoreno@sfsu.edu',
+    image: 'GET AN IMAGE',
+    },
   // {
   //   name: 'human',
   //   roles: ['job'],
