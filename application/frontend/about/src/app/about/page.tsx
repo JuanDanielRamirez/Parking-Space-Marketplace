@@ -14,12 +14,12 @@ const team: TeamMember[] = [
     email: 'sparker11@sfsu.edu',
     image: '/team/boiler_plate_image.png',
   },
-  // {
-  //   name: 'human',
-  //   roles: ['Backend Developer'],
-  //   email: 'email',
-  //   image: 'GET AN IMAGE',
-  // },
+   {
+    name: 'El Julianna Embalzado',
+    roles: ['Software Architect'],
+    email: 'eembalzado@mail.sfsu.edu',
+    image: '/team/EL.JPG',
+   },
   // {
   //   name: 'human',
   //   roles: ['job'],
