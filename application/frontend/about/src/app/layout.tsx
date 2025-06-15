@@ -27,8 +27,72 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        {/* Top Bar */}
+          <header className="bg-[#F3E9DC] text-[#8B4F23] font-sans uppercase tracking-widest text-sm sm:text-base flex justify-between items-center px-8 py-3 shadow-md mb-12">
+        <nav className="flex gap-4">
+          {[
+            "Rent a Lot",
+            "Lease Your Lot",
+            "Help",
+            "About Us",
+            "Payment Methods",
+            "Login",
+          ].map((item) => (
+            <a
+              key={item}
+              href={`/${item.toLowerCase().replace(/\s/g, "-")}`}
+              className="bg-[#E2C8A2] hover:bg-[#d4b78e] px-3 py-1 rounded-md shadow-sm transition-colors duration-200"
+            >
+              {item}
+            </a>
+          ))}
+        </nav>
+        <nav className="flex items-center gap-4">
+          <button aria-label="Search" className="text-[#8B4F23] hover:text-[#A56E3C] text-xl">
+            🔍
+          </button>
+          <button aria-label="Cart" className="text-[#8B4F23] hover:text-[#A56E3C] text-xl">
+            🛒
+          </button>
+        </nav>
+      </header>
+
+        {/* Main page content */}
+        <main>{children}</main>
+
+        {/* Bottom Bar */}
+        <footer className="flex justify-center gap-8 py-2 text-sm font-bold tracking-wide text-red-600 uppercase bg-yellow-400 sm:text-base">
+          <a href="/rent a lot" className="hover:underline">
+            Rent a Lot
+          </a>
+          <a href="/lease your lot" className="hover:underline">
+            Lease Your Lot
+          </a>
+          <a href="/help" className="hover:underline">
+            Help
+          </a>
+          <a href="/about" className="hover:underline">
+            About Us
+          </a>
+          <a href="/payment methods" className="hover:underline">
+            Payment Methods
+          </a>
+          <a href="/login" className="hover:underline">
+            Login
+          </a>
+        </footer>
       </body>
     </html>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
