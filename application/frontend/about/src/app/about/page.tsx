@@ -1,5 +1,7 @@
 import Image from 'next/image'
 
+
+
 type TeamMember = {
   name: string
   roles: string[]
