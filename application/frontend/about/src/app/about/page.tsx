@@ -59,16 +59,16 @@ export default function About() {
           Meet the Team
         </h1>
         <p className="max-w-xl mx-auto text-center text-base leading-relaxed mb-12 font-sans text-[#5C3A21]">
-          We’re a passionate group committed to building a platform that connects parking space owners with drivers, making city parking easier and more accessible.
+          We're a passionate group committed to building a platform that connects parking space owners with drivers, making city parking easier and more accessible.
         </p>
 
-        <div className="grid grid-cols-1 gap-12 border">
+        <div className="grid grid-cols-1 gap-12">
           {team.map(({ name, roles, email, image }) => (
             <div
               key={email}
-              className="flex flex-col items-center p-8 text-center bg-white shadow-md rounded-xl"
+              className="flex flex-col items-center p-8 text-center bg-white shadow-md rounded-xl transition-transform transform hover:scale-105 hover:shadow-xl"
             >
-              <div className="relative w-36 h-36 mb-6 rounded-full overflow-hidden border-4 border-[#D4AA6F]">
+              <div className="relative w-36 h-36 mb-6 rounded-full overflow-hidden border-4 border-[#D4AA6F] transition-transform transform hover:scale-110">
                 <Image
                   src={image}
                   alt={name}
@@ -81,7 +81,7 @@ export default function About() {
               <p className="text-[#B68B56] mb-3 font-sans">{roles.join(", ")}</p>
               <a
                 href={`mailto:${email}`}
-                className="text-[#8B4F23] underline hover:text-[#A56E3C]"
+                className="text-[#8B4F23] underline hover:text-[#A56E3C] transition-colors"
               >
                 {email}
               </a>
