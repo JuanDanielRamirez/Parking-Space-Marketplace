@@ -29,12 +29,12 @@ const team: TeamMember[] = [
     email: 'nmoreno@sfsu.edu',
     image: '/team/boiler_plate_image.png',
     },
-  // {
-  //   name: 'human', 
-  //   roles: ['job'],
-  //   email: 'email',
-  //   image: 'GET AN IMAGE',
-  // },
+  {
+    name: 'Juan Ramirez',
+    roles: ['Frontend lead'],
+    email: 'jramirez9@sfsu.edu',
+    image: '/team/photo.png',
+  },
   //   {
   //   name: 'human',
   //   roles: ['job'],
