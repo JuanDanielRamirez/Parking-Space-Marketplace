@@ -41,8 +41,8 @@ const team: TeamMember[] = [
     name: 'Juan Daniel Ramirez',
     roles: ['Frontend Lead '],
     email: 'jramirez9@sfsu.edu',
-    image: '/team/boiler_plate_image.png',
-    bio: '?'
+    image: '/team/photo.png',
+    bio: 'Juan Ramirez is a Senior in San Francisco University, who majors in Computer Science. He also has a minor in Video Game Studies'
   },
   {
     name: 'Fatma Almosawi',
