@@ -155,7 +155,6 @@ The Next.js application code is located on the EC2 instance. You can run it in d
         ```
         http://52.52.40.129:3000/about
         ```
-        *Example: `http://ec2-52-52-40-129.us-west-1.compute.amazonaws.com:3000`*
 
     * The about page should now load in your browser.
 
