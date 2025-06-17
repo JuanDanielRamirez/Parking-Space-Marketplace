@@ -1,49 +1,6 @@
 # Credentials Folder
 
 
-## Overview
-
-This folder **MUST** contain essential tutorials, credentials, and information for the CTO or other authorized members of the 
-company to securely access various components of the application. Please follow the instructions carefully to ensure 
-proper access and management of the infrastructure. The `GitHub Master` or the `Technical Writer` are responsible for keeping this section 
-up to date with the latest information.
-
-## Contents
-
-- **SSH Access to Cloud Server**
-  - Guide on how to securely connect to the cloud server via SSH.
-  - Includes instructions on key management, login procedures, PEM files (if needed), and troubleshooting common issues.
-
-## Prerequisites for SSH Access to Cloud Server and Database
-
-- **SSH Access to Database**
-  - Tutorial for accessing the database server securely using SSH.
-  - Details on database credentials, security best practices, and maintaining access logs.
-
-- **API Keys and Secret Management**
-  - Instructions on how to securely store, retrieve, and rotate API keys and other sensitive secrets.
-  - Includes guidance on using vaults or environment variables for enhanced security.
-
-## Security Guidelines
-
-- **Access Control**
-  - Make sure that only authorized personnel have access to the credentials in this folder.
-  - Regularly review and update access permissions to maintain security.
-
-- **Key Rotation**
-  - Follow the recommended practices for rotating SSH keys, API keys, and other sensitive credentials.
-  - Update the documentation in this folder whenever changes are made.
-
-- **Incident Reporting**
-  - Report any suspicious activity or potential security breaches immediately.
-  - Follow the company's incident response procedures as outlined in the security policy.
-
-## Contact Information
-
-If you encounter any issues or require additional access, please contact the CTO or the designated team member 
-responsible for cloud instance management. Make sure all communications are secure and adhere to the team's security protocols.
-
-
 # Tutorial: Accessing Your Project on AWS 
 
 This document provides instructions for accessing the CSC 648.848.05 project instance, PostgreSQL database, and Next.js application running on Amazon Web Services (AWS).
@@ -72,11 +29,11 @@ This section explains how to securely log in to the EC2 instance where the appli
 
 ### Professor's Steps:
 
-1.  **Open your terminal** (Git Bash, WSL, or native SSH client).
-2.  **Navigate to the directory containing your SSH private key (`id_rsa`).** (e.g., `cd ~/.ssh/` or `cd /c/Users/YourUser/.ssh/` in Git Bash).
+1.  **Downlod the file inside of the folder /pem named 'Team5Key.pem'**
+2.  **Open your terminal** (Git Bash, WSL, or native SSH client).
 3.  **Make sure your private key has correct permissions:**
     ```bash
-    chmod 400 id_rsa
+    chmod 400 Team5Key.pem
     ```
     *(This is crucial for security and SSH to accept the key.)*
 4.  **Execute the SSH command:**
@@ -84,7 +41,7 @@ This section explains how to securely log in to the EC2 instance where the appli
 <details>
   <summary>Click to reveal the spoiler!</summary>
      ```bash
-    ssh -i "id_rsa" ubuntu@[Your EC2 Instance's Current Public IP/DNS]
+    ssh -i "Team5Key.pem" ubuntu@ec2-52-52-40-129.us-west-1.compute.amazonaws.com
     ```
 </details>
 
@@ -113,16 +70,17 @@ A dedicated application user (`special_usr`) has been created for secure access.
     ```bash
     psql -h database-1.cdkeii4im82t.us-west-1.rds.amazonaws.com -p 5432 -U special_usr -d fuck_amazon
     ```
+
 3.  **Enter the password when prompted:**
-    ```
+    Ex.
     Password for user special_usr:
-    ```
+    
     Type `i_fucking_hate_amzn` and press Enter. Characters will not appear.
 4.  **Verification:** Upon successful connection, the prompt will change to `fuck_amazon=>`. You can run a simple query to test:
     ```sql
     SELECT NOW();
     ```
-    To exit the `psql` prompt, type `\q` and press Enter.
+    To exit the `psql` prompt, type `\q` and press Enter or use control-D.
 
 ---
 
@@ -131,15 +89,17 @@ A dedicated application user (`special_usr`) has been created for secure access.
 The Next.js application code is located on the EC2 instance. You can run it in development mode for easy testing.
 
 
-### Professor's Steps (from the EC2 Instance and Local Browser):
+### From the EC2 Instance and Local Browser:
 
 1.  **Make sure you are SSH'd into the EC2 instance.**
 
 2.  **Navigate to the Next.js project directory:**
+
     ```bash
-    cd ~/csc648-848-01-su25-T05/application/frontend/about/src
+    cd ~/csc648-848-01-su25-T05/pplication/frontend/about/src/app/about/
     ```
-3.  **Install/Verify Dependencies:** While they should be installed, it's good practice to ensure they are up-to-date:
+    
+3.  **Install/Verify Dependencies(optional):** While they should be installed, it's good practice to ensure they are up-to-date:
     ```bash
     npm install
     ```
