@@ -34,8 +34,8 @@ const team: TeamMember[] = [
     name: 'Krishna Shenoy',
     roles: ['Technical Writer'],
     email: '920875953@sfsu.edu',
-    image: '/team/boiler_plate_image.png',
-    bio: '?'
+    image: '/team/IMG_0440.jpg',
+    bio: 'Krishna Shenoy is a Senior at San Francisco State University majoring in Computer Science'
   },
   {
     name: 'Juan Daniel Ramirez',
@@ -145,7 +145,7 @@ export default function About() {
                           src={image}
                           alt={name}
                           fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-700"
+                          className={`object-cover ${name === 'Krishna Shenoy' ? 'scale-99' : ''} group-hover:scale-105 transition-transform duration-700`}
                           priority
                         />
                       </div>
