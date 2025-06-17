@@ -48,7 +48,7 @@ const team: TeamMember[] = [
     name: 'Fatma Almosawi',
     roles: ['Scrum Master '],
     email: 'falmosawi@sfsu.edu',
-    image: '/team/boiler_plate_image.png',
+    image: '/team/fatma.png',
     bio: 'My name is Fatma. I grew up in San Diego county but my parents immigrated from Iraq a few years before I was born.
       I have two sisters and one brother. I enjoy cooking, spending time outdoors, and going on walks. I love animals.'
   }
