@@ -28,14 +28,14 @@ const team: TeamMember[] = [
     roles: ['Database Administrator'],
     email: 'nmoreno@sfsu.edu',
     image: '/team/Team_PIC_NM.png',
-    bio: '?'
+    bio: 'I am a student attending SFSU, I am very interested in programming and passionate about the studies of it as well!'
   },
   {
     name: 'Krishna Shenoy',
     roles: ['Technical Writer'],
     email: '920875953@sfsu.edu',
-    image: '/team/boiler_plate_image.png',
-    bio: '?'
+    image: '/team/IMG_0440.jpg',
+    bio: 'Krishna Shenoy is a Senior at San Francisco State University majoring in Computer Science'
   },
   {
     name: 'Juan Daniel Ramirez',
@@ -146,7 +146,7 @@ export default function About() {
                           src={image}
                           alt={name}
                           fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-700"
+                          className={`object-cover ${name === 'Krishna Shenoy' ? 'scale-99' : ''} group-hover:scale-105 transition-transform duration-700`}
                           priority
                         />
                       </div>
@@ -188,7 +188,7 @@ export default function About() {
                           <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
                           <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
                         </svg>
-                        <span className="group-hover/btn:animate-shimmer">Connect</span>
+                        <span className="group-hover/btn:animate-shimmer">Email</span>
                       </a>
                     </div>
                   </div>
