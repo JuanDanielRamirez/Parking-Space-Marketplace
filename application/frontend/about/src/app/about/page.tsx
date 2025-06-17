@@ -28,7 +28,7 @@ const team: TeamMember[] = [
     roles: ['Database Administrator'],
     email: 'nmoreno@sfsu.edu',
     image: '/team/Team_PIC_NM.png',
-    bio: '?'
+    bio: 'I am a student attending SFSU, I am very interested in programming and passionate about the studies of it as well!'
   },
   {
     name: 'Krishna Shenoy',
