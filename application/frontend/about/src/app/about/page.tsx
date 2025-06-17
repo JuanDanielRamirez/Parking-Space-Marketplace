@@ -27,7 +27,7 @@ const team: TeamMember[] = [
     name: 'Nathaniel Moreno',
     roles: ['Database Administrator'],
     email: 'nmoreno@sfsu.edu',
-    image: '/team/boiler_plate_image.png',
+    image: '/team/Team_PIC_NM.png',
     bio: '?'
   },
   {
