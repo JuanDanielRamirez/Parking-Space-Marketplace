@@ -14,7 +14,7 @@ const team: TeamMember[] = [
     roles: ['Team Lead', 'Backend Lead', 'GitHub Master'],
     email: 'sparker11@sfsu.edu',
     image: '/team/boiler_plate_image.png',
-    bio: '?'
+    bio: 'CS Undergraduate at SFSU'
   },
   {
     name: 'El Julianna Embalzado',
@@ -59,11 +59,11 @@ export default function About() {
      
       
       <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="px-6 mx-auto max-w-7xl">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">Our Mission</h2>
-            <p className="text-lg text-gray-600 leading-relaxed">
-            We're a passionate group committed to building a platform that connects parking space owners with drivers, 
+            <h2 className="mb-6 text-3xl font-bold text-gray-900">Our Mission</h2>
+            <p className="text-lg leading-relaxed text-gray-600">
+            We are committed to building a platform that connects parking space owners with drivers, 
             making city parking easier and more accessible.
             </p>
           </div>
@@ -72,20 +72,20 @@ export default function About() {
 
       
       <section className="py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Meet Our Team</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+        <div className="px-6 mx-auto max-w-7xl">
+          <div className="mb-16 text-center">
+            <h2 className="mb-4 text-3xl font-bold text-gray-900">Meet Our Team</h2>
+            <p className="max-w-2xl mx-auto text-lg text-gray-600">
               We're a passionate group of engineers and designers committed to solving 
               real urban challenges through innovative technology.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {team.map(({ name, roles, email, image, bio }) => (
               <div
                 key={email}
-                className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:border-gray-200"
+                className="p-8 transition-all duration-300 bg-white border border-gray-100 shadow-sm rounded-2xl hover:shadow-lg hover:border-gray-200"
               >
                 <div className="text-center">
                   <div className="relative w-24 h-24 mx-auto mb-6">
@@ -93,18 +93,18 @@ export default function About() {
                       src={image}
                       alt={name}
                       fill
-                      className="rounded-full object-cover"
+                      className="object-cover rounded-full"
                       priority
                     />
                   </div>
                   
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{name}</h3>
-                  <p className="text-blue-600 font-medium mb-3">{roles.join(", ")}</p>
-                  <p className="text-gray-600 text-sm leading-relaxed mb-4">{bio}</p>
+                  <h3 className="mb-2 text-xl font-semibold text-gray-900">{name}</h3>
+                  <p className="mb-3 font-medium text-blue-600">{roles.join(", ")}</p>
+                  <p className="mb-4 text-sm leading-relaxed text-gray-600">{bio}</p>
                   
                   <a
                     href={`mailto:${email}`}
-                    className="inline-flex items-center text-gray-500 hover:text-blue-600 transition-colors text-sm"
+                    className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-blue-600"
                   >
                     <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
