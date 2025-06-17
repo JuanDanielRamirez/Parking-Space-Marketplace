@@ -44,7 +44,7 @@ If you encounter any issues or require additional access, please contact the CTO
 responsible for cloud instance management. Make sure all communications are secure and adhere to the team's security protocols.
 
 
-# Tutorial: Accessing Your Project on AWS for Professor [Professor's Name]
+# Tutorial: Accessing Your Project on AWS 
 
 This document provides instructions for accessing the CSC 648.848.05 project instance, PostgreSQL database, and Next.js application running on Amazon Web Services (AWS).
 
