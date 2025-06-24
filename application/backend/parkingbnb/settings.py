@@ -75,10 +75,10 @@ WSGI_APPLICATION = "parkingbnb.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "parkingbnb",
-        "USER": "postgres",
-        "PASSWORD": "postgres",
-        "HOST": "localhost",
+        "NAME": "fuck_amazon",
+        "USER": "special_usr",
+        "PASSWORD": "i_fucking_hate_amzn",
+        "HOST": "database-1.cdkeii4im82t.us-west-1.rds.amazonaws.com",
         "PORT": "5432", #let's  change to db when we change to docker
         # "ENGINE": "django.db.backends.sqlite3",
         #"NAME": BASE_DIR / "db.sqlite3",
