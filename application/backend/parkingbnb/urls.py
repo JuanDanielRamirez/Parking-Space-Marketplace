@@ -16,9 +16,9 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path('api/', include('listings.urls')),
+    path('admin/', admin.site.urls),
+    path('api/', include('marketplace.urls')),   # This connects all your API endpoints!
 ]

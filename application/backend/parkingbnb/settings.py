@@ -128,7 +128,7 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 INSTALLED_APPS = [
-    "listings",
+    "marketplace",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -138,3 +138,5 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework.authtoken"
 ]
+
+AUTH_USER_MODEL = "marketplace.User"
