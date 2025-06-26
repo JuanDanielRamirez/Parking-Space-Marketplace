@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    #  volume for static files 
+    volumes:
+      - ./static:/app/static
+    # media uploads
+    # - ./media:/app/media
