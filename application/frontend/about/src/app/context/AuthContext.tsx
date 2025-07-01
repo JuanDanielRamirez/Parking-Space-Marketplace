@@ -2,117 +2,121 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+
 interface User {
-
-  firstName?: string;
-
-   lastName?: string;
   email: string;
-
-    password: string;
-
-
-  role?: 'renter' | 'owner';
+  firstName?: string;
+  lastName?: string;
+  role?: 'renter' | 'owner' | 'admin';
 }
 
 interface AuthContextValue {
-
   user: User | null;
-
-   signup: (user: User) => void;
-
-
-  login: (email: string, password: string) => boolean;
-
+  signup: (user: User & { password: string }) => Promise<string | null>;
+  login: (email: string, password: string) => Promise<string | null>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const useAuth = () => {
-
-   const ctx = useContext(AuthContext);
-
-   if (!ctx) {
-
-    throw new Error('useAuth must be used within AuthProvider');
-  }
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 };
 
-const CRED_KEY = 'parkspace_cred';
-
-const SESSION_KEY = 'parkspace_session';
+const TOKEN_KEY = 'parkspace_token';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const sessionEmail = localStorage.getItem(SESSION_KEY);
-     if (sessionEmail) {
-
-      const credRaw = localStorage.getItem(CRED_KEY);
-       if (!credRaw) return;
-
-       try {
-        const cred: User = JSON.parse(credRaw);
-          if (cred.email === sessionEmail) {
-          setUser(cred);
-        }
-      } catch {
-        
-        localStorage.removeItem(CRED_KEY);
-
-         localStorage.removeItem(SESSION_KEY);
-      }
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      fetch(`${API_URL}/me/`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      })
+        .then(res => {
+          if (!res.ok) throw new Error();
+          return res.json();
+        })
+        .then(data => setUser({
+          email: data.email,
+          firstName: data.first_name,
+          lastName: data.last_name,
+          role: data.role,
+        }))
+        .catch(() => logout());
     }
   }, []);
 
-  const signup = (newUser: User) => {
-    setUser(newUser);
-
-    localStorage.setItem(CRED_KEY, JSON.stringify(newUser));
-
-     localStorage.setItem(SESSION_KEY, newUser.email);
+  // signing up POST to backend, expect { token, user }
+  const signup = async (newUser: User & { password: string }) => {
+    try {
+      const res = await fetch(`${API_URL}/register/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          first_name: newUser.firstName,
+          last_name: newUser.lastName,
+          email: newUser.email,
+          password: newUser.password,
+          role: newUser.role,
+        }),
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        return error.detail || "Signup failed";
+      }
+      const data = await res.json();
+      localStorage.setItem(TOKEN_KEY, data.token);
+      setUser({
+        email: data.user.email,
+        firstName: data.user.first_name,
+        lastName: data.user.last_name,
+        role: data.user.role,
+      });
+      return null;
+    } catch (e) {
+      return "Signup failed";
+    }
   };
 
-  const login = (email: string, password: string) => {
-
-    const credRaw = localStorage.getItem(CRED_KEY);
-
-     if (!credRaw) return false;
+  // for login POST to backend, expect { token, user }
+  const login = async (email: string, password: string) => {
     try {
-
-      const existing: User = JSON.parse(credRaw);
-
-       if (existing.email === email && existing.password === password) {
-        setUser(existing);
-
-         localStorage.setItem(SESSION_KEY, existing.email);
-
-        return true;
+      const res = await fetch(`${API_URL}/login/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        return error.detail || "Login failed";
       }
-    } catch {
-       return false;
+      const data = await res.json();
+      localStorage.setItem(TOKEN_KEY, data.token);
+      setUser({
+        email: data.user.email,
+        firstName: data.user.first_name,
+        lastName: data.user.last_name,
+        role: data.user.role,
+      });
+      return null;
+    } catch (e) {
+      return "Login failed";
     }
-    return false;
-
   };
 
   const logout = () => {
-
     setUser(null);
-
-     localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(TOKEN_KEY);
   };
 
   return (
-
     <AuthContext.Provider value={{ user, signup, login, logout }}>
-
-       {children}
-
-     </AuthContext.Provider>
+      {children}
+    </AuthContext.Provider>
   );
-} 
+}
