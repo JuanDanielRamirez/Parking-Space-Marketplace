@@ -4,6 +4,8 @@ import "./globals.css";
 
 import Navigation from "./components/Navigation";
 
+import { AuthProvider } from "./context/AuthContext";
+
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -33,9 +35,12 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${sfPro.variable} antialiased`}
       >
-        <Navigation />
-        
-        <main className="min-h-screen">{children}</main>
+        <AuthProvider>
+          <Navigation />
+
+          <main className="min-h-screen">{children}</main>
+          
+        </AuthProvider>
 
         <footer className="bg-gradient-to-r from-slate-50 via-white to-slate-50 border-t border-gray-200">
 

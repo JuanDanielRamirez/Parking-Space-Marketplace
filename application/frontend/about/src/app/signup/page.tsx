@@ -1,8 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-
 import Link from 'next/link';
+
+import { useRouter } from 'next/navigation';
+
+import { useAuth } from "../context/AuthContext";
 
 export default function SignupPage() {
 
@@ -23,18 +26,31 @@ export default function SignupPage() {
     agreeToTerms: false
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const { signup } = useAuth();
 
+   const router = useRouter();
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-     if (formData.password !== formData.confirmPassword) {
-
+    if (formData.password !== formData.confirmPassword) {
       alert('Passwords do not match');
-
       return;
     }
 
-    console.log('Signup submitted:', formData);
+    
+    signup({
+
+      firstName: formData.firstName,
+
+       lastName: formData.lastName,
+      email: formData.email,
+
+      password: formData.password,
+       role: formData.role,
+    });
+
+    router.push('/');
   };
 
   return (

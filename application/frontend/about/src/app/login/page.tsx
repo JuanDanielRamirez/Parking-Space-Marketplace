@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
 
@@ -16,12 +18,22 @@ export default function LoginPage() {
      rememberMe: false
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const { login } = useAuth();
 
+  const router = useRouter();
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const success = login(formData.email, formData.password);
 
-     console.log('Login submitted:', formData);
+     if (!success) {
+
+      alert('Invalid credentials');
+    } else {
+
+        router.push('/');
+    }
   };
 
   return (
