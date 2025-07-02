@@ -1,22 +1,23 @@
 [tool.poetry]
-name = "backend"
+name = "marketplace"
 version = "0.1.0"
 description = "Backend"
 authors = [
     "Stella Parker <116223316+whoIsStella@users.noreply.github.com>"
 ]
-readme = "README.md"
-packages = [
-    { include = "marketplace" }
-]
-dependencies = [
-    "django >=5.2.2,<6.0.0",
-    "djangorestframework >=3.16.0,<4.0.0",
-    "psycopg2-binary >=2.9.10,<3.0.0"
-    "argon2-cffi = "^23.1.0"
 
-]
+package-mode = false
+
+[tool.poetry.dependencies]
 python = ">=3.12"
+django = ">=5.2.2,<6.0.0"
+djangorestframework = ">=3.16.0,<4.0.0"
+psycopg2-binary = ">=2.9.10,<3.0.0"
+argon2-cffi = "^23.1.0"
+django-cors-headers = "^4.7.0"
+djangorestframework-simplejwt = "^5.5.0"
+gunicorn = "^23.0.0"
+
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
