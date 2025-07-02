@@ -4,9 +4,12 @@ from rest_framework import status, permissions
 from django.contrib.auth import authenticate
 #from rest_framework.authtoken.models import Token
 from rest_framework import viewsets
-from .models import User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAct>
+from .models import (
+    User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAction,
+    SupportTicket, ServiceRequest, Notification
+)
 from .serializers import (
-    UserSerializer, RegisterSerializer, ParkingSpaceSerializer, BookingSerializer, PaymentMethodSe>
+    UserSerializer, RegisterSerializer, ParkingSpaceSerializer, BookingSerializer, PaymentMethodSerializer,
     PaymentSerializer, MessageSerializer, ReviewSerializer, AdminActionSerializer,
     SupportTicketSerializer, ServiceRequestSerializer, NotificationSerializer
 )
