@@ -15,7 +15,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_class = [permissions.AllowAny]  #IsAuthenticated for deployment
+    permission_classes = [permissions.AllowAny]  #IsAuthenticated for deployment
     
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]

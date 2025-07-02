@@ -44,12 +44,13 @@ export default function AccountPage() {
   const handleSave = () => {
 
      signup({
-      ...user,
+       ...user,
 
-      firstName: formData.firstName,
+       firstName: formData.firstName,
 
        lastName: formData.lastName,
-    });
+       password: ''
+     });
 
     setIsEditing(false);
   };
