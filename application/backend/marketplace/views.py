@@ -1,15 +1,21 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, permissions
 from django.contrib.auth import authenticate
-from rest_framework.authtoken.models import Token
+#from rest_framework.authtoken.models import Token
 from rest_framework import viewsets
 from .models import User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAction, SupportTicket, ServiceRequest, Notification
 from .serializers import (
-    UserRegistrationSerializer, ParkingSpaceSerializer, BookingSerializer, PaymentMethodSerializer,
+    UserSerializer, RegisterSerializer, ParkingSpaceSerializer, BookingSerializer, PaymentMethodSerializer,
     PaymentSerializer, MessageSerializer, ReviewSerializer, AdminActionSerializer,
     SupportTicketSerializer, ServiceRequestSerializer, NotificationSerializer
 )
+from rest_framework_simplejwt.tokens import RefreshToken
+
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [permissions.AllowAny]  #IsAuthenticated for deployment
 
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -82,4 +88,3 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
 class NotificationViewSet(viewsets.ModelViewSet):
     queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
-

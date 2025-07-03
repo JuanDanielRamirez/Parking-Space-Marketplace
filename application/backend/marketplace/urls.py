@@ -1,17 +1,11 @@
-from django.urls import path
-from . import views
-
+from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
+from .views import RegisterView, LoginView, MeView
 
-from django.urls import path
-from .views import RegisterView, LoginView
 
 router = DefaultRouter()
 router.register(r'users', views.UserViewSet)
-router.register(r'register', RegisterView, basename='register')
-router.register(r'login', LoginView, basename='login')
-router.register(r'me', views.MeView, basename='me')
 router.register(r'spaces', views.ParkingSpaceViewSet)
 router.register(r'bookings', views.BookingViewSet)
 router.register(r'payment-methods', views.PaymentMethodViewSet)
@@ -23,5 +17,11 @@ router.register(r'support-tickets', views.SupportTicketViewSet)
 router.register(r'service-requests', views.ServiceRequestViewSet)
 router.register(r'notifications', views.NotificationViewSet)
 
-urlpatterns = router.urls
+urlpatterns = [
+    path('', include(router.urls)),
+    path('register/', RegisterView.as_view(), name='register'),
+    path('login/', LoginView.as_view(), name='login'),
+    path('me/', MeView.as_view(), name='me'),
+]
+
 
