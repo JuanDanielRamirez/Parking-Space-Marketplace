@@ -4,10 +4,7 @@ from rest_framework import status, permissions
 from django.contrib.auth import authenticate
 #from rest_framework.authtoken.models import Token
 from rest_framework import viewsets
-from .models import (
-    User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAction,
-    SupportTicket, ServiceRequest, Notification
-)
+from .models import User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAction, SupportTicket, ServiceRequest, Notification
 from .serializers import (
     UserSerializer, RegisterSerializer, ParkingSpaceSerializer, BookingSerializer, PaymentMethodSerializer,
     PaymentSerializer, MessageSerializer, ReviewSerializer, AdminActionSerializer,
@@ -19,7 +16,7 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [permissions.AllowAny]  #IsAuthenticated for deployment
-    
+
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
     def post(self, request):
@@ -32,7 +29,7 @@ class RegisterView(APIView):
                 "user": UserSerializer(user).data,
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
     def post(self, request):
@@ -91,4 +88,3 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
 class NotificationViewSet(viewsets.ModelViewSet):
     queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
-

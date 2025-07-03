@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
+
 from pathlib import Path
 import os
 
@@ -87,6 +88,7 @@ DATABASES = {
     }
 }
 
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -142,16 +144,20 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
 ]
 
+
 AUTH_USER_MODEL = "marketplace.User"
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+
 }
 
 SIMPLE_JWT = {
-    'USER_ID_FIELD': 'user_id',  
+    'USER_ID_FIELD': 'user_id',  # <-- Add this line
+    # You might have other SIMPLE_JWT settings, keep them if you do.
+    # Example of other common settings:
     # 'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
     # 'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     # 'ROTATE_REFRESH_TOKENS': False,
@@ -159,4 +165,3 @@ SIMPLE_JWT = {
     # 'UPDATE_LAST_LOGIN': False,
 
 }
-
