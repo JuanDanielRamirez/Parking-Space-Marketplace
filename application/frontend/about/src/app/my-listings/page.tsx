@@ -30,19 +30,19 @@ export default function MyListingsPage() {
     }
   ]);
 
-  useEffect(() => {
+//   useEffect(() => {
 
-     if (!user) {
+//      if (!user) {
 
-      router.push('/login');
-    }
+//       router.push('/login');
+//     }
 
-  }, [user, router]);
+//   }, [user, router]);
 
-  if (!user) {
+//   if (!user) {
 
-     return null;
-  }
+//      return null;
+//   }
 
   return (
 
