@@ -6,13 +6,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 export default function Navigation() {
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(''); // New state for debounced value
-  const [showSuggestions, setShowSuggestions] = useState(false); // New state to control dropdown visibility
-  const searchInputRef = useRef<HTMLInputElement>(null); // Ref for input
-  const searchContainerRef = useRef<HTMLDivElement>(null); // Ref for overall search container
-  const router = useRouter();
+  const [showSuggestions, setShowSuggestions] = useState(false); 
+  const [highlightedIndex, setHighlightedIndex] = useState(-1); 
+  const searchInputRef = useRef<HTMLInputElement>(null); 
+  const searchContainerRef = useRef<HTMLDivElement>(null); 
   const { user, logout } = useAuth();
 
   useEffect(() => {
@@ -58,6 +59,25 @@ export default function Navigation() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
     setShowSuggestions(true); 
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (showSuggestions && filteredSuggestions.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setHighlightedIndex(prev => (prev + 1) % filteredSuggestions.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setHighlightedIndex(prev => (prev - 1 + filteredSuggestions.length) % filteredSuggestions.length);
+      } else if (e.key === 'Enter') {
+        if (highlightedIndex > -1) {
+          e.preventDefault();
+          handleSuggestionClick(filteredSuggestions[highlightedIndex].route);
+        }
+      } else if (e.key === 'Escape') {
+        setShowSuggestions(false);
+      }
+    }
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -118,6 +138,7 @@ export default function Navigation() {
                   value={searchQuery}
                   onChange={handleInputChange} // Use new handler
                   onFocus={() => setShowSuggestions(true)} // Show suggestions on focus
+                  onKeyDown={handleKeyDown} // Add keyboard handler
                   className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 hover:bg-slate-50"
                   autoComplete="off" // Prevent browser autocomplete
                 />
@@ -147,7 +168,12 @@ export default function Navigation() {
                           key={i}
                           type="button"
                           onClick={() => handleSuggestionClick(sug.route)} // Use new handler
-                          className="w-full flex items-center px-4 py-3 hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-purple-50/50 transition-all duration-200 group"
+                          onMouseOver={() => setHighlightedIndex(i)}
+                          className={`w-full flex items-center px-4 py-3 transition-all duration-200 group ${
+                            i === highlightedIndex 
+                              ? 'bg-gradient-to-r from-blue-50/50 to-purple-50/50' 
+                              : 'hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-purple-50/50'
+                          }`}
                         >
                           <span className="text-lg mr-3 group-hover:scale-110 transition-transform">{sug.icon}</span>
                           <div className="flex-1 text-left">
