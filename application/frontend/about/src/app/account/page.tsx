@@ -8,7 +8,8 @@ import { useRouter } from 'next/navigation';
 
 export default function AccountPage() {
 
-  const { user, signup } = useAuth();
+
+  const { user, isLoading, signup } = useAuth();
 
   const router = useRouter();
   
@@ -29,16 +30,36 @@ export default function AccountPage() {
 
   useEffect(() => {
 
-    if (!user) {
+
+    if (!isLoading && !user) {
 
        router.push('/login');
     }
 
-  }, [user, router]);
 
+  }, [user, isLoading, router]);
+
+  
+  if (isLoading) {
+    return (
+
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
+         <div className="text-center">
+
+          <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-spin">
+            <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          </div>
+
+          <p className="text-slate-600 font-medium">Loading your account...</p>
+         </div>
+      </div>
+    );
+  }
+
+  
   if (!user) {
 
-     return null;
+    return null;
   }
 
   const handleSave = () => {
@@ -138,130 +159,163 @@ export default function AccountPage() {
 
               </button>
             </div>
-            
+
             <div className="p-6 space-y-6">
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
+               {/* Personal Information */}
 
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">First Name</label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">First Name</label>
+
                    {isEditing ? (
-
                     <input
-
                       type="text"
+                      value={formData.firstName}
 
-                       value={formData.firstName}
+                       onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
 
-                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     />
                   ) : (
-                    <p className="px-4 py-3 bg-slate-50 rounded-xl text-slate-900">{user.firstName || 'Not set'}</p>
+                    <p className="text-slate-900 py-3">{user.firstName || 'Not set'}</p>
                   )}
                 </div>
-                
+
                 <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">Last Name</label>
 
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">Last Name</label>
-                  {isEditing ? (
-
+                   {isEditing ? (
                     <input
                       type="text"
+                      value={formData.lastName}
 
-                       value={formData.lastName}
-
-                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                       onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     />
                   ) : (
-                    <p className="px-4 py-3 bg-slate-50 rounded-xl text-slate-900">{user.lastName || 'Not set'}</p>
+                    <p className="text-slate-900 py-3">{user.lastName || 'Not set'}</p>
                   )}
                 </div>
               </div>
 
               <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Email</label>
 
-                <label className="block text-sm font-semibold text-slate-900 mb-2">Email</label>
-
-                 <p className="px-4 py-3 bg-slate-100 rounded-xl text-slate-600">{user.email}</p>
-
-                  <p className="text-xs text-slate-500 mt-1">Email cannot be changed</p>
+                 <p className="text-slate-900 py-3">{user.email}</p>
               </div>
 
+              {/* Contact Information */}
+
               <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Phone Number</label>
 
-                <label className="block text-sm font-semibold text-slate-900 mb-2">Phone Number</label>
-
-                {isEditing ? (
+                 {isEditing ? (
                   <input
-
-                     type="tel"
+                    type="tel"
                     value={formData.phone}
 
                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-
-                    placeholder="+1 (555) 123-4567"
-
-                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-slate-50 rounded-xl text-slate-900">{formData.phone || 'Not set'}</p>
+                  <p className="text-slate-900 py-3">{formData.phone || 'Not set'}</p>
                 )}
               </div>
+
+              {/* Bio */}
 
               <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">About Me</label>
 
-                <label className="block text-sm font-semibold text-slate-900 mb-2">Bio</label>
-                {isEditing ? (
-
+                 {isEditing ? (
                   <textarea
+                    value={formData.bio}
 
-                     value={formData.bio}
-
-                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-
-                     placeholder="Tell us about yourself..."
-
+                     onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                     rows={4}
-
-                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                    placeholder="Tell us about yourself..."
                   />
                 ) : (
-                  <p className="px-4 py-3 bg-slate-50 rounded-xl text-slate-900 min-h-[100px]">{formData.bio || 'No bio added yet'}</p>
+                  <p className="text-slate-900 py-3">{formData.bio || 'Not set'}</p>
                 )}
               </div>
 
+              {/* Save Button */}
+
               {isEditing && (
-
                 <div className="flex justify-end space-x-3">
-
-                  <button 
-
+                  <button
                     onClick={() => setIsEditing(false)}
-
                     className="px-6 py-3 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors"
                   >
                     Cancel
                   </button>
-                  <button 
 
+                   <button
                     onClick={handleSave}
-
-                     className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105"
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 font-semibold"
                   >
-                    
                     Save Changes
-                    </button>
+                  </button>
                 </div>
               )}
-
             </div>
-           </div>
-         </div>
+          </div>
+        </div>
+
+        {/* Additional Settings */}
+
+        <div className="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200">
+
+          <div className="p-6 border-b border-slate-200">
+            <h2 className="text-xl font-semibold text-slate-900">Account Settings</h2>
+          </div>
+
+          <div className="p-6 space-y-6">
+
+            {/* Privacy Settings */}
+
+            <div className="flex items-center justify-between">
+              <div>
+
+                <h3 className="text-lg font-medium text-slate-900">Email Notifications</h3>
+
+                <p className="text-sm text-slate-600">Receive notifications about your bookings and listings</p>
+              </div>
+
+               <button className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-blue-600">
+                
+                <span className="translate-x-5 inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out"></span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">SMS Notifications</h3>
+                <p className="text-sm text-slate-600">Get text updates about your reservations</p>
+              </div>
+
+               <button className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-slate-200">
+                <span className="translate-x-0 inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out"></span>
+              </button>
+            </div>
+
+            {/* Danger Zone */}
+
+            <div className="border-t border-slate-200 pt-6">
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                <h3 className="text-lg font-medium text-red-900 mb-2">Danger Zone</h3>
+                <p className="text-sm text-red-700 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+                <button className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors">
+                  Delete Account
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-     </div>
+    </div>
   );
 } 
