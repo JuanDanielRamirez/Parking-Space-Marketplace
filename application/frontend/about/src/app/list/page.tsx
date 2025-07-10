@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 
 export default function ListSpacePage() {
 
-  const { user } = useAuth();
+
+  const { user, isLoading } = useAuth();
 
   const router = useRouter();
   
@@ -50,17 +51,36 @@ export default function ListSpacePage() {
 
   useEffect(() => {
 
-    if (!user) {
+
+    if (!isLoading && !user) {
 
       router.push('/login');
     }
 
-  }, [user, router]);
 
+  }, [user, isLoading, router]);
 
+  
+  if (isLoading) {
+    return (
+
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+
+          <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-spin">
+            <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          </div>
+
+          <p className="text-slate-600 font-medium">Loading listing form...</p>
+
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render anything if user is not logged in (will redirect)
   if (!user) {
-
-     return null;
+    return null;
   }
 
   const amenityOptions = [
@@ -99,259 +119,287 @@ export default function ListSpacePage() {
     setPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
-  const toggleAmenity = (amenity: string) => {
+
+  const handleAmenityToggle = (amenity: string) => {
 
     setFormData(prev => ({
+
       ...prev,
 
-       amenities: prev.amenities.includes(amenity)
-
+      amenities: prev.amenities.includes(amenity)
         ? prev.amenities.filter(a => a !== amenity)
-
         : [...prev.amenities, amenity]
     }));
   };
 
-  const handleSubmit = () => {
+  const handleAvailabilityChange = (day: string, field: string, value: boolean | string) => {
+
+    setFormData(prev => ({
+
+      ...prev,
+
+      availability: {
+        ...prev.availability,
+        [day]: {
+          ...prev.availability[day as keyof typeof prev.availability],
+           [field]: value
+        }
+       }
+    }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+
+    e.preventDefault();
+
     
+    console.log('Form submitted:', formData);
+
+    console.log('Photos:', photos);
+    
+    
+
     router.push('/listing-success');
   };
 
-  const nextStep = () => setCurrentStep(prev => Math.min(prev + 1, 4));
 
-  const prevStep = () => setCurrentStep(prev => Math.max(prev - 1, 1));
+  const nextStep = () => {
+
+
+    if (currentStep < 4) {
+
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+
+    if (currentStep > 1) {
+
+      setCurrentStep(currentStep - 1);
+    }
+  };
 
   return (
 
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-12">
+
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Progress Bar */}
+        {/* Header */}
 
-        <div className="mb-8">
+        <div className="text-center mb-12">
 
-           <div className="flex items-center justify-between mb-4">
+          <h1 className="text-4xl font-bold text-slate-900 mb-4">List Your Parking Space</h1>
+           <p className="text-xl text-slate-600">Share your space, earn money</p>
+        </div>
+
+        {/* Step Indicator */}
+
+        <div className="flex justify-center mb-8">
+
+          <div className="flex items-center space-x-2">
             {[1, 2, 3, 4].map((step) => (
 
-              <div key={step} className={`flex items-center ${step < 4 ? 'flex-1' : ''}`}>
+              <div key={step} className="flex items-center">
+                <div
 
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
-                  currentStep >= step 
-
-                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white' 
-                    : 'bg-slate-200 text-slate-600'
-                }`}>
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                     step <= currentStep
+                      ? 'bg-blue-600 text-white'
+                       : 'bg-slate-200 text-slate-500'
+                  }`}
+                >
                   {step}
-                 </div>
+                </div>
                 {step < 4 && (
+                  <div
 
-                  <div className={`flex-1 h-1 mx-4 rounded-full ${
+                    className={`w-8 h-1 mx-2 ${
 
-                    currentStep > step ? 'bg-gradient-to-r from-blue-600 to-purple-600' : 'bg-slate-200'
-                  }`} />
+                      step < currentStep ? 'bg-blue-600' : 'bg-slate-200'
+                    }`}
+                  />
                 )}
               </div>
             ))}
           </div>
-          <div className="text-center">
-            <h1 className="text-3xl font-bold text-slate-900 mb-2">List Your Parking Space</h1>
-            <p className="text-slate-600">Step {currentStep} of 4</p>
-          </div>
         </div>
 
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-          
+        {/* Form */}
+
+        <form onSubmit={handleSubmit} className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200 p-8">
+
           {/* Step 1: Basic Information */}
-
           {currentStep === 1 && (
+            <div className="space-y-6">
+              <div>
 
-            <div className="p-8">
-              <h2 className="text-2xl font-semibold text-slate-900 mb-6">Basic Information</h2>
-              
-              <div className="space-y-6">
+                 <h2 className="text-2xl font-semibold text-slate-900 mb-6">Basic Information</h2>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Space Title</label>
+                <input
+                  type="text"
+                  required
+
+                   value={formData.title}
+
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+
+                   placeholder="e.g., Secure Driveway Near Downtown"
+
+                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Street Address</label>
+                <input
+
+                  type="text"
+                   required
+                  value={formData.address}
+
+                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  placeholder="1234 Main Street"
+
+                   className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
                 <div>
 
-                   <label className="block text-sm font-semibold text-slate-900 mb-2">Space Title</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">City</label>
+                  <input
+                    type="text"
 
+                    required
+                    value={formData.city}
+
+                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    placeholder="San Francisco"
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                  />
+                </div>
+
+                <div>
+
+                  <label className="block text-sm font-medium text-slate-700 mb-2">State</label>
+                  <input
+                    type="text"
+                     required
+                    value={formData.state}
+
+                    onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                    placeholder="CA"
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">ZIP Code</label>
                   <input
 
                     type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    required
 
-                    placeholder="e.g., Secure Driveway Near Downtown"
+                     value={formData.zipCode}
 
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                    onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
+                    placeholder="94102"
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                   />
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">Space Type</label>
-                  <select
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Space Type</label>
+                <select
+                  value={formData.spaceType}
 
-                     value={formData.spaceType}
+                   onChange={(e) => setFormData({ ...formData, spaceType: e.target.value })}
+                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                >
+                  {spaceTypes.map(type => (
+                    <option key={type.value} value={type.value}>{type.label}</option>
+                  ))}
+                </select>
+              </div>
 
-                    onChange={(e) => setFormData({ ...formData, spaceType: e.target.value })}
-
-                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                  >
-                    {spaceTypes.map(type => (
-
-                      <option key={type.value} value={type.value}>{type.label}</option>
-
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">Full Address</label>
-                   <input
-
-                    type="text"
-                    value={formData.address}
-
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    placeholder="123 Main Street"
-
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-
-                    <label className="block text-sm font-semibold text-slate-900 mb-2">City</label>
-                    <input
-
-                      type="text"
-
-                      value={formData.city}
-
-                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      placeholder="San Francisco"
-
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                    />
-                  </div>
-                   <div>
-
-                    <label className="block text-sm font-semibold text-slate-900 mb-2">State</label>
-                    <input
-
-                      type="text"
-                      value={formData.state}
-
-                      onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                      placeholder="CA"
-
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-900 mb-2">ZIP Code</label>
-                    <input
-                      type="text"
-
-                      value={formData.zipCode}
-
-                       onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
-                      placeholder="94102"
-
-                       className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div>
-
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">Hourly Rate ($)</label>
-                  <input
-
-                    type="number"
-
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-
-                     placeholder="12"
-
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                  />
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Price per Hour ($)</label>
+                <input
+                  type="number"
+                  required
+                  min="1"
+                  value={formData.price}
+                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  placeholder="12"
+                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                />
               </div>
             </div>
           )}
 
           {/* Step 2: Photos */}
-
           {currentStep === 2 && (
-            <div className="p-8">
+            <div className="space-y-6">
+              <div>
 
-              <h2 className="text-2xl font-semibold text-slate-900 mb-6">Add Photos</h2>
-              
-              <div className="space-y-6">
-                <div>
+                <h2 className="text-2xl font-semibold text-slate-900 mb-6">Photos</h2>
+                 <p className="text-slate-600 mb-6">Upload high-quality photos of your parking space. Good photos help you get more bookings!</p>
+              </div>
 
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">Upload Photos</label>
-                  <div className="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors">
-                    <input
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Upload Photos (Max 10)</label>
+                <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
 
-                      type="file"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                    id="photo-upload"
+                  />
 
-                       multiple
-                      accept="image/*"
+                  <label htmlFor="photo-upload" className="cursor-pointer">
+                    <div className="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                      <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
 
-                       onChange={handlePhotoUpload}
-                      className="hidden"
-
-                       id="photo-upload"
-                    />
-                    <label htmlFor="photo-upload" className="cursor-pointer">
-
-                      <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-
-                        <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                         </svg>
-                      </div>
-
-                      <p className="text-lg font-medium text-slate-900 mb-2">Click to upload photos or drag and drop</p>
-
-                       <p className="text-slate-600">PNG, JPG up to 5MB each (max 10 photos)</p>
-                    </label>
-
-                  </div>
+                    <h3 className="text-lg font-medium text-slate-900 mb-2">Click to upload photos</h3>
+                     <p className="text-slate-600">or drag and drop</p>
+                    <p className="text-sm text-slate-500 mt-2">PNG, JPG, GIF up to 10MB each</p>
+                  </label>
                 </div>
 
                 {photos.length > 0 && (
                   <div>
-
                     <h3 className="text-lg font-semibold text-slate-900 mb-4">Uploaded Photos ({photos.length}/10)</h3>
-
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                       {photos.map((photo, index) => (
-
                         <div key={index} className="relative group">
-
-                           <div className="aspect-square bg-slate-200 rounded-xl overflow-hidden">
+                          <div className="aspect-square bg-slate-200 rounded-xl overflow-hidden">
                             <img
-
                               src={URL.createObjectURL(photo)}
                               alt={`Upload ${index + 1}`}
-
-                               className="w-full h-full object-cover"
+                              className="w-full h-full object-cover"
                             />
                           </div>
                           <button
-
                             onClick={() => removePhoto(index)}
-
-                             className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                           >
                             ×
                           </button>
                         </div>
-
                       ))}
                     </div>
                   </div>
@@ -361,147 +409,112 @@ export default function ListSpacePage() {
           )}
 
           {/* Step 3: Amenities & Details */}
-
           {currentStep === 3 && (
-            <div className="p-8">
+            <div className="space-y-6">
+              <div>
 
-              <h2 className="text-2xl font-semibold text-slate-900 mb-6">Amenities & Details</h2>
-              
-              <div className="space-y-6">
+                <h2 className="text-2xl font-semibold text-slate-900 mb-6">Amenities & Details</h2>
+              </div>
 
-                <div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-4">Amenities</label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {amenityOptions.map(amenity => (
+                     <label key={amenity} className="flex items-center space-x-3 cursor-pointer">
+                      <input
 
-                  <label className="block text-sm font-semibold text-slate-900 mb-4">Available Amenities</label>
+                        type="checkbox"
 
-                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        checked={formData.amenities.includes(amenity)}
+                         onChange={() => handleAmenityToggle(amenity)}
 
-                    {amenityOptions.map(amenity => (
-                      <button
-
-                        key={amenity}
-
-                         onClick={() => toggleAmenity(amenity)}
-
-                        className={`p-3 rounded-xl text-sm font-medium transition-all ${
-                          formData.amenities.includes(amenity)
-
-                            ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
-                      >
-                        {amenity}
-                      </button>
-                    ))}
-                  </div>
+                        className="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500"
+                      />
+                      <span className="text-sm text-slate-700">{amenity}</span>
+                     </label>
+                  ))}
                 </div>
+              </div>
 
-                <div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Description</label>
+                <textarea
 
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">Description</label>
+                  value={formData.description}
 
-                  <textarea
-                    value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                   placeholder="Describe your parking space, its location, and any important details..."
+                  rows={4}
 
-                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                   className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                />
+              </div>
 
-                    placeholder="Describe your parking space, location benefits, nearby landmarks..."
-                    rows={4}
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Rules & Instructions</label>
+                <textarea
 
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"
-                  />
-                </div>
+                  value={formData.rules}
 
-                <div>
-                  <label className="block text-sm font-semibold text-slate-900 mb-2">Rules & Restrictions</label>
-                  <textarea
+                  onChange={(e) => setFormData({ ...formData, rules: e.target.value })}
+                  placeholder="Any specific rules or instructions for renters..."
 
-                    value={formData.rules}
+                  rows={3}
 
-                    onChange={(e) => setFormData({ ...formData, rules: e.target.value })}
-
-                     placeholder="No overnight parking, compact cars only, call before arrival..."
-                    rows={3}
-
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none"
-                  />
-                </div>
+                   className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                />
               </div>
             </div>
           )}
 
           {/* Step 4: Availability */}
-
           {currentStep === 4 && (
+            <div className="space-y-6">
+              <div>
 
-            <div className="p-8">
+                 <h2 className="text-2xl font-semibold text-slate-900 mb-6">Availability</h2>
 
-              <h2 className="text-2xl font-semibold text-slate-900 mb-6">Availability Schedule</h2>
-              
+                <p className="text-slate-600 mb-6">Set your weekly availability schedule</p>
+              </div>
+
               <div className="space-y-4">
-
                 {Object.entries(formData.availability).map(([day, schedule]) => (
-
                   <div key={day} className="flex items-center space-x-4 p-4 bg-slate-50 rounded-xl">
                     <div className="w-24">
-
-                      <span className="font-medium text-slate-900 capitalize">{day}</span>
-
-                     </div>
-                    <label className="flex items-center">
-                       <input
+                      <span className="text-sm font-medium text-slate-700 capitalize">{day}</span>
+                    </div>
+                    
+                    <label className="flex items-center space-x-2">
+                      <input
                         type="checkbox"
-
                         checked={schedule.available}
-                        onChange={(e) => setFormData(prev => ({
-                          ...prev,
-                          availability: {
-                            ...prev.availability,
-                            [day]: { ...schedule, available: e.target.checked }
-                          }
-                        }))}
+                        onChange={(e) => handleAvailabilityChange(day, 'available', e.target.checked)}
 
-                        className="w-4 h-4 text-blue-600 bg-slate-100 border-slate-300 rounded focus:ring-blue-500"
+                        className="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500"
                       />
-                      <span className="ml-2 text-sm text-slate-700">Available</span>
+                      <span className="text-sm text-slate-700">Available</span>
                     </label>
 
-                     {schedule.available && (
-                      <>
-                        <input
+                    {schedule.available && (
 
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-slate-600">from</span>
+                        <input
                           type="time"
                           value={schedule.start}
-                          onChange={(e) => setFormData(prev => ({
-                            ...prev,
+                          onChange={(e) => handleAvailabilityChange(day, 'start', e.target.value)}
 
-                             availability: {
-
-                              ...prev.availability,
-                              [day]: { ...schedule, start: e.target.value }
-                            }
-                          }))}
-                          className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                          className="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                         />
-
-                        <span className="text-slate-600">to</span>
-
+                        <span className="text-sm text-slate-600">to</span>
                         <input
                           type="time"
-
                           value={schedule.end}
-                          onChange={(e) => setFormData(prev => ({
-                            ...prev,
+                          onChange={(e) => handleAvailabilityChange(day, 'end', e.target.value)}
 
-                            availability: {
-
-                              ...prev.availability,
-                               [day]: { ...schedule, end: e.target.value }
-                            }
-                          }))}
-
-                          className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                           className="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                         />
-                      </>
+                      </div>
                     )}
                   </div>
                 ))}
@@ -510,46 +523,41 @@ export default function ListSpacePage() {
           )}
 
           {/* Navigation Buttons */}
+          <div className="flex justify-between pt-8 border-t border-slate-200">
+            <button
 
-          <div className="px-8 py-6 bg-slate-50 border-t border-slate-200 flex justify-between">
+              type="button"
+              onClick={prevStep}
 
-            {currentStep > 1 && (
+               disabled={currentStep === 1}
+
+              className="px-6 py-3 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Previous
+            </button>
+
+            {currentStep < 4 ? (
+              <button
+                type="button"
+
+                onClick={nextStep}
+                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 font-semibold"
+              >
+                 Next
+
+              </button>
+            ) : (
               <button
 
-                onClick={prevStep}
-
-                className="px-6 py-3 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-100 transition-colors"
+                type="submit"
+                
+                 className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-blue-600 text-white rounded-xl hover:from-emerald-700 hover:to-blue-700 transition-all transform hover:scale-105 font-semibold"
               >
-                Previous
+                List My Space
               </button>
             )}
-            <div className="ml-auto">
-
-              {currentStep < 4 ? (
-                <button
-
-                  onClick={nextStep}
-
-                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105"
-                >
-                  Next Step
-                 </button>
-              ) : (
-                <button
-
-                  onClick={handleSubmit}
-
-                   className="px-8 py-3 bg-gradient-to-r from-emerald-600 to-blue-600 text-white rounded-xl hover:from-emerald-700 hover:to-blue-700 transition-all transform hover:scale-105 font-semibold"
-                >
-                  List My Space
-
-                </button>
-              )}
-            </div>
-
-           </div>
-        </div>
-        
+          </div>
+        </form>
       </div>
     </div>
   );

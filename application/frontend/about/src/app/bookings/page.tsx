@@ -6,9 +6,12 @@ import { useAuth } from "../context/AuthContext";
 
 import { useRouter } from 'next/navigation';
 
+import Link from 'next/link';
+
 export default function BookingsPage() {
 
-  const { user } = useAuth();
+
+  const { user, isLoading } = useAuth();
 
   const router = useRouter();
   
@@ -47,17 +50,35 @@ export default function BookingsPage() {
 
   useEffect(() => {
 
-    if (!user) {
+
+    if (!isLoading && !user) {
 
        router.push('/login');
     }
 
-  }, [user, router]);
 
+  }, [user, isLoading, router]);
 
+  
+  if (isLoading) {
+    return (
+
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
+         <div className="text-center">
+
+           <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-spin">
+            <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          </div>
+
+          <p className="text-slate-600 font-medium">Loading your bookings...</p>
+         </div>
+      </div>
+    );
+  }
+
+  
   if (!user) {
-
-     return null;
+    return null;
   }
 
   const getStatusColor = (status: string) => {
@@ -181,30 +202,20 @@ export default function BookingsPage() {
         </div>
 
         {bookings.length === 0 && (
-
           <div className="text-center py-12">
-
             <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
-
-               <svg className="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-
               </svg>
             </div>
-
             <h3 className="text-xl font-semibold text-slate-900 mb-2">No bookings yet</h3>
-
-             <p className="text-slate-600 mb-6">Start by finding a parking space near you</p>
-
-            <a 
+            <p className="text-slate-600 mb-6">Book your first parking space to see your reservations here</p>
+            <Link 
               href="/map"
-
               className="inline-flex bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 font-semibold"
             >
               Find Parking
-
-            </a>
-
+            </Link>
           </div>
         )}
       </div>
