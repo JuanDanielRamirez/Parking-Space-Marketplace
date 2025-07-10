@@ -49,27 +49,27 @@ class MeView(APIView):
     def get(self, request):
         return Response(UserSerializer(request.user).data)
                                                    #these corrospond with the tables in M2 and the models
-class ParkingSpaceViewSet(viewsets.ModelViewSet):  #Owner  Creates a parking space
-    queryset = ParkingSpace.objects.all()
+class ParkingSpaceViewSet(viewsets.ModelViewSet):  #Owner  Creates a parking space | Renter(user) looks for parking spaces
+    queryset = ParkingSpace.objects.all()           #only admin and owner can edit/delete
     serializer_class = ParkingSpaceSerializer
 
-class BookingViewSet(viewsets.ModelViewSet): #User Books a space
+class BookingViewSet(viewsets.ModelViewSet): #User Books a space Juliana + Fatma
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
 
-class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method
-    queryset = PaymentMethod.objects.all()
+class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR account information (to get paid)
+    queryset = PaymentMethod.objects.all()          #Juan + Nathan
     serializer_class = PaymentMethodSerializer
 
-class PaymentViewSet(viewsets.ModelViewSet):  #Pay for parking OR GET PAID (owner)
-    queryset = Payment.objects.all()
+class PaymentViewSet(viewsets.ModelViewSet):  #Pay (Renter) for parking OR GET PAID (owner)
+    queryset = Payment.objects.all()        #Juan + Nathan
     serializer_class = PaymentSerializer
 
-class MessageViewSet(viewsets.ModelViewSet):  #message data
+class MessageViewSet(viewsets.ModelViewSet):  #message data Stella
     queryset = Message.objects.all()
     serializer_class = MessageSerializer
 
-class ReviewViewSet(viewsets.ModelViewSet):  #review a space/ human
+class ReviewViewSet(viewsets.ModelViewSet):  #review a space/ human Juliana + Fatma
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
 
@@ -86,5 +86,5 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
     serializer_class = ServiceRequestSerializer
 
 class NotificationViewSet(viewsets.ModelViewSet):
-    queryset = Notification.objects.all()             #notifications/metadata
+    queryset = Notification.objects.all()             #notifications/metadata Stella
     serializer_class = NotificationSerializer
