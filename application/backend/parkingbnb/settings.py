@@ -155,8 +155,7 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    'USER_ID_FIELD': 'user_id',  # <-- Add this line
-    # You might have other SIMPLE_JWT settings, keep them if you do.
+    'USER_ID_FIELD': 'user_id', 
     # Example of other common settings:
     # 'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
     # 'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
