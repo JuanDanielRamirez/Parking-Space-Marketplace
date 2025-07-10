@@ -28,81 +28,110 @@ export const useAuth = () => {
 
 const TOKEN_KEY = 'parkspace_token';
 
+const USER_KEY = 'parkspace_user';
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (token) {
-      fetch(`${API_URL}/me/`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      })
-        .then(res => {
-          if (!res.ok) throw new Error();
-          return res.json();
-        })
-        .then(data => setUser({
-          email: data.email,
-          firstName: data.first_name,
-          lastName: data.last_name,
-          role: data.role,
-        }))
-        .catch(() => logout());
+    
+    const storedUser = localStorage.getItem(USER_KEY);
+
+    if (storedUser) {
+
+       try {
+
+        setUser(JSON.parse(storedUser));
+
+       } catch (e) {
+
+        console.error('Error parsing stored user:', e);
+
+         localStorage.removeItem(USER_KEY);
+      }
     }
   }, []);
 
-  // signing up POST to backend, expect { token, user }
+
   const signup = async (newUser: User & { password: string }) => {
     try {
-      const res = await fetch(`${API_URL}/register/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          first_name: newUser.firstName,
-          last_name: newUser.lastName,
-          email: newUser.email,
-          password: newUser.password,
-          role: newUser.role,
-        }),
-      });
-      if (!res.ok) {
-        const error = await res.json();
-        return error.detail || "Signup failed";
+      
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      
+      const existingUsers = JSON.parse(localStorage.getItem('parkspace_users') || '[]');
+
+       if (existingUsers.find((u: User) => u.email === newUser.email)) {
+
+
+         return "User with this email already exists";
       }
-      const data = await res.json();
-      localStorage.setItem(TOKEN_KEY, data.token);
-      setUser({
-        email: data.user.email,
-        firstName: data.user.first_name,
-        lastName: data.user.last_name,
-        role: data.user.role,
-      });
+      
+      
+      const userData: User = {
+
+        email: newUser.email,
+
+         firstName: newUser.firstName,
+
+        lastName: newUser.lastName,
+
+         role: newUser.role || 'renter',
+      };
+      
+      
+      existingUsers.push({ ...userData, password: newUser.password });
+
+       localStorage.setItem('parkspace_users', JSON.stringify(existingUsers));
+      
+      
+      localStorage.setItem(USER_KEY, JSON.stringify(userData));
+
+
+      localStorage.setItem(TOKEN_KEY, 'mock_token_' + Date.now());
+
+       setUser(userData);
+      
       return null;
     } catch (e) {
       return "Signup failed";
     }
   };
 
-  // for login POST to backend, expect { token, user }
+  
   const login = async (email: string, password: string) => {
     try {
-      const res = await fetch(`${API_URL}/login/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      if (!res.ok) {
-        const error = await res.json();
-        return error.detail || "Login failed";
+      
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      
+       const existingUsers = JSON.parse(localStorage.getItem('parkspace_users') || '[]');
+
+        const foundUser = existingUsers.find((u: any) => u.email === email && u.password === password);
+      
+      if (!foundUser) {
+
+        return "Invalid email or password";
       }
-      const data = await res.json();
-      localStorage.setItem(TOKEN_KEY, data.token);
-      setUser({
-        email: data.user.email,
-        firstName: data.user.first_name,
-        lastName: data.user.last_name,
-        role: data.user.role,
-      });
+      
+      
+      const userData: User = {
+
+        email: foundUser.email,
+
+         firstName: foundUser.firstName,
+
+        lastName: foundUser.lastName,
+
+         role: foundUser.role,
+      };
+      
+      localStorage.setItem(USER_KEY, JSON.stringify(userData));
+
+       localStorage.setItem(TOKEN_KEY, 'mock_token_' + Date.now());
+
+      setUser(userData);
+      
       return null;
     } catch (e) {
       return "Login failed";
@@ -112,6 +141,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem(TOKEN_KEY);
+
+    localStorage.removeItem(USER_KEY);
   };
 
   return (

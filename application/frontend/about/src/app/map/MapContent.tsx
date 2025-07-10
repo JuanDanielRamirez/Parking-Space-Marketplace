@@ -22,9 +22,17 @@ export default function MapContent() {
     const [showFilters, setShowFilters] = useState(false);
     const searchParams = useSearchParams();
 
-    // Use useLoadScript hook for Google Maps API
+
+    
+     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+
+     const hasValidApiKey = apiKey && apiKey !== 'YOUR_API_KEY_HERE' && apiKey !== 'YOUR_GOOGLE_MAPS_API_KEY_HERE';
+
+    
     const { isLoaded, loadError } = useLoadScript({
-        googleMapsApiKey: process.env.NEXT_PUBLIC_Maps_API_KEY as string, 
+
+        googleMapsApiKey: hasValidApiKey ? (apiKey as string) : '', 
         libraries: libraries,
     });
 
@@ -97,8 +105,26 @@ export default function MapContent() {
     }, [searchParams]);
 
 
-    if (loadError) return <div>Error loading Google Maps. Check your API key and network.</div>;
-    if (!isLoaded) return <div>Loading Google Maps...</div>;
+    
+    
+    const shouldShowMap = hasValidApiKey && isLoaded && !loadError;
+
+
+    
+    
+     if (hasValidApiKey && !isLoaded) return (
+        
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+
+            <div className="flex items-center space-x-3">
+
+                <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+
+                
+                <span className="text-slate-600">Loading Google Maps...</span>
+             </div>
+        </div>
+    );
 
 
     return (
@@ -172,30 +198,98 @@ export default function MapContent() {
                     {/* Map Section */}
                     <div className="col-span-2">
                         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-                            {/* This is where the GoogleMap component will be rendered */}
                             <div className="h-96 lg:h-[600px] relative">
-                                <GoogleMap
-                                    mapContainerStyle={containerStyle}
-                                    center={defaultCenter}
-                                    zoom={12}
-                                    options={mapOptions}
-                                    onLoad={onMapLoad}
-                                >
-                                    {/* Render Markers for parking spaces */}
-                                    {filteredParkingSpaces.map((space) => (
-                                        <MarkerF
-                                            key={space.id}
-                                            position={{ lat: space.lat, lng: space.lng }}
-                                            title={space.address}
-                                            onClick={() => {
-                                                console.log('Marker clicked:', space.address);
-                                                if (mapRef.current) {
-                                                    mapRef.current.panTo({ lat: space.lat, lng: space.lng });
-                                                }
-                                            }}
-                                        />
-                                    ))}
-                                </GoogleMap>
+
+                                {shouldShowMap ? (
+                                    
+                                    <GoogleMap
+                                        mapContainerStyle={containerStyle}
+                                        center={defaultCenter}
+                                        zoom={12}
+                                        options={mapOptions}
+                                        onLoad={onMapLoad}
+                                    >
+                                        {/* Render Markers for parking spaces */}
+                                        {filteredParkingSpaces.map((space) => (
+                                            <MarkerF
+                                                key={space.id}
+                                                position={{ lat: space.lat, lng: space.lng }}
+                                                title={space.address}
+                                                onClick={() => {
+                                                    console.log('Marker clicked:', space.address);
+                                                    if (mapRef.current) {
+                                                        mapRef.current.panTo({ lat: space.lat, lng: space.lng });
+                                                    }
+                                                }}
+                                            />
+                                        ))}
+                                    </GoogleMap>
+                                ) : (
+                                    <div className="h-full flex items-center justify-center bg-slate-50">
+
+                                        <div className="text-center p-8">
+
+                                            {loadError ? (
+                                                <>
+                                                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+
+                                                        <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+                                                        </svg>
+                                                    </div>
+
+                                                     <h3 className="text-lg font-semibold text-slate-900 mb-2">Maps Loading Error</h3>
+
+                                                    <p className="text-slate-600 mb-4">
+
+                                                        There was an error loading Google Maps. Please check your API key and network connection.
+                                                    </p>
+                                                    <p className="text-xs text-slate-500 mt-4">
+
+                                                         Browse parking spaces in the list on the right →
+                                                    </p>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+
+                                                        <svg className="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                                         </svg>
+                                                    </div>
+
+                                                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Google Maps Setup Required</h3>
+
+                                                     <p className="text-slate-600 mb-4">
+
+                                                        To use the map feature, you need to configure a Google Maps API key.
+                                                    </p>
+
+                                                    <div className="bg-white rounded-lg p-4 text-left border border-slate-200">
+
+                                                        <p className="text-sm text-slate-700 mb-2"><strong>Steps:</strong></p>
+
+                                                        <ol className="text-sm text-slate-600 space-y-1">
+
+                                                            <li>1. Get API key from Google Cloud Console</li>
+
+                                                             <li>2. Enable Maps JavaScript API</li>
+
+                                                              <li>3. Add key to .env.local file</li>
+                                                        </ol>
+                                                    </div>
+                                                    <p className="text-xs text-slate-500 mt-4">
+
+                                                        Browse parking spaces in the list on the right →
+                                                    </p>
+                                                </>
+                                            )}
+                                        </div>
+                                     </div>
+                                )}
                             </div>
                         </div>
                     </div>
