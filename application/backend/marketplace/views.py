@@ -48,43 +48,43 @@ class MeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
     def get(self, request):
         return Response(UserSerializer(request.user).data)
-
-class ParkingSpaceViewSet(viewsets.ModelViewSet):
+                                                   #these corrospond with the tables in M2 and the models
+class ParkingSpaceViewSet(viewsets.ModelViewSet):  #Owner  Creates a parking space
     queryset = ParkingSpace.objects.all()
     serializer_class = ParkingSpaceSerializer
 
-class BookingViewSet(viewsets.ModelViewSet):
+class BookingViewSet(viewsets.ModelViewSet): #User Books a space
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
 
-class PaymentMethodViewSet(viewsets.ModelViewSet):
+class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method
     queryset = PaymentMethod.objects.all()
     serializer_class = PaymentMethodSerializer
 
-class PaymentViewSet(viewsets.ModelViewSet):
+class PaymentViewSet(viewsets.ModelViewSet):  #Pay for parking OR GET PAID (owner)
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
 
-class MessageViewSet(viewsets.ModelViewSet):
+class MessageViewSet(viewsets.ModelViewSet):  #message data
     queryset = Message.objects.all()
     serializer_class = MessageSerializer
 
-class ReviewViewSet(viewsets.ModelViewSet):
+class ReviewViewSet(viewsets.ModelViewSet):  #review a space/ human
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
 
-class AdminActionViewSet(viewsets.ModelViewSet):
+class AdminActionViewSet(viewsets.ModelViewSet):  #amin acttion recipts
     queryset = AdminAction.objects.all()
     serializer_class = AdminActionSerializer
 
-class SupportTicketViewSet(viewsets.ModelViewSet):
+class SupportTicketViewSet(viewsets.ModelViewSet): #suport request
     queryset = SupportTicket.objects.all()
     serializer_class = SupportTicketSerializer
 
 class ServiceRequestViewSet(viewsets.ModelViewSet):
-    queryset = ServiceRequest.objects.all()
+    queryset = ServiceRequest.objects.all()            #service request
     serializer_class = ServiceRequestSerializer
 
 class NotificationViewSet(viewsets.ModelViewSet):
-    queryset = Notification.objects.all()
+    queryset = Notification.objects.all()             #notifications/metadata
     serializer_class = NotificationSerializer
