@@ -55,7 +55,7 @@ export default function ListSpacePage() {
     );
   }
 
-  // Don't render anything if user is not logged in (will redirect)
+  
   if (!user) {
     return null;
   }
@@ -111,20 +111,20 @@ export default function ListSpacePage() {
     e.preventDefault();
     e.stopPropagation();
     
-    // Prevent any form submission - only allow explicit button clicks
+    
     console.log('Form submission prevented - use explicit button click instead');
     return false;
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    // Prevent Enter key from submitting form unless on final step with submit button focused
+    
     if (e.key === 'Enter' && currentStep !== 4) {
       e.preventDefault();
     }
   };
 
   const handleExplicitSubmit = async () => {
-    // Only allow explicit submit button clicks
+    
     if (currentStep !== 4 || isSubmitting) {
       return;
     }
@@ -300,7 +300,7 @@ export default function ListSpacePage() {
                     </label>
 
                     <input
-                    
+
                        type="text"
                       required
 
