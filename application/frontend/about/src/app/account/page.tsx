@@ -18,9 +18,10 @@ export default function AccountPage() {
   const sidebarRef = useRef(null);
 
   useEffect(() => {
-    function handler (e){
+    function handler (e: MouseEvent){
       if(sidebarRef.current){
-        if(!e.target.classList.contains('sidebar') && !e.target.classList.contains('sidebar-toggle')){
+        const target = e.target as HTMLElement;
+        if(!target.classList.contains('sidebar') && !target.classList.contains('sidebar-toggle')){
           setSidebarToggled(false)
         }
       }
@@ -34,9 +35,9 @@ export default function AccountPage() {
   
   const [formData, setFormData] = useState({
 
-    firstName: user?.firstName || '',
+    firstName: user?.first_name || '',
 
-     lastName: user?.lastName || '',
+     lastName: user?.last_name || '',
     email: user?.email || '',
 
      phone: '',
@@ -86,9 +87,9 @@ export default function AccountPage() {
      signup({
        ...user,
 
-       firstName: formData.firstName,
+       first_name: formData.firstName,
 
-       lastName: formData.lastName,
+       last_name: formData.lastName,
        password: ''
      });
 
@@ -130,7 +131,7 @@ export default function AccountPage() {
                 <div className="w-24 h-24 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center mb-4 mx-auto">
                   <span className="text-white text-2xl font-bold">
 
-                    {user.firstName ? user.firstName[0].toUpperCase() : user.email[0].toUpperCase()}
+                    {user.first_name ? user.first_name[0].toUpperCase() : user.email[0].toUpperCase()}
                   </span>
                 </div>
 
@@ -145,7 +146,7 @@ export default function AccountPage() {
                  </button>
               </div>
 
-              <h3 className="text-xl font-semibold text-slate-900">{user.firstName || 'User'} {user.lastName || ''}</h3>
+              <h3 className="text-xl font-semibold text-slate-900">{user.first_name || 'User'} {user.last_name || ''}</h3>
 
               <p className="text-slate-600">{user.email}</p>
 
@@ -197,7 +198,7 @@ export default function AccountPage() {
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     />
                   ) : (
-                    <p className="text-slate-900 py-3">{user.firstName || 'Not set'}</p>
+                    <p className="text-slate-900 py-3">{user.first_name || 'Not set'}</p>
                   )}
                 </div>
 
@@ -213,7 +214,7 @@ export default function AccountPage() {
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     />
                   ) : (
-                    <p className="text-slate-900 py-3">{user.lastName || 'Not set'}</p>
+                    <p className="text-slate-900 py-3">{user.last_name || 'Not set'}</p>
                   )}
                 </div>
               </div>

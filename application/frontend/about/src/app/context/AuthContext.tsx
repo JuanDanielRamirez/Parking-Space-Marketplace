@@ -172,10 +172,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     return `Password: ${errorData.password[0]}`;
                 }
                 if (errorData.detail) {
-                    return errorData.detail;
+                    return Array.isArray(errorData.detail) ? errorData.detail.join(', ') : errorData.detail;
                 }
                 if (typeof errorData === 'object' && errorData !== null) {
-                    return Object.values(errorData).flat().join(', ') || "Signup failed.";
+                    const messages = Object.values(errorData).flat();
+                    return messages.join(', ') || "Signup failed.";
                 }
             } else if (axiosError.message) {
                 return `Signup failed: ${axiosError.message}`;
@@ -216,7 +217,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (axiosError.response && axiosError.response.data) {
                 const errorData = axiosError.response.data as { [key: string]: string[] | string };
                 if (errorData.detail) {
-                    return errorData.detail;
+                    return Array.isArray(errorData.detail) ? errorData.detail.join(', ') : errorData.detail;
                 }
                 if (typeof errorData === 'object' && errorData !== null) {
                     return Object.values(errorData).flat().join(', ') || "Login failed.";
