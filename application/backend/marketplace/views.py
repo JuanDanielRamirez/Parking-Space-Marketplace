@@ -59,17 +59,17 @@ class BookingViewSet(viewsets.ModelViewSet): #User Books a space Juliana + Fatma
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
 
-    def getqueryset(self):
+    def get_queryset(self):
         user = self.request.user
         if user.role =='renter':
             return Booking.objects.filter(renter=user)
         elif user.role =='owner':
-            return Booking.objects.filter(owner=user)
+            return Booking.objects.filter(space__owner=user)
         elif user.role=='admin':
             return Booking.objects.all()
         return Booking.objects.none()
     
-    def post(self, serializer):
+    def perform_create(self, serializer):
         serializer.save(renter=self.request.user)
 
 

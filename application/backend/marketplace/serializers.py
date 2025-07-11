@@ -46,6 +46,7 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):  #Owner  Creates a pa
 
 class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
     class Meta:
+        renter = serializers.PrimaryKeyRelatedField(read_only=True)
         model = Booking
         fields = '__all__'
 
