@@ -25,11 +25,12 @@ class RegisterSerializer(serializers.ModelSerializer):
 class ParkingSpaceSerializer(serializers.ModelSerializer):  #Owner  Creates a parking space | Renter(user) looks for parking spaces
     class Meta:                                             #only admin and owner can edit/delete (this may involve google maps API)
         model = ParkingSpace
-        fields = ('space_id', 'owner', 'address', 'latitude', 'longitude', 'description', 'price_per_hour', 'price_per_day',
-                  'is_accessible', 'features', 'images', 'status', 'rules', 'created_at', 'updated_at', 'availability_schedule')
+        fields = ('owner', 'address', 'latitude', 'longitude', 'description', 'price_per_hour', 'price_per_day',
+                  'features', 'status', 'rules', 'created_at', 'updated_at')
         
         def create(self, validated_data):
             return ParkingSpace.objects.create_parkingspace(
+                role=validated_data.get('role', 'owner'),
                 status=validated_data['status'],
                 address=validated_data['address'],
                 latitude=validated_data['latitude'],
