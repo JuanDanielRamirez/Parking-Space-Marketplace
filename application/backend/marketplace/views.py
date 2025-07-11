@@ -52,7 +52,9 @@ class MeView(APIView):
 class ParkingSpaceViewSet(viewsets.ModelViewSet):  #Owner  Creates a parking space | Renter(user) looks for parking spaces
     queryset = ParkingSpace.objects.all()           #only admin and owner can edit/delete
     serializer_class = ParkingSpaceSerializer
-
+    permission_classes = [permissions.AllowAny]
+    
+    
 class BookingViewSet(viewsets.ModelViewSet): #User Books a space Juliana + Fatma
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
