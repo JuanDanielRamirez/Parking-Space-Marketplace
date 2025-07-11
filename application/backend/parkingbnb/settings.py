@@ -68,6 +68,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "parkingbnb.wsgi.application"
 
+ASGI_APPLICATION = "parkingbnb.asgi.application"
+
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -142,6 +144,8 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "rest_framework",
     "rest_framework_simplejwt",
+    "channels",
+    "channels_redis",
 ]
 
 
@@ -163,4 +167,13 @@ SIMPLE_JWT = {
     # 'BLACKLIST_AFTER_ROTATION': False,
     # 'UPDATE_LAST_LOGIN': False,
 
+}
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [("redis", 6379)],
+        },
+    },
 }
