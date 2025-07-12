@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 import { useAuth } from "../context/AuthContext";
 
@@ -12,6 +12,25 @@ export default function AccountPage() {
   const { user, isLoading, signup } = useAuth();
 
   const router = useRouter();
+
+  const [sidebarToggled, setSidebarToggled] = useState(false);
+
+  const sidebarRef = useRef(null);
+
+  useEffect(() => {
+    function handler (e){
+      if(sidebarRef.current){
+        if(!e.target.classList.contains('sidebar') && !e.target.classList.contains('sidebar-toggle')){
+          setSidebarToggled(false)
+        }
+      }
+    }
+    document.addEventListener("click", handler)
+
+    return () => {
+      document.removeEventListener("click", handler)
+    }
+  })
   
   const [formData, setFormData] = useState({
 
@@ -264,6 +283,75 @@ export default function AccountPage() {
             </div>
           </div>
         </div>
+
+        {/* Payment method sidebar */}
+
+        <div className="mt-8"
+          style={{display:"flex", justifyContent:"center"}}
+        >
+          <button 
+            className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+            onClick={() => setSidebarToggled(true)}
+          >
+            Payment Method
+          </button>
+        </div>
+
+        <aside ref={sidebarRef} className={`sidebar ${sidebarToggled ? "visible": "" }`}>
+            <div className="p-6 border-b border-slate-200">
+              <h2 className="text-xl font-semibold text-slate-900">Enter Payment Information</h2>
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                Credit Card Number
+              </label>
+              <input
+                type="text"
+                placeholder="123456789"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                Expiration Date
+              </label>
+              <input
+                type="text"
+                placeholder="01/01/2025"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                CCV
+              </label>
+              <input
+                type="text"
+                placeholder="123"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                Name on Card
+              </label>
+              <input
+                type="text"
+                placeholder="John Doe"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div style={{display:"flex", justifyContent:"center"}}>
+              <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
+                Save Payment Method
+              </button>
+            </div>
+        </aside>
 
         {/* Additional Settings */}
 
