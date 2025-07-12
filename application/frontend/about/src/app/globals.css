@@ -330,7 +330,7 @@ aside{
   top: 0;
   bottom: 0;
   padding: 250px;
-  background-color: #bac5f1;
+  background-color: #f1f5f9;
   transform:translateX(100%);
   transition: 0.15s ease transform;
   z-index: 10;
