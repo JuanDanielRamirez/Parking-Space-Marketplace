@@ -42,6 +42,7 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):  #Owner  Creates a pa
                 created_at=validated_data.get('created_at', None),
                 updated_at=validated_data.get('updated_at', None),
             )
+            return ParkingSpace
             
 
 class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
@@ -51,12 +52,12 @@ class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juli
         fields = '__all__'
 
 class PaymentMethodSerializer(serializers.ModelSerializer): #add payment method OR account information (to get paid)
-    class Meta:
+    class Meta:                                             #Juan + Nathan
         model = PaymentMethod
         fields = '__all__'
 
 class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parking OR GET PAID (owner)
-    class Meta:
+    class Meta:                                             #Juan + Nathan
         model = Payment
         fields = '__all__'
 
