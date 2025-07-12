@@ -8,7 +8,6 @@ import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
 
-
   const [formData, setFormData] = useState({
 
     email: '',
@@ -18,21 +17,39 @@ export default function LoginPage() {
      rememberMe: false
   });
 
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [error, setError] = useState('');
+
   const { login } = useAuth();
 
   const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
 
-    const success = login(formData.email, formData.password);
+     setError('');
 
-     if (!success) {
+    try {
 
-      alert('Invalid credentials');
-    } else {
+      const result = await login(formData.email, formData.password);
 
+      if (result) {
+        
+        setError(result);
+
+      } else {
+       
         router.push('/');
+      }
+    } catch (err) {
+
+       setError('An unexpected error occurred');
+    } finally {
+
+      setIsLoading(false);
     }
   };
 
@@ -60,6 +77,21 @@ export default function LoginPage() {
 
            <form onSubmit={handleSubmit} className="p-8 space-y-6"> 
 
+            {/* Error Message */}
+
+            {error && (
+               <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                <div className="flex items-center">
+
+                   <svg className="w-5 h-5 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+
+                  <p className="text-sm text-red-800">{error}</p>
+                 </div>
+              </div>
+            )}
             
             {/* Email */}
 
@@ -140,32 +172,38 @@ export default function LoginPage() {
 
              <button
               type="submit"
+              disabled={isLoading}
 
-               className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-8 rounded-2xl font-semibold shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:from-blue-700 hover:to-purple-700"
+               className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-8 rounded-2xl font-semibold shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
-               Sign In
+              {isLoading ? (
 
+                <div className="flex items-center justify-center">
+
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  
+                  Signing In...
+                </div>
+              ) : (
+                'Sign In'
+              )}
             </button>
 
            </form>
 
           {/* Footer */}
 
-           <div className="bg-slate-50/50 px-8 py-6 text-center border-t border-slate-200/50">
+          <div className="px-8 py-6 bg-gradient-to-r from-slate-50 to-blue-50 border-t border-slate-200/50 text-center">
 
-            <p className="text-slate-600">
-
+            <p className="text-sm text-slate-600">
               Don't have an account?{' '}
-
-              <Link href="/signup" className="text-blue-600 hover:text-blue-700 font-medium transition-colors">
-
+              <Link href="/signup" className="text-blue-600 hover:text-blue-700 font-semibold transition-colors">
                 Sign up
-               </Link>
-
+              </Link>
             </p>
           </div>
         </div>
-       </div>
+      </div>
     </div>
   );
 } 

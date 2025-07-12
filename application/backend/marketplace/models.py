@@ -150,6 +150,7 @@ class Message(models.Model):
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True)
     content = models.TextField()
     sent_at = models.DateTimeField(auto_now_add=True)
+    is_support = models.BooleanField(default=False) # true if this message is comming from admin/support
     is_flagged = models.BooleanField(default=False)
     flagged_reason = models.CharField(max_length=100, blank=True, null=True)
 

@@ -20,54 +20,72 @@ class RegisterSerializer(serializers.ModelSerializer):
             last_name=validated_data.get('last_name', ''),
             role=validated_data.get('role', 'renter'),
         )
-        return user
-
-class ParkingSpaceSerializer(serializers.ModelSerializer):
-    class Meta:
+        return user                                            #these corrospond with the tables in M2 and the models
+    
+class ParkingSpaceSerializer(serializers.ModelSerializer):  #Owner  Creates a parking space | Renter(user) looks for parking spaces
+    class Meta:                                             #only admin and owner can edit/delete (this may involve google maps API)
         model = ParkingSpace
-        fields = '__all__'
+        fields = ('owner', 'address', 'latitude', 'longitude', 'description', 'price_per_hour', 'price_per_day',
+                  'features', 'status', 'rules', 'created_at', 'updated_at')
+        
+        def create(self, validated_data):
+            return ParkingSpace.objects.create_parkingspace(
+                role=validated_data.get('role', 'owner'),
+                status=validated_data['status'],
+                address=validated_data['address'],
+                latitude=validated_data['latitude'],
+                longitude=validated_data['longitude'],
+                description=validated_data['description'],
+                price_per_hour=validated_data['price_per_hour'],
+                price_per_day=validated_data['price_per_day'],
+                features=validated_data.get('features', []),
+                created_at=validated_data.get('created_at', None),
+                updated_at=validated_data.get('updated_at', None),
+            )
+            
 
-class BookingSerializer(serializers.ModelSerializer):
+class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
     class Meta:
+        renter = serializers.PrimaryKeyRelatedField(read_only=True)
         model = Booking
         fields = '__all__'
 
-class PaymentMethodSerializer(serializers.ModelSerializer):
+class PaymentMethodSerializer(serializers.ModelSerializer): #add payment method OR account information (to get paid)
     class Meta:
         model = PaymentMethod
         fields = '__all__'
 
-class PaymentSerializer(serializers.ModelSerializer):
+class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parking OR GET PAID (owner)
     class Meta:
         model = Payment
         fields = '__all__'
 
-class MessageSerializer(serializers.ModelSerializer):
+class MessageSerializer(serializers.ModelSerializer):   #message data Stella
     class Meta:
         model = Message
         fields = '__all__'
 
-class ReviewSerializer(serializers.ModelSerializer):
+class ReviewSerializer(serializers.ModelSerializer):    #review a space/ human Juliana + Fatma
     class Meta:
         model = Review
         fields = '__all__'
 
-class AdminActionSerializer(serializers.ModelSerializer):
+class AdminActionSerializer(serializers.ModelSerializer):   #amin acttion recipts
     class Meta:
         model = AdminAction
         fields = '__all__'
 
-class SupportTicketSerializer(serializers.ModelSerializer):
+class SupportTicketSerializer(serializers.ModelSerializer): #suport request
     class Meta:
         model = SupportTicket
         fields = '__all__'
 
-class ServiceRequestSerializer(serializers.ModelSerializer):
+class ServiceRequestSerializer(serializers.ModelSerializer):    #service request 
     class Meta:
         model = ServiceRequest
         fields = '__all__'
 
-class NotificationSerializer(serializers.ModelSerializer):
+class NotificationSerializer(serializers.ModelSerializer):  #notifications/metadata Stella
     class Meta:
         model = Notification
         fields = '__all__'

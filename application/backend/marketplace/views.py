@@ -48,43 +48,60 @@ class MeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
     def get(self, request):
         return Response(UserSerializer(request.user).data)
-
-class ParkingSpaceViewSet(viewsets.ModelViewSet):
-    queryset = ParkingSpace.objects.all()
+                                                   #these corrospond with the tables in M2 and the models
+class ParkingSpaceViewSet(viewsets.ModelViewSet):  #Owner  Creates a parking space | Renter(user) looks for parking spaces
+    queryset = ParkingSpace.objects.all()           #only admin and owner can edit/delete
     serializer_class = ParkingSpaceSerializer
-
-class BookingViewSet(viewsets.ModelViewSet):
+    permission_classes = [permissions.AllowAny]
+    
+    
+class BookingViewSet(viewsets.ModelViewSet): #User Books a space Juliana + Fatma
     queryset = Booking.objects.all()
     serializer_class = BookingSerializer
 
-class PaymentMethodViewSet(viewsets.ModelViewSet):
-    queryset = PaymentMethod.objects.all()
+    def get_queryset(self):
+        user = self.request.user
+        if user.role =='renter':
+            return Booking.objects.filter(renter=user)
+        elif user.role =='owner':
+            return Booking.objects.filter(space__owner=user)
+        elif user.role=='admin':
+            return Booking.objects.all()
+        return Booking.objects.none()
+    
+    def perform_create(self, serializer):
+        serializer.save(renter=self.request.user)
+
+
+
+class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR account information (to get paid)
+    queryset = PaymentMethod.objects.all()          #Juan + Nathan
     serializer_class = PaymentMethodSerializer
 
-class PaymentViewSet(viewsets.ModelViewSet):
-    queryset = Payment.objects.all()
+class PaymentViewSet(viewsets.ModelViewSet):  #Pay (Renter) for parking OR GET PAID (owner)
+    queryset = Payment.objects.all()        #Juan + Nathan
     serializer_class = PaymentSerializer
 
-class MessageViewSet(viewsets.ModelViewSet):
+class MessageViewSet(viewsets.ModelViewSet):  #message data Stella
     queryset = Message.objects.all()
     serializer_class = MessageSerializer
 
-class ReviewViewSet(viewsets.ModelViewSet):
+class ReviewViewSet(viewsets.ModelViewSet):  #review a space/ human Juliana + Fatma
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
 
-class AdminActionViewSet(viewsets.ModelViewSet):
+class AdminActionViewSet(viewsets.ModelViewSet):  #amin acttion recipts
     queryset = AdminAction.objects.all()
     serializer_class = AdminActionSerializer
 
-class SupportTicketViewSet(viewsets.ModelViewSet):
+class SupportTicketViewSet(viewsets.ModelViewSet): #suport request
     queryset = SupportTicket.objects.all()
     serializer_class = SupportTicketSerializer
 
 class ServiceRequestViewSet(viewsets.ModelViewSet):
-    queryset = ServiceRequest.objects.all()
+    queryset = ServiceRequest.objects.all()            #service request
     serializer_class = ServiceRequestSerializer
 
 class NotificationViewSet(viewsets.ModelViewSet):
-    queryset = Notification.objects.all()
+    queryset = Notification.objects.all()             #notifications/metadata Stella
     serializer_class = NotificationSerializer

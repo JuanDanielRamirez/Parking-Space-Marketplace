@@ -13,6 +13,8 @@ interface User {
 
 interface AuthContextValue {
   user: User | null;
+
+  isLoading: boolean;
   signup: (user: User & { password: string }) => Promise<string | null>;
   login: (email: string, password: string) => Promise<string | null>;
   logout: () => void;
@@ -33,6 +35,8 @@ const USER_KEY = 'parkspace_user';
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     
     const storedUser = localStorage.getItem(USER_KEY);
@@ -50,6 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
          localStorage.removeItem(USER_KEY);
       }
     }
+    
+    
+
+    setIsLoading(false);
   }, []);
 
 
@@ -146,7 +154,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, signup, login, logout }}>
+    
+    <AuthContext.Provider value={{ user, isLoading, signup, login, logout }}>
+
       {children}
     </AuthContext.Provider>
   );
