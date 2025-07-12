@@ -286,20 +286,22 @@ export default function AccountPage() {
 
         {/* Payment method sidebar */}
 
-        <div className="mt-8"></div>
-        
-        <button 
-          className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
-          onClick={() => setSidebarToggled(true)}
+        <div className="mt-8"
+          style={{display:"flex", justifyContent:"center"}}
         >
-          Payment Method
-        </button>
+          <button 
+            className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+            onClick={() => setSidebarToggled(true)}
+          >
+            Payment Method
+          </button>
+        </div>
 
         <aside ref={sidebarRef} className={`sidebar ${sidebarToggled ? "visible": "" }`}>
-          <div className="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200">
             <div className="p-6 border-b border-slate-200">
               <h2 className="text-xl font-semibold text-slate-900">Enter Payment Information</h2>
             </div>
+
             <div className="mt-4">
               <label className="block text-sm font-semibold text-slate-900 mb-3">
                 Credit Card Number
@@ -310,6 +312,7 @@ export default function AccountPage() {
                 className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               />
             </div>
+
             <div className="mt-4">
               <label className="block text-sm font-semibold text-slate-900 mb-3">
                 Expiration Date
@@ -320,6 +323,7 @@ export default function AccountPage() {
                 className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               />
             </div>
+
             <div className="mt-4">
               <label className="block text-sm font-semibold text-slate-900 mb-3">
                 CCV
@@ -330,6 +334,7 @@ export default function AccountPage() {
                 className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               />
             </div>
+
             <div className="mt-4">
               <label className="block text-sm font-semibold text-slate-900 mb-3">
                 Name on Card
@@ -340,7 +345,12 @@ export default function AccountPage() {
                 className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
               />
             </div>
-          </div>
+
+            <div style={{display:"flex", justifyContent:"center"}}>
+              <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
+                Save Payment Method
+              </button>
+            </div>
         </aside>
 
         {/* Additional Settings */}
