@@ -1,4 +1,5 @@
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticatedOrReadOnly 
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from django.contrib.auth import authenticate
@@ -89,6 +90,15 @@ class MessageViewSet(viewsets.ModelViewSet):  #message data Stella
 class ReviewViewSet(viewsets.ModelViewSet):  #review a space/ human Juliana + Fatma
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        space_id = self.request.query_params.get('parking_space')
+        if space_id:
+            return Review.objects.filter(space_id=space_id)
+        return super().get_queryset()
+    def perform_create(self, serializer):
+        serializer.save(reviewer=self.request.user)
 
 class AdminActionViewSet(viewsets.ModelViewSet):  #amin acttion recipts
     queryset = AdminAction.objects.all()
