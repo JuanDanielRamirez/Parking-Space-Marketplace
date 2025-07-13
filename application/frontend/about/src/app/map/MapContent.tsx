@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { GoogleMap, useLoadScript, MarkerF } from '@react-google-maps/api'; 
+import { GoogleMap, useLoadScript, MarkerF } from '@react-google-maps/api';
+
+import { useAuth } from '../context/AuthContext'; 
 
 const containerStyle = {
     width: '100%',
@@ -21,6 +23,8 @@ export default function MapContent() {
     const [selectedFilter, setSelectedFilter] = useState('all');
     const [showFilters, setShowFilters] = useState(false);
     const searchParams = useSearchParams();
+    
+    const { user } = useAuth();
 
 
     
@@ -143,8 +147,10 @@ export default function MapContent() {
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Search for parking near..."
+
+                                    placeholder={user ? "Search parking locations, addresses..." : "Search parking locations"}
                                     value={searchQuery}
+                                    
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                                 />

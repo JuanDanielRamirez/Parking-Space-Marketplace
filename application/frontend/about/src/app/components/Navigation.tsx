@@ -33,7 +33,12 @@ export default function Navigation() {
     { text: 'My Account', type: 'page', icon: '👤', route: '/account' },
     { text: 'My Bookings', type: 'page', icon: '📅', route: '/bookings' },
     { text: 'My Listings', type: 'page', icon: '🏢', route: '/my-listings' },
+
+    { text: 'Roadside Assistance', type: 'page', icon: '🚗', route: '/roadside-assistance' },
+    { text: 'Service Requests', type: 'page', icon: '🔧', route: '/service-requests' },
     { text: 'About', type: 'page', icon: 'ℹ️', route: '/about' },
+
+
     { text: 'San Francisco', type: 'location', icon: '📍', route: '/map?search=San Francisco' },
     { text: 'Los Angeles', type: 'location', icon: '📍', route: '/map?search=Los Angeles' },
     { text: 'New York', type: 'location', icon: '📍', route: '/map?search=New York' },
@@ -91,7 +96,13 @@ export default function Navigation() {
         'list': '/list', 'list space': '/list', 'list my space': '/list',
         'about': '/about',
         'login': '/login', 'signup': '/signup', 'sign up': '/signup',
-        'map': '/map', 'find parking': '/map', 'parking': '/map'
+
+        'map': '/map', 'find parking': '/map', 'parking': '/map',
+
+         'roadside': '/roadside-assistance', 'roadside service': '/roadside-assistance', 'assistance': '/roadside-assistance',
+
+
+        'service requests': '/service-requests', 'requests': '/service-requests'
       };
 
       if (pageRoutes[query]) {
@@ -134,7 +145,7 @@ export default function Navigation() {
                 <input
                   ref={searchInputRef} // Attach ref
                   type="text"
-                  placeholder="Search addresses, locations, or pages..."
+                  placeholder={user ? "Search addresses, locations, or pages..." : "Search locations"}
                   value={searchQuery}
                   onChange={handleInputChange} // Use new handler
                   onFocus={() => setShowSuggestions(true)} // Show suggestions on focus
@@ -207,6 +218,12 @@ export default function Navigation() {
             <Link href="/list" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
               List Space
             </Link>
+             <Link href="/roadside-assistance" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
+
+              Roadside Service
+
+
+            </Link>
             <Link href="/about" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
               About
             </Link>
@@ -271,6 +288,28 @@ export default function Navigation() {
                         </svg>
                         My Bookings
                       </Link>
+
+                       <Link href="/roadside-assistance" className="flex items-center px-3 py-2 text-slate-700 hover:bg-blue-50 rounded-lg transition-colors">
+
+                        <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+
+                        Roadside Service
+                      </Link>
+
+                      <Link href="/service-requests" className="flex items-center px-3 py-2 text-slate-700 hover:bg-blue-50 rounded-lg transition-colors">
+
+                         <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+
+
+                        </svg>
+
+                         Service Requests
+                      </Link>
                       <button onClick={logout} className="flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                         <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -300,9 +339,12 @@ export default function Navigation() {
         </div>
 
         {/* Mobile Menu */}
+
         {isMenuOpen && (
           <div className="md:hidden border-t border-slate-200 mt-2 pt-4 pb-4">
+
             {/* Mobile Search */}
+
             <form onSubmit={handleSearchSubmit} className="mb-4">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -312,8 +354,10 @@ export default function Navigation() {
                 </div>
                 <input
                   type="text"
-                  placeholder="Search addresses..."
+
+                  placeholder={user ? "Search addresses, locations..." : "Search locations"}
                   value={searchQuery}
+
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   autoComplete="off"
@@ -345,6 +389,19 @@ export default function Navigation() {
                 List Your Space
               </Link>
               <Link
+
+                 href="/roadside-assistance"
+
+
+                className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
+
+
+                 onClick={() => setIsMenuOpen(false)}
+              >
+                 Roadside Service
+
+              </Link>
+               <Link
                 href="/about"
                 className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
                 onClick={() => setIsMenuOpen(false)}
