@@ -296,6 +296,20 @@ export default function AccountPage() {
             Payment Method
           </button>
         </div>
+        
+        {/* Earnings Button */}
+
+        <div className="mt=8"
+          style={{display:"flex", justifyContent:"center"}}
+        >
+          <a
+          href = "/earnings"
+            className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+            >
+              Earnings
+            </a>
+          </div>      
+
 
         <aside ref={sidebarRef} className={`sidebar ${sidebarToggled ? "visible": "" }`}>
             <div className="p-6 border-b border-slate-200">
