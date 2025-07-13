@@ -41,18 +41,70 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     
     const storedUser = localStorage.getItem(USER_KEY);
 
-    if (storedUser) {
+
+    const storedToken = localStorage.getItem(TOKEN_KEY);
+
+
+     if (storedUser && storedToken) {
 
        try {
 
-        setUser(JSON.parse(storedUser));
+
+        const userData = JSON.parse(storedUser);
+
+        
+        
+        try {
+
+          const tokenData = JSON.parse(storedToken);
+
+            if (tokenData && tokenData.token && tokenData.expiry > Date.now()) {
+
+              setUser(userData);
+
+             console.log('✅ Login restored from localStorage');
+
+          } else {
+            
+            localStorage.removeItem(USER_KEY);
+
+             localStorage.removeItem(TOKEN_KEY);
+
+              console.log('❌ Token expired, cleared localStorage');
+
+          }
+        } catch (tokenError) {
+
+          
+          if (storedToken && storedToken.startsWith('mock_token_')) {
+
+            setUser(userData);
+
+            console.log('✅ Login restored from localStorage (legacy token)');
+
+          } else {
+
+            localStorage.removeItem(USER_KEY);
+
+             localStorage.removeItem(TOKEN_KEY);
+
+            console.log('❌ Invalid token format, cleared localStorage');
+
+          }
+        }
 
        } catch (e) {
 
         console.error('Error parsing stored user:', e);
 
          localStorage.removeItem(USER_KEY);
+
+          localStorage.removeItem(TOKEN_KEY);
       }
+    } else {
+      
+
+       console.log('ℹ️  No stored login found');
     }
     
     
@@ -134,11 +186,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
          role: foundUser.role,
       };
       
+      
+      const tokenExpiry = Date.now() + (7 * 24 * 60 * 60 * 1000);
+      
+
+      const tokenData = {
+
+        token: 'mock_token_' + Date.now(),
+
+         expiry: tokenExpiry
+
+      };
+      
       localStorage.setItem(USER_KEY, JSON.stringify(userData));
 
-       localStorage.setItem(TOKEN_KEY, 'mock_token_' + Date.now());
+      localStorage.setItem(TOKEN_KEY, JSON.stringify(tokenData));
 
       setUser(userData);
+       console.log('✅ Login successful, data saved to localStorage');
       
       return null;
     } catch (e) {
@@ -151,6 +216,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(TOKEN_KEY);
 
     localStorage.removeItem(USER_KEY);
+
+     console.log('✅ Logout successful, localStorage cleared');
+
   };
 
   return (
