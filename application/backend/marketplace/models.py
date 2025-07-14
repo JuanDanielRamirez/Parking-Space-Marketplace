@@ -11,6 +11,19 @@ class UserManager(BaseUserManager):
         user.set_password(password)
         user.save(using=self._db)
         return user
+        
+class PaymentMethodManager(models.Manager): 
+    def create_paymentMethod(self, **validated_data):
+        payment_method = self.model(**validated_data)
+        payment_method.save(using=self._db)
+        return payment_method
+
+class PaymentManager(models.Manager):
+    def create_payment(self, **validated_data):
+        payment = self.model(**validated_data)
+        payment.save(using=self._db)
+        return payment
+
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault('role', 'admin')
         extra_fields.setdefault('is_superuser', True)
@@ -115,6 +128,8 @@ class PaymentMethod(models.Model):
     is_default = models.BooleanField(default=False)
     token = models.CharField(max_length=255)  # Encrypted token (PCI compliance)
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    objects = PaymentMethodManager()
 
     class Meta:
         indexes = [
@@ -136,6 +151,8 @@ class Payment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     refunded_at = models.DateTimeField(blank=True, null=True)
     transaction_ref = models.CharField(max_length=100, unique=True)
+
+     objects = PaymentManager()
 
     class Meta:
         indexes = [
