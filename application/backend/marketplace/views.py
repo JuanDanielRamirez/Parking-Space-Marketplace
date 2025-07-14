@@ -62,6 +62,7 @@ class BookingViewSet(viewsets.ModelViewSet): #User Books a space Juliana + Fatma
 class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR account information (to get paid)
     queryset = PaymentMethod.objects.all()          #Juan + Nathan
     serializer_class = PaymentMethodSerializer
+    permission_classes = [permissions.IsAuthenticated]
 
 class PaymentViewSet(viewsets.ModelViewSet):  #Pay (Renter) for parking OR GET PAID (owner)
     queryset = Payment.objects.all()        #Juan + Nathan

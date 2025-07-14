@@ -53,12 +53,39 @@ class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juli
 class PaymentMethodSerializer(serializers.ModelSerializer): #add payment method OR account information (to get paid)
     class Meta:                                             #Juan + Nathan
         model = PaymentMethod
-        fields = '__all__'
+        fields = ('user', 'card_brand', 'last4', 'expiry_month', 'expiry_year', 'is_default', 'token', 'created_at')
+
+        def create(self, validated_data):
+            paymentMethod = PaymentMethod.objects.create_paymentMethod(
+                user=validated_data['user'],
+                card_brand=validated_data['card_brand'],
+                last4=validated_data['last4'],
+                expiry_month=validated_data['expiry_month'],
+                expiry_year=validated_data['expiry_year'],
+                is_default=validated_data['is_default'],
+                token=validated_data['token'],
+                created_at=validated_data.get('created_at', None),
+            )
+            return paymentMethod
 
 class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parking OR GET PAID (owner)
     class Meta:                                             #Juan + Nathan
         model = Payment
-        fields = '__all__'
+        fields = ('booking', 'user', 'amount', 'status', 'payment_method', 'created_at', 'refunded_at', 'transaction_ref')
+
+        def create(self, validated_data):
+            payment = Payment.objects.create_payment(
+                booking=validated_data['booking'],
+                user=validated_data['user'],
+                amount=validated_data['amount'],
+                status=validated_data['status'],
+                payment_method=validated_data['payment_method'],
+                created_at=validated_data.get('created_at', None),
+                refunded_at=validated_data.get('refunded_at', None),
+                transaction_ref=validated_data['transaction_ref'],
+            )
+            return payment
+
 
 class MessageSerializer(serializers.ModelSerializer):   #message data Stella
     class Meta:
