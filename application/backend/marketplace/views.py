@@ -49,11 +49,43 @@ class MeView(APIView):
     def get(self, request):
         return Response(UserSerializer(request.user).data)
                                                    #these corrospond with the tables in M2 and the models
-class ParkingSpaceViewSet(viewsets.ModelViewSet):  #Owner  Creates a parking space | Renter(user) looks for parking spaces
-    queryset = ParkingSpace.objects.all()           #only admin and owner can edit/delete
+class ParkingSpaceViewSet(viewsets.ModelViewSet):
+    queryset = ParkingSpace.objects.all()
     serializer_class = ParkingSpaceSerializer
-    permission_classes = [permissions.AllowAny]
-    
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['address', 'description']
+    ordering_fields = ['price_per_hour', 'created_at', 'status']
+
+    def get_permissions(self):
+        if self.action == 'list':
+            self.permission_classes = [permissions.AllowAny] 
+        elif self.action == 'create':
+            self.permission_classes = [permissions.IsAuthenticated]
+        elif self.action == 'retrieve':
+            self.permission_classes = [permissions.AllowAny] 
+        elif self.action in ['update', 'partial_update', 'destroy']:
+            self.permission_classes = [IsOwnerOrAdmin] 
+        else:
+            self.permission_classes = [permissions.IsAuthenticated]
+        return [permission() for permission in self.permission_classes]
+
+    def perform_create(self, serializer):
+        if self.request.user.is_authenticated and self.request.user.role == 'owner':
+            serializer.save(owner=self.request.user)
+        else:
+            raise PermissionDenied("Only owners can create parking spaces.")
+
+    def get_queryset(self):
+        user = self.request.user
+        if self.action == 'list':
+            if user.is_authenticated and user.role in ['renter', 'owner', 'admin']:
+                return ParkingSpace.objects.all() 
+            return ParkingSpace.objects.filter(status='active')
+        elif self.action == 'retrieve':
+            return ParkingSpace.objects.all()
+        elif self.action in ['update', 'partial_update', 'destroy']:
+            return ParkingSpace.objects.all() 
+        return super().get_queryset()    
     
 class BookingViewSet(viewsets.ModelViewSet): #User Books a space Juliana + Fatma
     queryset = Booking.objects.all()
@@ -82,26 +114,139 @@ class PaymentViewSet(viewsets.ModelViewSet):  #Pay (Renter) for parking OR GET P
     queryset = Payment.objects.all()        #Juan + Nathan
     serializer_class = PaymentSerializer
 
-class MessageViewSet(viewsets.ModelViewSet):  #message data Stella
+class MessageViewSet(viewsets.ModelViewSet):
     queryset = Message.objects.all()
     serializer_class = MessageSerializer
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    search_fields = ['content', 'sender__email', 'recipient__email']
+    ordering_fields = ['sent_at']
 
+    def get_permissions(self):
+        if self.action == 'create':
+            self.permission_classes = [permissions.IsAuthenticated]
+        elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
+            self.permission_classes = [IsSelfOrAdmin]
+        return [permission() for permission in self.permission_classes]
+
+    def perform_create(self, serializer):
+        serializer.save(sender=self.request.user)
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated:
+            if user.role in ['renter', 'owner']:
+                return Message.objects.filter(
+                    models.Q(sender=user) | models.Q(recipient=user)
+                ).distinct()
+            elif user.role == 'admin':
+                return Message.objects.all()
+        return Message.objects.none()
+
+    @action(detail=True, methods=['post'], permission_classes=[IsAdminUser])
+    def flag_message(self, request, pk=None):
+        message = self.get_object()
+        reason = request.data.get('reason', 'Message flagged for review by admin.')
+        message.is_flagged = True
+        message.flagged_reason = reason
+        message.save()
+        AdminAction.objects.create(
+            admin=request.user,
+            action_type='warn',
+            reason=f"Message {message.message_id} flagged: {reason}"
+        )
+        return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK)
+    
 class ReviewViewSet(viewsets.ModelViewSet):  #review a space/ human Juliana + Fatma
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
 
-class AdminActionViewSet(viewsets.ModelViewSet):  #amin acttion recipts
+class AdminActionViewSet(viewsets.ReadOnlyModelViewSet): 
     queryset = AdminAction.objects.all()
     serializer_class = AdminActionSerializer
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    search_fields = ['action_type', 'reason', 'user__email', 'admin__email']
+    ordering_fields = ['created_at']
+    permission_classes = [IsAdminUser]
 
-class SupportTicketViewSet(viewsets.ModelViewSet): #suport request
+    def perform_create(self, serializer):
+        serializer.save(admin=self.request.user)
+
+class SupportTicketViewSet(viewsets.ModelViewSet):
     queryset = SupportTicket.objects.all()
     serializer_class = SupportTicketSerializer
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    search_fields = ['subject', 'description', 'user__email']
+    ordering_fields = ['created_at', 'status']
+
+    def get_permissions(self):
+        if self.action == 'create':
+            self.permission_classes = [permissions.IsAuthenticated]
+        elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
+            self.permission_classes = [IsSelfOrAdmin] 
+        return [permission() for permission in self.permission_classes]
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user, status='open') # Default status to open
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated and user.role in ['renter', 'owner']:
+            return SupportTicket.objects.filter(user=user)
+        elif user.is_authenticated and user.role == 'admin':
+            return SupportTicket.objects.all()
+        return SupportTicket.objects.none()
+
 
 class ServiceRequestViewSet(viewsets.ModelViewSet):
-    queryset = ServiceRequest.objects.all()            #service request
+    queryset = ServiceRequest.objects.all()
     serializer_class = ServiceRequestSerializer
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    search_fields = ['service_type', 'notes', 'user__email']
+    ordering_fields = ['created_at', 'status']
 
-class NotificationViewSet(viewsets.ModelViewSet):
-    queryset = Notification.objects.all()             #notifications/metadata Stella
+    def get_permissions(self):
+        if self.action == 'create':
+            self.permission_classes = [permissions.IsAuthenticated]
+        elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
+            self.permission_classes = [IsSelfOrAdmin]
+        return [permission() for permission in self.permission_classes]
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user, status='pending') # Default status
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated and user.role in ['renter', 'owner']:
+            return ServiceRequest.objects.filter(user=user)
+        elif user.is_authenticated and user.role == 'admin':
+            return ServiceRequest.objects.all()
+        return ServiceRequest.objects.none()
+
+
+class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
+    filter_backends = [filters.OrderingFilter]
+    ordering_fields = ['sent_at', 'is_read']
+
+    def get_permissions(self):
+        self.permission_classes = [IsSelfOrAdmin]
+        return [permission() for permission in self.permission_classes]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated and user.role in ['renter', 'owner']:
+            return Notification.objects.filter(user=user)
+        elif user.is_authenticated and user.role == 'admin':
+            return Notification.objects.all()
+        return Notification.objects.none()
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def mark_read(self, request, pk=None):
+        notification = self.get_object()
+        if notification.user != request.user and not request.user.is_admin: 
+            raise PermissionDenied("You do not have permission to mark this notification as read.")
+        notification.is_read = True
+        notification.save()
+        serializer = self.get_serializer(notification)
+        return Response(serializer.data)
