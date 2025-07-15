@@ -38,7 +38,7 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def create(self, validated_data):
-        return PaymentMethod.objects.create_paymentMethod(**validated_data)
+        return PaymentMethod.objects.create(**validated_data)
 
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
@@ -46,7 +46,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def create(self, validated_data):
-        return Payment.objects.create_payment(**validated_data)
+        return Payment.objects.create(**validated_data)
 
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:
