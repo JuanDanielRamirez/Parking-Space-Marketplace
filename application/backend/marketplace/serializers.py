@@ -48,7 +48,50 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):  #Owner  Creates a pa
 class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
     class Meta:
         model = Booking
-        fields = '__all__'
+        fields = ('id', 'user', 'parking_space', 'start_time', 'end_time', 'total_price', 'status', 'updated_at')
+
+        def validate(self, data):
+            #Validate booking time and availability
+            if data[' start_time'] >= data['end_time']:
+                raise serializers.ValidationError({"end_time": "End time must be after start time."})
+            
+            #checking overlapping bookings
+            overlapping_bookings = Booking.objects.filter(
+                parkig_space=data['parking_space'],
+                start_time__lt=data[' end_time'],
+                end_time__gt=data[' start_time'],
+                status__in=['confirmed', 'pending']
+            ).exists()
+            if overlapping_bookings:
+                raise serializers.ValidationError({"parking_space": "This parking space is already booked for the requested time."})
+            
+            if data['user'].role != 'renter':
+                raise serializers.ValidationError({"user": "Only renters can book parking spaces."})
+            return data
+        
+        def create(self, validated_data):
+            #create a booking and calculated price
+            parking_space = validated_data['parking_space']
+            start_time = validated_data['start_time']
+            end_time = validated_data['end_time']
+
+            #calculated total price while parked
+            duration_hours = (end_time - start_time).total_seconds() / 3600
+            total_price = (
+                duration_hours * parking_space.price_per_hour
+                if duration_hours <= 24 else
+                (duration_hours / 24) * parking_space.price_per_day
+            )
+
+            return Booking.objects.create(
+                user=validated_data['user'],
+                parking_space=parking_space,
+                start_time=start_time,
+                end_time=end_time,
+                total_price=total_price,
+                status=validated_data.get('status', 'pending')
+            )
+
 
 class PaymentMethodSerializer(serializers.ModelSerializer): #add payment method OR account information (to get paid)
     class Meta:                                             #Juan + Nathan
@@ -68,7 +111,19 @@ class MessageSerializer(serializers.ModelSerializer):   #message data Stella
 class ReviewSerializer(serializers.ModelSerializer):    #review a space/ human Juliana + Fatma
     class Meta:
         model = Review
-        fields = '__all__'
+        fields = ('id', 'user', 'parking_space', 'rating', 'comment', 'created_at', 'updated_at')
+
+        def validate(self, data):
+            if not (1 <= data['rating'] <= 5):
+                raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
+            if not Booking.objects.filter(
+                user=data['user'],
+                parking_space=data['parking_space'],
+                status='confirmed'
+            ).exists():
+                raise serializers.ValidationError({"user": "You can only review parking spaces you have booked"})
+            return data
+
 
 class AdminActionSerializer(serializers.ModelSerializer):   #amin acttion recipts
     class Meta:
