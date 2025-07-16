@@ -1,7 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
-from .views import views, RegisterView, LoginView, MeView,
+from .views import RegisterView, LoginView, MeView
 
 
 router = DefaultRouter()

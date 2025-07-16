@@ -14,6 +14,7 @@ db.sqlite3
 media/
 static/
 staticfiles/
+staticfiles_collected/
 local_settings.py
 
 # PostgreSQL: ignore dumps and backups

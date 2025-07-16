@@ -33,7 +33,11 @@ export default function LoginPage() {
         try {
             const result = await login(formData.email, formData.password);
             if (result) {
+<<<<<<< HEAD
                 setError(result);
+=======
+                setError(Array.isArray(result) ? result.join(', ') : result);
+>>>>>>> 9cc23ae (debugging everything, every damn thing)
             } else {
                 router.push('/');
             }
