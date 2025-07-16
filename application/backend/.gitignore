@@ -27,7 +27,6 @@ local_settings.py
 .env
 .env.*
 .lock
-poetry.lock
 
 # IDE/editor config
 .vscode/
