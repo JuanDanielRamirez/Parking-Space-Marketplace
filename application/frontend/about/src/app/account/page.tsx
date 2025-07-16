@@ -5,20 +5,21 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 
-import { User } from '../context/AuthContext'; // Assuming User interface is exported
+import { User } from '../context/AuthContext'; 
 
 export default function AccountPage() {
     const { user, isLoading, signup } = useAuth(); 
     const router = useRouter();
 
     const sidebarRef = useRef<HTMLDivElement>(null);
+    const [sidebarToggled, setSidebarToggled] = useState(false);
 
   useEffect(() => {
     function handler (e: MouseEvent){
       if(sidebarRef.current){
         const target = e.target as HTMLElement;
-        if(!target.classList.contains('sidebar') && !target.classList.contains('sidebar-toggle')){
-          setSidebarToggled(false)
+        if(!sidebarRef.current.contains(target) && !target.closest('.sidebar-toggle')){
+            setSidebarToggled(false)
         }
       }
     }
@@ -27,19 +28,16 @@ export default function AccountPage() {
     return () => {
       document.removeEventListener("click", handler)
     }
-  })
+  }, []);
   
   const [formData, setFormData] = useState({
 
     firstName: user?.first_name || '',
-
-     lastName: user?.last_name || '',
+    lastName: user?.last_name || '',
     email: user?.email || '',
-
-     phone: '',
-    bio: '',
-
-     profilePic: null as File | null
+    phone: user?.phone_number || '',
+    bio: (user as any)?.bio || '',
+    profilePic: null as File | null
   });
 
     const [isEditing, setIsEditing] = useState(false);
@@ -48,8 +46,18 @@ export default function AccountPage() {
         if (!isLoading && !user) {
             router.push('/login');
         }
-    }, [user, isLoading, router]);
 
+        if (user && !formData.firstName && !formData.lastName && !formData.email) {
+            setFormData({
+                ...formData,
+                firstName: user.first_name || '',
+                lastName: user.last_name || '',
+                email: user.email || '',
+                phone: user.phone_number || '', 
+                bio: (user as any).bio || '', 
+            });
+        }
+    }, [user, isLoading, router, formData]);
     if (isLoading) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
@@ -199,8 +207,8 @@ export default function AccountPage() {
                                 {isEditing ? (
                                     <input
                                         type="tel"
-                                        value={formData.phone_number}
-                                        onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
+                                        value={formData.phone}
+                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                         className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                                     />
                                 ) : (
