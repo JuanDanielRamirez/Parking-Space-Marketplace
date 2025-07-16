@@ -7,11 +7,8 @@ import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 
 export default function AccountPage() {
-
-
-  const { user, isLoading, signup } = useAuth();
-
-  const router = useRouter();
+    const { user, isLoading, signup, updateUserProfile } = useAuth(); 
+    const router = useRouter();
 
   const [sidebarToggled, setSidebarToggled] = useState(false);
 
