@@ -38,9 +38,9 @@ class IsSelfOrAdmin(permissions.BasePermission):
 
         if hasattr(obj, 'user') and obj.user == request.user:
             return True
-        if hasattr(obj, 'sender') and obj.sender == request.user: # For Message sender
+        if hasattr(obj, 'sender') and obj.sender == request.user: 
             return True
-        if hasattr(obj, 'author') and obj.author == request.user: # For Review author
+        if hasattr(obj, 'author') and obj.author == request.user: 
             return True
         if request.method in permissions.SAFE_METHODS and hasattr(obj, 'recipient') and obj.recipient == request.user:
             return True
