@@ -1,13 +1,14 @@
-//AuthContext.tsx
+// AuthContext.tsx
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import axios, { AxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
 
-interface User {
+export interface User {
     user_id: string;
     email: string;
     first_name?: string;
@@ -54,8 +55,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const router = useRouter();
 
     const parseJwt = (token: string) => {
+        console.log("Parsing token:", token);
+        console.log("Type of token in parseJwt:", typeof token);
+        if (!token || typeof token !== 'string' || token.split('.').length !== 3) {
+            console.error("parseJwt: Invalid token format received:", token);
+            return null;
+        }
         try {
-            return JSON.parse(atob(token.split('.')[1]));
+            const decoded = jwtDecode(token);
+            return decoded;
         } catch (e) {
             console.error("Error parsing JWT:", e);
             return null;
@@ -64,11 +72,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const fetchUserFromAPI = async (token: string): Promise<User | null> => {
         try {
+            console.log('fetchUserFromAPI: Attempting to fetch user with token:', token.substring(0, 30) + '...'); 
             const response = await axios.get(`${API_BASE_URL}/me/`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             const userData: User = response.data;
             localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
+            console.log('fetchUserFromAPI: User data fetched and stored:', userData);
             return userData;
         } catch (error) {
             const axiosError = error as AxiosError;
@@ -82,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             } else {
                 logMessage = axiosError.message;
             }
-            console.error('Failed to fetch user data from /me/:', logMessage);
+            console.error('fetchUserFromAPI: Failed to fetch user data from /me/:', logMessage);
             return null;
         }
     };
@@ -90,20 +100,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refreshAccessToken = async (): Promise<string | null> => {
         const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
         if (!refreshToken) {
-            console.log("No refresh token found.");
-            logout();
+            console.log("refreshAccessToken: No refresh token found. Logging out.");
             return null;
         }
 
         try {
-            console.log("Attempting to refresh token...");
+            console.log("refreshAccessToken: Attempting to refresh token...");
             const response = await axios.post(`${API_BASE_URL}/token/refresh/`, {
                 refresh: refreshToken,
             });
-            const newAccessToken = response.data.access_token;
+            const newAccessToken = String(response.data.access);
             localStorage.setItem(ACCESS_TOKEN_KEY, newAccessToken);
             setAccessToken(newAccessToken);
-            console.log("Token refreshed successfully.");
+            console.log("refreshAccessToken: Token refreshed successfully. New token:", newAccessToken.substring(0, 30) + '...');
             return newAccessToken;
         } catch (error) {
             const axiosError = error as AxiosError;
@@ -117,8 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             } else {
                 logMessage = axiosError.message;
             }
-            console.error('Token refresh failed:', logMessage);
-            logout();
+            console.error('refreshAccessToken: Token refresh failed:', logMessage);
             return null;
         }
     };
@@ -140,14 +148,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 notification_prefs: userData.notification_prefs,
             });
 
-            const { access, refresh, user: registeredUser } = response.data;
+            const access = String(response.data.access);
+            const refresh = String(response.data.refresh);
+            const registeredUser = response.data.user;
 
             localStorage.setItem(ACCESS_TOKEN_KEY, access);
             localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
             localStorage.setItem(USER_DATA_KEY, JSON.stringify(registeredUser));
             setAccessToken(access);
             setUser(registeredUser);
-            console.log('✅ Signup successful and logged in');
+            console.log('✅ Signup successful and logged in. Stored tokens:', { access: access.substring(0, 30) + '...', refresh: refresh.substring(0, 30) + '...' });
             return null;
         } catch (error: any) {
             const axiosError = error as AxiosError;
@@ -172,10 +182,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     return `Password: ${errorData.password[0]}`;
                 }
                 if (errorData.detail) {
-                    return errorData.detail;
+                    return Array.isArray(errorData.detail) ? errorData.detail.join(', ') : errorData.detail;
                 }
                 if (typeof errorData === 'object' && errorData !== null) {
-                    return Object.values(errorData).flat().join(', ') || "Signup failed.";
+                    const messages = Object.values(errorData).flat();
+                    return messages.join(', ') || "Signup failed.";
                 }
             } else if (axiosError.message) {
                 return `Signup failed: ${axiosError.message}`;
@@ -190,14 +201,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsLoading(true);
         try {
             const response = await axios.post(`${API_BASE_URL}/token/`, { email, password });
-            const { access, refresh, user: loggedInUser } = response.data;
+            console.log("Response data from token endpoint:", response.data);
+            console.log("Type of response.data.access:", typeof response.data.access);
+            const access = String(response.data.access);
+            const refresh = String(response.data.refresh);
+            const loggedInUser = response.data.user;
 
             localStorage.setItem(ACCESS_TOKEN_KEY, access);
             localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
             localStorage.setItem(USER_DATA_KEY, JSON.stringify(loggedInUser));
             setAccessToken(access);
             setUser(loggedInUser);
-            console.log('✅ Login successful');
+            console.log('✅ Login successful. Stored tokens:', { access: access.substring(0, 30) + '...', refresh: refresh.substring(0, 30) + '...' });
             return null;
         } catch (error: any) {
             const axiosError = error as AxiosError;
@@ -216,7 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (axiosError.response && axiosError.response.data) {
                 const errorData = axiosError.response.data as { [key: string]: string[] | string };
                 if (errorData.detail) {
-                    return errorData.detail;
+                    return Array.isArray(errorData.detail) ? errorData.detail.join(', ') : errorData.detail;
                 }
                 if (typeof errorData === 'object' && errorData !== null) {
                     return Object.values(errorData).flat().join(', ') || "Login failed.";
@@ -244,40 +259,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const initializeAuth = async () => {
             const storedAccessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
             const storedRefreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-            const storedUserData = localStorage.getItem(USER_DATA_KEY);
+            const storedUserDataRaw = localStorage.getItem(USER_DATA_KEY);
+            let storedUser: User | null = null; 
 
-            if (storedAccessToken && storedRefreshToken && storedUserData) {
+            console.log('useEffect - initializeAuth: Retrieved from localStorage - Access:', storedAccessToken, 'Refresh:', storedRefreshToken, 'User (raw):', storedUserDataRaw);
+
+            if (storedUserDataRaw) {
+                try {
+                    storedUser = JSON.parse(storedUserDataRaw);
+                    console.log('User data successfully parsed:', storedUser);
+                } catch (e) {
+                    console.error('Error parsing stored user data (might be corrupted):', e);
+                    localStorage.removeItem(USER_DATA_KEY); 
+                    storedUser = null;
+                }
+            }
+
+            if (storedAccessToken && storedRefreshToken) { 
                 try {
                     const parsedAccessToken = parseJwt(storedAccessToken);
-                    if (parsedAccessToken && parsedAccessToken.exp * 1000 > Date.now()) {
-                        setUser(JSON.parse(storedUserData));
-                        setAccessToken(storedAccessToken);
-                        console.log('✅ Login restored from localStorage (valid token)');
+                    
+                    if (parsedAccessToken && parsedAccessToken.exp && parsedAccessToken.exp * 1000 > Date.now()) {
+                        if (storedUser) {
+                            setUser(storedUser);
+                            setAccessToken(storedAccessToken);
+                            console.log('✅ Login restored from localStorage (valid token & user data)');
+                        } else {
+                            console.log('Valid access token but missing/corrupted user data. Attempting to fetch user...');
+                            const fetchedUser = await fetchUserFromAPI(storedAccessToken);
+                            if (fetchedUser) {
+                                setUser(fetchedUser);
+                                setAccessToken(storedAccessToken); 
+                                console.log('✅ Login restored by fetching user with existing token.');
+                            } else {
+                                console.log('Failed to fetch user with existing valid token. Logging out.');
+                                logout();
+                            }
+                        }
                     } else {
-                        console.log('❌ Access token expired, attempting refresh...');
+                        console.log('❌ Access token expired or invalid. Attempting refresh...');
                         const newAccessToken = await refreshAccessToken();
                         if (newAccessToken) {
-                             const fetchedUser = await fetchUserFromAPI(newAccessToken);
-                             if (fetchedUser) {
-                                 setUser(fetchedUser);
-                             } else {
-                                 logout();
-                             }
+                            const fetchedUser = await fetchUserFromAPI(newAccessToken);
+                            if (fetchedUser) {
+                                setUser(fetchedUser);
+                                console.log('✅ Login restored after token refresh and user fetch.');
+                            } else {
+                                console.log('Failed to fetch user after token refresh. Logging out.');
+                                logout();
+                            }
+                        } else {
+                            console.log('Token refresh failed. Logging out.');
+                            logout();
                         }
                     }
                 } catch (e) {
-                    console.error('Error parsing stored token or user data during initialization:', e);
-                    logout();
+                    console.error('Error during AuthProvider initialization (token/user re-validation flow):', e);
+                    logout(); 
                 }
             } else {
-                console.log('ℹ️ No valid stored login found or partial data');
-                logout();
+                console.log('ℹ️ No complete token pair found in localStorage. Ensuring logged out state.');
+                logout(); 
             }
             setIsLoading(false);
         };
 
         initializeAuth();
-    }, []);
+    }, []); 
 
     return (
         <AuthContext.Provider value={{ user, accessToken, isLoading, signup, login, logout, refreshAccessToken }}>

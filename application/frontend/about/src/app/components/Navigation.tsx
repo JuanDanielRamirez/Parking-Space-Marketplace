@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react'; // Add useCallback, useRef
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from "../context/AuthContext";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -9,7 +9,7 @@ export default function Navigation() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(''); // New state for debounced value
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(''); 
   const [showSuggestions, setShowSuggestions] = useState(false); 
   const [highlightedIndex, setHighlightedIndex] = useState(-1); 
   const searchInputRef = useRef<HTMLInputElement>(null); 
@@ -143,20 +143,20 @@ export default function Navigation() {
                   </svg>
                 </div>
                 <input
-                  ref={searchInputRef} // Attach ref
+                  ref={searchInputRef} 
                   type="text"
                   placeholder={user ? "Search addresses, locations, or pages..." : "Search locations"}
                   value={searchQuery}
-                  onChange={handleInputChange} // Use new handler
-                  onFocus={() => setShowSuggestions(true)} // Show suggestions on focus
-                  onKeyDown={handleKeyDown} // Add keyboard handler
+                  onChange={handleInputChange} 
+                  onFocus={() => setShowSuggestions(true)} 
+                  onKeyDown={handleKeyDown}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 hover:bg-slate-50"
-                  autoComplete="off" // Prevent browser autocomplete
+                  autoComplete="off" 
                 />
                 {searchQuery && (
                   <button
                     type="button"
-                    onClick={() => { setSearchQuery(''); setDebouncedSearchQuery(''); searchInputRef.current?.focus(); }} // Clear both queries and re-focus
+                    onClick={() => { setSearchQuery(''); setDebouncedSearchQuery(''); searchInputRef.current?.focus(); }} 
                     className="absolute inset-y-0 right-0 pr-4 flex items-center"
                   >
                     <svg className="h-4 w-4 text-slate-400 hover:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -178,7 +178,7 @@ export default function Navigation() {
                         <button
                           key={i}
                           type="button"
-                          onClick={() => handleSuggestionClick(sug.route)} // Use new handler
+                          onClick={() => handleSuggestionClick(sug.route)} 
                           onMouseOver={() => setHighlightedIndex(i)}
                           className={`w-full flex items-center px-4 py-3 transition-all duration-200 group ${
                             i === highlightedIndex 
@@ -245,10 +245,10 @@ export default function Navigation() {
                 <button className="flex items-center space-x-2 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors">
                   <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
                     <span className="text-white text-sm font-semibold">
-                      {user.firstName ? user.firstName[0].toUpperCase() : user.email[0].toUpperCase()}
+                      {user.first_name ? user.first_name[0].toUpperCase() : user.email[0].toUpperCase()}
                     </span>
                   </div>
-                  <span className="text-slate-700 font-medium">{user.firstName || user.email.split('@')[0]}</span>
+                  <span className="text-slate-700 font-medium">{user.first_name || user.email.split('@')[0]}</span>
                   <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
@@ -260,11 +260,11 @@ export default function Navigation() {
                       <div className="flex items-center space-x-3">
                         <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
                           <span className="text-white font-semibold">
-                            {user.firstName ? user.firstName[0].toUpperCase() : user.email[0].toUpperCase()}
+                            {user.first_name ? user.first_name[0].toUpperCase() : user.email[0].toUpperCase()}
                           </span>
                         </div>
                         <div>
-                          <div className="font-semibold text-slate-900">{user.firstName || 'User'} {user.lastName || ''}</div>
+                          <div className="font-semibold text-slate-900">{user.first_name || 'User'} {user.last_name || ''}</div>
                           <div className="text-sm text-slate-600">{user.email}</div>
                         </div>
                       </div>

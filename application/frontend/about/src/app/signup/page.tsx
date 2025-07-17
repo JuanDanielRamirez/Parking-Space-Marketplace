@@ -39,8 +39,8 @@ export default function SignupPage() {
         });
 
         const result = await signup({
-            first_name: formData.firstName, // Changed to match Django's snake_case
-            last_name: formData.lastName,   // Changed to match Django's snake_case
+            first_name: formData.firstName,
+            last_name: formData.lastName,
             email: formData.email,
             password: formData.password,
             role: formData.role,
