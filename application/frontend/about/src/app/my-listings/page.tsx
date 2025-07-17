@@ -90,9 +90,9 @@ export default function MyListingsPage() {
             return;
         }
 
-        if (user.is_authenticated && (user.role === 'owner' || user.role === 'admin')) {
+        if (user && (user.role === 'owner' || user.role === 'admin')) {
             fetchListings();
-        } else {
+        } else if (user) { 
             setLoadingListings(false);
             setListings([]);
             setError("You must be an owner or administrator to view your listings.");
