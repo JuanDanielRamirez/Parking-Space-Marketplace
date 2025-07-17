@@ -25,34 +25,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
         return user                                            #these corrospond with the tables in M2 and the models
     
-<<<<<<< HEAD
-class ParkingSpaceSerializer(serializers.ModelSerializer):  #Owner  Creates a parking space | Renter(user) looks for parking spaces
-    class Meta:                                             #only admin and owner can edit/delete (this may involve google maps API)
-        model = ParkingSpace
-        fields = ('owner', 'address', 'latitude', 'longitude', 'description', 'price_per_hour', 'price_per_day',
-                  'features', 'status', 'rules', 'created_at', 'updated_at')
-        
-        def create(self, validated_data):
-            return ParkingSpace.objects.create_parkingspace(
-                role=validated_data.get('role', 'owner'),
-                status=validated_data['status'],
-                address=validated_data['address'],
-                latitude=validated_data['latitude'],
-                longitude=validated_data['longitude'],
-                description=validated_data['description'],
-                price_per_hour=validated_data['price_per_hour'],
-                price_per_day=validated_data['price_per_day'],
-                features=validated_data.get('features', []),
-                created_at=validated_data.get('created_at', None),
-                updated_at=validated_data.get('updated_at', None),
-            )
-            return ParkingSpace
-            
-=======
 class ParkingSpaceSerializer(serializers.ModelSerializer):
     owner_email = serializers.ReadOnlyField(source='owner.email')
     owner_id = serializers.ReadOnlyField(source='owner.user_id')
->>>>>>> 84c01894f05359816046333bbfb6ddbe3ccc4a16
 
     class Meta:
         model = ParkingSpace

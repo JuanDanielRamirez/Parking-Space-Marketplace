@@ -143,7 +143,6 @@ class BookingViewSet(viewsets.ModelViewSet):
     search_fields = ['space__address', 'renter__email']
     ordering_fields = ['start_time', 'created_at', 'status']
 
-<<<<<<< HEAD
     def get_queryset(self):
         user = self.request.user
         if user.role =='renter':
@@ -161,7 +160,6 @@ class BookingViewSet(viewsets.ModelViewSet):
 
 class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR account information (to get paid)
     queryset = PaymentMethod.objects.all()          #Juan + Nathan
-=======
     def get_permissions(self):
         if self.action == 'create':
             self.permission_classes = [permissions.IsAuthenticated] 
@@ -207,7 +205,6 @@ class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR accoun
 
 class PaymentMethodViewSet(viewsets.ModelViewSet):
     queryset = PaymentMethod.objects.all()
->>>>>>> 84c01894f05359816046333bbfb6ddbe3ccc4a16
     serializer_class = PaymentMethodSerializer
     filter_backends = [filters.OrderingFilter]
     ordering_fields = ['created_at', 'is_default']
