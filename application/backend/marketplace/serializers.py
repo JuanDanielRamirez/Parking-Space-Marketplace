@@ -35,7 +35,7 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
                   'description', 'price_per_hour', 'price_per_day', 'is_accessible',
                   'features', 'images', 'status', 'rules', 'created_at', 'updated_at',
                   'availability_schedule')
-        read_only_fields = ('space_id', 'owner', 'owner_email', 'owner_id', 'created_at', 'updated_at')
+        read_only_fields = ('space_id', 'owner_email', 'owner_id', 'created_at', 'updated_at')
         extra_kwargs = {
             'owner': {'write_only': True, 'required': False} 
         }

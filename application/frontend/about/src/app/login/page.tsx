@@ -35,7 +35,7 @@ export default function LoginPage() {
             if (result) {
                 setError(Array.isArray(result) ? result.join(', ') : result);
             } else {
-                router.push('/');
+                // router.push('/');
             }
         } catch (err) {
             setError('An unexpected error occurred');
