@@ -1,11 +1,8 @@
-// signup/page.tsx
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
-
 import { useRouter } from 'next/navigation';
-
 import { useAuth } from "../context/AuthContext";
 
 export default function SignupPage() {
@@ -22,7 +19,7 @@ export default function SignupPage() {
     const { signup } = useAuth();
     const router = useRouter();
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (formData.password !== formData.confirmPassword) {
@@ -30,17 +27,9 @@ export default function SignupPage() {
             return;
         }
 
-        console.log("Signup form submitted with:", {
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            email: formData.email,
-            password: formData.password,
-            role: formData.role,
-        });
-
         const result = await signup({
-            first_name: formData.firstName, // Changed to match Django's snake_case
-            last_name: formData.lastName,   // Changed to match Django's snake_case
+            first_name: formData.firstName,
+            last_name: formData.lastName,
             email: formData.email,
             password: formData.password,
             role: formData.role,
@@ -75,7 +64,7 @@ export default function SignupPage() {
                                     type="text"
                                     required
                                     value={formData.firstName}
-                                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                                    onChange={e => setFormData({ ...formData, firstName: e.target.value })}
                                     placeholder="John"
                                     className="w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                                 />
@@ -89,7 +78,7 @@ export default function SignupPage() {
                                     type="text"
                                     required
                                     value={formData.lastName}
-                                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                                    onChange={e => setFormData({ ...formData, lastName: e.target.value })}
                                     placeholder="Doe"
                                     className="w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                                 />
@@ -104,7 +93,7 @@ export default function SignupPage() {
                                 type="email"
                                 required
                                 value={formData.email}
-                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                onChange={e => setFormData({ ...formData, email: e.target.value })}
                                 placeholder="you@example.com"
                                 className="w-full px-4 py-4 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                             />
@@ -148,7 +137,7 @@ export default function SignupPage() {
                                 type="password"
                                 required
                                 value={formData.password}
-                                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                onChange={e => setFormData({ ...formData, password: e.target.value })}
                                 placeholder="Create a password"
                                 className="w-full px-4 py-4 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                             />
@@ -162,7 +151,7 @@ export default function SignupPage() {
                                 type="password"
                                 required
                                 value={formData.confirmPassword}
-                                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                                onChange={e => setFormData({ ...formData, confirmPassword: e.target.value })}
                                 placeholder="Confirm your password"
                                 className="w-full px-4 py-4 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                             />
@@ -174,7 +163,7 @@ export default function SignupPage() {
                                     type="checkbox"
                                     required
                                     checked={formData.agreeToTerms}
-                                    onChange={(e) => setFormData({ ...formData, agreeToTerms: e.target.checked })}
+                                    onChange={e => setFormData({ ...formData, agreeToTerms: e.target.checked })}
                                     className="w-4 h-4 text-emerald-600 bg-slate-100 border-slate-300 rounded focus:ring-emerald-500 focus:ring-2 mt-1"
                                 />
                                 <span className="ml-3 text-sm text-slate-600">
@@ -211,3 +200,6 @@ export default function SignupPage() {
         </div>
     );
 }
+
+
+

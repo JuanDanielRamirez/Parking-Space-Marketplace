@@ -65,8 +65,8 @@ class ParkingSpace(models.Model):
     price_per_hour = models.DecimalField(max_digits=8, decimal_places=2)
     price_per_day = models.DecimalField(max_digits=8, decimal_places=2, blank=True, null=True)
     is_accessible = models.BooleanField(default=False)
-    features = models.JSONField(default=dict)
-    images = models.JSONField(default=list)  # Store URLs
+    features = models.JSONField(default=dict, blank=True, null=True) 
+    images = models.JSONField(default=list, blank=True, null=True)  # Store URLs
     status = models.CharField(
         max_length=10,
         choices=[('active','Active'),('unlisted','Unlisted'),('pending','Pending'),('banned','Banned')],
