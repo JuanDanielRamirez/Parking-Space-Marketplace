@@ -49,7 +49,7 @@ export default function MyListingsPage() {
             if (!API_BASE_URL) {
                 throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined in .env.local.");
             }
-
+            console.log('Current accessToken:', accessToken);
             const response = await axios.get<Listing[]>(`${API_BASE_URL}/spaces/`, {
                 headers: {
                     Authorization: `Bearer ${accessToken}`,

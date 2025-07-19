@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 
 export default function ListSpacePage() {
-  const { user, isLoading } = useAuth();
+  const { user, accessToken, isLoading } = useAuth();
   const router = useRouter();
   
   const [formData, setFormData] = useState({
@@ -124,33 +125,56 @@ export default function ListSpacePage() {
   };
 
   const handleExplicitSubmit = async () => {
-    
-    if (currentStep !== 4 || isSubmitting) {
-      return;
-    }
-    
-    setIsSubmitting(true);
-    
-    try {
-      
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-       console.log('Form submitted:', formData);
+  if (currentStep !== 4 || isSubmitting) return;
+  setIsSubmitting(true);
 
-       console.log('Photos:', photos);
-      
-     
+  try {
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+    if (!API_BASE_URL) throw new Error("API base URL missing!");
+
+    const payload = {
+      address: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
+      latitude: 37.7749,
+      longitude: -122.4194,
+      description: formData.description,
+      price_per_hour: formData.price,
+      price_per_day: null,
+      is_accessible: formData.amenities.includes('Accessible'),
+      features: {
+        amenities: formData.amenities,
+        rules: formData.rules,
+        space_type: formData.spaceType
+      },
+      images: [],
+      status: 'pending',
+      rules: formData.rules,
+      availability_schedule: formData.availability,
+    };
+
+    const response = await axios.post(`${API_BASE_URL}/spaces/`, payload, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (response.status === 201 || response.status === 200) {
       router.push('/listing-success');
-     } catch (error) {
-
-       console.error('Error submitting form:', error);
-
-       
-    } finally {
-
-       setIsSubmitting(false);
+    } else {
+      alert('There was a problem creating your listing.');
     }
-  };
+  } catch (error: any) {
+    if (axios.isAxiosError(error)) {
+      alert(`API error: ${error.response?.data?.detail || error.message}`);
+      console.error(error.response?.data);
+    } else {
+      alert('Unknown error occurred. See console for details.');
+      console.error(error);
+    }
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   const nextStep = () => {
     if (currentStep < 4) {
