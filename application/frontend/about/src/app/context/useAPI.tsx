@@ -1,3 +1,4 @@
+"use client";
 import React, { useContext, createContext, useMemo } from "react";
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
 import { useAuth } from "./AuthContext";
