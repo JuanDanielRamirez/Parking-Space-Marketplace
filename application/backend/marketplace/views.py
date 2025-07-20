@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth import authenticate
 from rest_framework import status, permissions, viewsets, filters
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticatedOrReadOnly 
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -142,6 +143,23 @@ class BookingViewSet(viewsets.ModelViewSet):
     search_fields = ['space__address', 'renter__email']
     ordering_fields = ['start_time', 'created_at', 'status']
 
+    def get_queryset(self):
+        user = self.request.user
+        if user.role =='renter':
+            return Booking.objects.filter(renter=user)
+        elif user.role =='owner':
+            return Booking.objects.filter(space__owner=user)
+        elif user.role=='admin':
+            return Booking.objects.all()
+        return Booking.objects.none()
+    
+    def perform_create(self, serializer):
+        serializer.save(renter=self.request.user)
+
+
+
+class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR account information (to get paid)
+    queryset = PaymentMethod.objects.all()          #Juan + Nathan
     def get_permissions(self):
         if self.action == 'create':
             self.permission_classes = [permissions.IsAuthenticated] 
@@ -277,8 +295,20 @@ class MessageViewSet(viewsets.ModelViewSet):
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
+<<<<<<< HEAD
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        space_id = self.request.query_params.get('parking_space')
+        if space_id:
+            return Review.objects.filter(space_id=space_id)
+        return super().get_queryset()
+    def perform_create(self, serializer):
+        serializer.save(reviewer=self.request.user)
+=======
     filter_backends = [filters.OrderingFilter]
     ordering_fields = ['created_at', 'rating']
+>>>>>>> 84c01894f05359816046333bbfb6ddbe3ccc4a16
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:

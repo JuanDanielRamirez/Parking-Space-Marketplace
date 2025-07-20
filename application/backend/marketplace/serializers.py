@@ -39,6 +39,7 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'owner': {'write_only': True, 'required': False} 
         }
+
             
 class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
     class Meta:

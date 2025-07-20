@@ -2,6 +2,10 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+<<<<<<< HEAD
+
+=======
+>>>>>>> 84c01894f05359816046333bbfb6ddbe3ccc4a16
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 
@@ -25,10 +29,33 @@ export default function AccountPage() {
     }
     document.addEventListener("click", handler)
 
+<<<<<<< HEAD
+  const router = useRouter();
+
+  const [sidebarToggled, setSidebarToggled] = useState(false);
+
+  const sidebarRef = useRef(null);
+
+  useEffect(() => {
+    function handler (e){
+      if(sidebarRef.current){
+        if(!e.target.classList.contains('sidebar') && !e.target.classList.contains('sidebar-toggle')){
+          setSidebarToggled(false)
+        }
+      }
+    }
+    document.addEventListener("click", handler)
+
+    return () => {
+      document.removeEventListener("click", handler)
+    }
+  })
+=======
     return () => {
       document.removeEventListener("click", handler)
     }
   }, []);
+>>>>>>> 84c01894f05359816046333bbfb6ddbe3ccc4a16
   
   const [formData, setFormData] = useState({
 
@@ -357,5 +384,146 @@ export default function AccountPage() {
                 </div>
             </div>
         </div>
+<<<<<<< HEAD
+
+        {/* Payment method sidebar */}
+
+        <div className="mt-8"
+          style={{display:"flex", justifyContent:"center"}}
+        >
+          <button 
+            className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+            onClick={() => setSidebarToggled(true)}
+          >
+            Payment Method
+          </button>
+        </div>
+        
+        {/* Earnings Button */}
+
+        <div className="mt=8"
+          style={{display:"flex", justifyContent:"center"}}
+        >
+          <a
+          href = "/earnings"
+            className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+            >
+              Earnings
+            </a>
+          </div>      
+
+
+        <aside ref={sidebarRef} className={`sidebar ${sidebarToggled ? "visible": "" }`}>
+            <div className="p-6 border-b border-slate-200">
+              <h2 className="text-xl font-semibold text-slate-900">Enter Payment Information</h2>
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                Credit Card Number
+              </label>
+              <input
+                type="text"
+                placeholder="123456789"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                Expiration Date
+              </label>
+              <input
+                type="text"
+                placeholder="01/01/2025"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                CCV
+              </label>
+              <input
+                type="text"
+                placeholder="123"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-slate-900 mb-3">
+                Name on Card
+              </label>
+              <input
+                type="text"
+                placeholder="John Doe"
+                className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+              />
+            </div>
+
+            <div style={{display:"flex", justifyContent:"center"}}>
+              <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
+                Save Payment Method
+              </button>
+            </div>
+        </aside>
+
+        {/* Additional Settings */}
+
+        <div className="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200">
+
+          <div className="p-6 border-b border-slate-200">
+            <h2 className="text-xl font-semibold text-slate-900">Account Settings</h2>
+          </div>
+
+          <div className="p-6 space-y-6">
+
+            {/* Privacy Settings */}
+
+            <div className="flex items-center justify-between">
+              <div>
+
+                <h3 className="text-lg font-medium text-slate-900">Email Notifications</h3>
+
+                <p className="text-sm text-slate-600">Receive notifications about your bookings and listings</p>
+              </div>
+
+               <button className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-blue-600">
+                
+                <span className="translate-x-5 inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out"></span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-medium text-slate-900">SMS Notifications</h3>
+                <p className="text-sm text-slate-600">Get text updates about your reservations</p>
+              </div>
+
+               <button className="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-slate-200">
+                <span className="translate-x-0 inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ease-in-out"></span>
+              </button>
+            </div>
+
+            {/* Danger Zone */}
+
+            <div className="border-t border-slate-200 pt-6">
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                <h3 className="text-lg font-medium text-red-900 mb-2">Danger Zone</h3>
+                <p className="text-sm text-red-700 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+                <button className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors">
+                  Delete Account
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+} 
+=======
     );
 }
+>>>>>>> 84c01894f05359816046333bbfb6ddbe3ccc4a16
