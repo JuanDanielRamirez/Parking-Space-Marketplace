@@ -82,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAccessToken(res.data.access);
       return null;
     } catch (err: any) {
+      console.log("Signup error details:", err?.response?.data);
       return (
         err?.response?.data?.detail ||
         err?.response?.data?.email?.[0] ||
@@ -104,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.push("/"); 
       return null;
     } catch (err: any) {
+      console.log("Login error details:", err?.response?.data);
       return (
         err?.response?.data?.detail ||
         "Login failed"
