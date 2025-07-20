@@ -79,9 +79,7 @@ class ParkingSpace(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=['status']),
-            models.Index(fields=['is_accessible']),
-            models.Index(fields=['owner']),
+            models.Index(fields=['features','status','owner']),
         ]
         verbose_name = 'parking space'
         verbose_name_plural = 'parking spaces'
