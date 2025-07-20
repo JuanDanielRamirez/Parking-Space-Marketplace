@@ -7,6 +7,10 @@ from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import NotAuthenticated
+
+
 
 from .models import (
     User, ParkingSpace, Booking, PaymentMethod, Payment,
@@ -135,16 +139,19 @@ class ParkingSpaceViewSet(viewsets.ModelViewSet):
             return ParkingSpace.objects.all()
         return super().get_queryset()
 
-
+from .permissions import IsRenterOrOwnerOrAdmin
 class BookingViewSet(viewsets.ModelViewSet):
     queryset = Booking.objects.all() 
     serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated, IsRenterOrOwnerOrAdmin]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['space__address', 'renter__email']
     ordering_fields = ['start_time', 'created_at', 'status']
 
     def get_queryset(self):
         user = self.request.user
+        if not user.is_authenticated:
+            raise NotAuthenticated("Authentication required.")
         if user.role =='renter':
             return Booking.objects.filter(renter=user)
         elif user.role =='owner':
@@ -295,7 +302,6 @@ class MessageViewSet(viewsets.ModelViewSet):
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
-<<<<<<< HEAD
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
@@ -305,10 +311,8 @@ class ReviewViewSet(viewsets.ModelViewSet):
         return super().get_queryset()
     def perform_create(self, serializer):
         serializer.save(reviewer=self.request.user)
-=======
     filter_backends = [filters.OrderingFilter]
     ordering_fields = ['created_at', 'rating']
->>>>>>> 84c01894f05359816046333bbfb6ddbe3ccc4a16
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve']:

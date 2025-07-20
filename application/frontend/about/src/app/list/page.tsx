@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useAPI } from '../context/useAPI';
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 
 export default function ListSpacePage() {
   const { user, accessToken, isLoading } = useAuth();
+  const api = useAPI();
   const router = useRouter();
   
   const [formData, setFormData] = useState({
@@ -129,9 +130,6 @@ export default function ListSpacePage() {
   setIsSubmitting(true);
 
   try {
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-    if (!API_BASE_URL) throw new Error("API base URL missing!");
-
     const payload = {
       address: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
       latitude: 37.7749,
@@ -151,12 +149,7 @@ export default function ListSpacePage() {
       availability_schedule: formData.availability,
     };
 
-    const response = await axios.post(`${API_BASE_URL}/spaces/`, payload, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json'
-      }
-    });
+    const response = await api.post('/spaces/', payload);
 
     if (response.status === 201 || response.status === 200) {
       router.push('/listing-success');
@@ -164,15 +157,10 @@ export default function ListSpacePage() {
       alert('There was a problem creating your listing.');
     }
   } catch (error: any) {
-    if (axios.isAxiosError(error)) {
       alert(`API error: ${error.response?.data?.detail || error.message}`);
-      console.error(error.response?.data);
-    } else {
-      alert('Unknown error occurred. See console for details.');
-      console.error(error);
-    }
-  } finally {
-    setIsSubmitting(false);
+      console.error(error.response?.data || error);
+    } finally {
+      setIsSubmitting(false);
   }
 };
 

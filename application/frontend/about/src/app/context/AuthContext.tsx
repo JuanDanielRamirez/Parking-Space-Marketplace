@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
 
-type User = {
+export type User = {
   user_id: string;
   email: string;
   first_name?: string;
@@ -61,15 +61,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   setIsLoading(false);
 }, []);
 
-  // useEffect(() => {
-  //   const token = localStorage.getItem(ACCESS_TOKEN_KEY);
-  //   const userRaw = localStorage.getItem(USER_KEY);
-  //   if (token && userRaw) {
-  //     setUser(JSON.parse(userRaw));
-  //   }
-  //   setIsLoading(false);
-  //   setAccessToken(token);
-  // }, []);
 
   // Signup
   const signup: AuthContextType["signup"] = async (data) => {

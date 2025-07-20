@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useAPI } from '../../context/useAPI'
 import { useAuth } from '../../context/AuthContext';
 import { useRouter, useParams } from 'next/navigation';
-
 export default function EditListingPage() {
   const { user, isLoading, accessToken } = useAuth();
+  const { get, post, patch } = useAPI();
   const router = useRouter();
   const { space_id } = useParams() as { space_id: string };
 
@@ -40,12 +40,9 @@ export default function EditListingPage() {
 
   useEffect(() => {
     if (!user || !accessToken || !space_id) return;
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
     setLoadingListing(true);
 
-    axios.get(`${API_BASE_URL}/spaces/${space_id}/`, {
-      headers: { Authorization: `Bearer ${accessToken}` }
-    })
+    get(`/spaces/${space_id}/`)
       .then(res => {
         const data = res.data;
         let address = '', city = '', state = '', zipCode = '';
@@ -148,9 +145,6 @@ export default function EditListingPage() {
     if (currentStep !== 4 || isSubmitting) return;
     setIsSubmitting(true);
     try {
-      const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-      if (!API_BASE_URL) throw new Error("API base URL missing!");
-
       const payload = {
         address: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
         latitude: 37.7749, // add a geocode lookup here
@@ -171,15 +165,10 @@ export default function EditListingPage() {
         availability_schedule: formData.availability,
       };
 
-      const response = await axios.patch(
-        `${API_BASE_URL}/spaces/${space_id}/`,
+      const response = await patch(
+        `/spaces/${space_id}/`,
         payload,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json'
-          }
-        }
+        { headers: { 'Content-Type': 'application/json' } }
       );
 
       if (response.status === 200) {
@@ -188,7 +177,7 @@ export default function EditListingPage() {
         alert('There was a problem updating your listing.');
       }
     } catch (error: any) {
-      if (axios.isAxiosError(error)) {
+      if (error.response) {
         alert(`API error: ${error.response?.data?.detail || error.message}`);
         console.error(error.response?.data);
       } else {

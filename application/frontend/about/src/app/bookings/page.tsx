@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from "../context/AuthContext";
+import { useAPI } from "../context/useAPI";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import axios from 'axios';
 
 type Booking = {
   id: number;
@@ -23,6 +23,7 @@ type Message = { id: number; sender: string; text: string; timestamp: string; };
 
 export default function BookingsPage() {
   const { user, isLoading } = useAuth();
+  const api = useAPI();
   const router = useRouter();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +52,7 @@ export default function BookingsPage() {
     async function fetchBookings() {
       setLoading(true);
       try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'}/bookings/?user=${user?.user_id}`);
+        const res = await api.get(`/bookings/?user=${user?.user_id}`);
         setBookings(res.data);
       } catch {
         setBookings([]);
@@ -59,13 +60,13 @@ export default function BookingsPage() {
       setLoading(false);
     }
     if (user) fetchBookings();
-  }, [user, isLoading, router]);
+  }, [user, isLoading, router, api]);
 
   // Cancel booking
   async function handleCancel(bookingId: number) {
     setCancelLoadingId(bookingId);
     try {
-      await axios.delete(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'}/bookings/${bookingId}/`);
+      const res = await api.delete(`/bookings/${bookingId}/`);
       setBookings(b => b.filter(x => x.id !== bookingId));
     } catch { alert('Failed to cancel booking.'); }
     setCancelLoadingId(null);
@@ -75,7 +76,7 @@ export default function BookingsPage() {
   async function handleReviewSubmit() {
     if (!reviewText) return setReviewError('Enter your review');
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'}/reviews/`, {
+      await api.post(`/reviews/`, {
         booking: reviewTarget!.id,
         user: user?.user_id,
         text: reviewText,
@@ -93,7 +94,7 @@ export default function BookingsPage() {
     setMessageTarget(b);
     setMessageLoading(true);
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'}/messages/?booking=${b.id}`);
+      const res = await api.get(`/messages/?booking=${b.id}`);
       setMessages(res.data);
     } catch { setMessages([]); }
     setMessageLoading(false);
@@ -102,13 +103,13 @@ export default function BookingsPage() {
     if (!newMessage.trim() || !messageTarget) return;
     setMessageLoading(true);
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'}/messages/`, {
+      await api.post(`/messages/`, {
         booking: messageTarget.id,
         sender: user?.email,
         text: newMessage,
       });
       // Refresh messages
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'}/messages/?booking=${messageTarget.id}`);
+      const res = await api.get(`/messages/?booking=${messageTarget.id}`);
       setMessages(res.data);
       setNewMessage('');
     } catch {}
@@ -120,13 +121,11 @@ export default function BookingsPage() {
     setPayLoadingId(bookingId);
     setPaymentSuccess('');
     try {
-      // Call payment API
-      await axios.post(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api'}/payments/`, {
+      await api.post(`/payments/`, {
         booking: bookingId,
         user: user?.user_id,
       });
       setPaymentSuccess('Payment successful!');
-      // Update booking status in UI
       setBookings(bks => bks.map(b => b.id === bookingId ? { ...b, payment_status: 'paid' } : b));
     } catch {
       setPaymentSuccess('Payment failed!');

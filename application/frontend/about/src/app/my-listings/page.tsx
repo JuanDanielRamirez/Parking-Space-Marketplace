@@ -2,10 +2,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useAPI } from "../context/useAPI";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import axios, { AxiosError } from 'axios';
+
 
 interface Listing {
     space_id: string;
@@ -29,6 +30,7 @@ interface Listing {
 
 export default function MyListingsPage() {
     const { user, accessToken, isLoading } = useAuth();
+    const api = useAPI();
     const router = useRouter();
 
     const [listings, setListings] = useState<Listing[]>([]);
@@ -39,28 +41,12 @@ export default function MyListingsPage() {
         setLoadingListings(true);
         setError(null);
 
-        if (!accessToken) {
-            setLoadingListings(false);
-            return;
-        }
-
         try {
-            const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-            if (!API_BASE_URL) {
-                throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined in .env.local.");
-            }
-            console.log('Current accessToken:', accessToken);
-            const response = await axios.get<Listing[]>(`${API_BASE_URL}/spaces/`, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                },
-            });
+            const response = await api.get<Listing[]>(`/spaces/`);
             setListings(response.data);
-        } catch (err: unknown) {
-            console.error("Failed to fetch listings:", err);
+        } catch (err: any) {
             let errorMessage = "Failed to load listings. Please try again.";
-
-            if (axios.isAxiosError(err) && err.response) {
+            if (err?.response) {
                 if (err.response.status === 401) {
                     errorMessage = "Session expired or unauthorized. Please log in again.";
                     router.push('/login');
@@ -78,26 +64,22 @@ export default function MyListingsPage() {
         } finally {
             setLoadingListings(false);
         }
-    }, [accessToken, router]);
+    }, [api, router]);
 
     useEffect(() => {
-        if (isLoading) {
-            return;
-        }
-
+        if (isLoading) return;
         if (!user) {
             router.push('/login');
             return;
         }
-
         if (user && (user.role === 'owner' || user.role === 'admin')) {
             fetchListings();
-        } else if (user) { 
+        } else if (user) {
             setLoadingListings(false);
             setListings([]);
             setError("You must be an owner or administrator to view your listings.");
         }
-    }, [user, accessToken, isLoading, router, fetchListings]);
+    }, [user, isLoading, fetchListings, router]);
 
     if (isLoading || loadingListings) {
         return (
@@ -249,26 +231,15 @@ export default function MyListingsPage() {
         }
 
         try {
-            const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-            if (!API_BASE_URL) {
-                throw new Error("NEXT_PUBLIC_API_BASE_URL is not defined.");
-            }
-            await axios.delete(`${API_BASE_URL}/spaces/${spaceId}/`, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                },
-            });
+             await api.delete(`/spaces/${spaceId}/`);
             setListings(prevListings => prevListings.filter(listing => listing.space_id !== spaceId));
             alert('Listing deleted successfully!');
-        } catch (err: unknown) { 
-            console.error("Failed to delete listing:", err);
+        } catch (err: any) {
             alert('Failed to delete listing. Please try again.');
-            if (axios.isAxiosError(err) && err.response) {
-                if (err.response.status === 401) {
-                    router.push('/login');
-                } else if (err.response.status === 403) {
-                    alert("You don't have permission to delete this listing.");
-                }
+            if (err?.response && err.response.status === 401) {
+                router.push('/login');
+            } else if (err?.response && err.response.status === 403) {
+                alert("You don't have permission to delete this listing.");
             }
         }
     }
