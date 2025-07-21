@@ -164,52 +164,6 @@ class BookingViewSet(viewsets.ModelViewSet):
         serializer.save(renter=self.request.user)
 
 
-
-class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR account information (to get paid)
-    queryset = PaymentMethod.objects.all()          #Juan + Nathan
-    def get_permissions(self):
-        if self.action == 'create':
-            self.permission_classes = [permissions.IsAuthenticated] 
-        elif self.action in ['list', 'retrieve']:
-            self.permission_classes = [IsRenterOrOwnerOrAdmin] 
-        elif self.action in ['update', 'partial_update', 'destroy']:
-            self.permission_classes = [IsRenterOrOwnerOrAdmin] 
-        else:
-            self.permission_classes = [permissions.IsAuthenticated]
-        return [permission() for permission in self.permission_classes]
-
-    def perform_create(self, serializer):
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied("Authentication is required to create bookings.")
-        if self.request.user.role != 'renter' and not self.request.user.role == 'admin':
-            raise PermissionDenied("Only renters or admins can create bookings.")
-        serializer.save(renter=self.request.user, status='pending') 
-
-    def perform_update(self, serializer):
-        if 'status' in serializer.validated_data:
-            new_status = serializer.validated_data['status']
-            if self.request.user.role == 'admin':
-                pass 
-            elif serializer.instance.status == 'pending' and new_status == 'canceled' and serializer.instance.renter == self.request.user:
-                pass 
-            elif serializer.instance.status == 'pending' and new_status == 'confirmed' and serializer.instance.space.owner == self.request.user:
-                pass 
-            else:
-                raise ValidationError("You do not have permission to change this booking status.")
-        super().perform_update(serializer)
-
-    def get_queryset(self):
-        user = self.request.user
-        if user.is_authenticated:
-            if user.role == 'admin':
-                return Booking.objects.all()
-            elif user.role == 'renter':
-                return Booking.objects.filter(renter=user)
-            elif user.role == 'owner':
-                return Booking.objects.filter(space__owner=user)
-        return Booking.objects.none() 
-
-
 class PaymentMethodViewSet(viewsets.ModelViewSet):
     queryset = PaymentMethod.objects.all()
     serializer_class = PaymentMethodSerializer
