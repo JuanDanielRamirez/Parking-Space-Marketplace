@@ -48,10 +48,22 @@ class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juli
         fields = '__all__'
         read_only_fields = ('renter',) 
 
-class PaymentMethodSerializer(serializers.ModelSerializer): #add payment method OR account information (to get paid)
-    class Meta:                                             #Juan + Nathan
+class PaymentMethodSerializer(serializers.ModelSerializer):
+    class Meta:
         model = PaymentMethod
-        fields = '__all__'
+        fields = [
+            "payment_method_id",
+            "user",        
+            "card_brand",
+            "last4",
+            "expiry_month",
+            "expiry_year",
+            "is_default",
+            "token",
+            "name_on_card",
+            "created_at",
+        ]
+        read_only_fields = ["user", "payment_method_id", "created_at"]
 
 class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parking OR GET PAID (owner)
     class Meta:                                             #Juan + Nathan
