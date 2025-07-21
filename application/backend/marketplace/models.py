@@ -113,6 +113,7 @@ class Booking(models.Model):
 class PaymentMethod(models.Model):
     payment_method_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
+    name_on_card = models.CharField(max_length=100, blank=True, null=True)
     card_brand = models.CharField(max_length=20)
     last4 = models.CharField(max_length=4)
     expiry_month = models.IntegerField()
