@@ -1,3 +1,4 @@
+//account/page.tsx
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -60,7 +61,7 @@ export default function AccountPage() {
             Promise.all([
                 api.get(`/bookings/?user_id=${user.user_id}`).catch(() => ({ data: [] })),
                 user.role === 'owner' ? api.get(`/spaces/?owner_id=${user.user_id}`).catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
-                api.get(`/payment-details/?user_id=${user.user_id}`).catch(() => ({ data: null })),
+                api.get(`/payment-methods/?user_id=${user.user_id}`).catch(() => ({ data: null })),
             ]).then(([bookingsRes, spacesRes, paymentRes]) => {
                 setBookings(bookingsRes.data || []);
                 setSpaces(spacesRes.data || []);
@@ -97,15 +98,23 @@ export default function AccountPage() {
     }
     if (!user) return null;
 
-    const handleSave = () => {
-        signup({
-            ...user,
-            first_name: formData.firstName,
-            last_name: formData.lastName,
-            password: '',
-            role: user.role || 'driver',
-        });
-        setIsEditing(false);
+    const handleSave = async () => {
+        if (!user) return;
+        try {
+            await api.patch(`/users/${user.user_id}/`, {
+                first_name: formData.firstName,
+                last_name: formData.lastName,
+                phone_number: formData.phone,
+                bio: formData.bio,
+            });
+            user.first_name = formData.firstName;
+            user.last_name = formData.lastName;
+            (user as any).phone_number = formData.phone;
+            (user as any).bio = formData.bio;
+            setIsEditing(false);
+        } catch (error) {
+            console.error("Failed to update user profile", error);
+        }
     };
 
 function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: string) {
@@ -147,7 +156,7 @@ function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: stri
             setPaymentMessage("Payment method saved!");
             setSidebarToggled(false);
             setCardFields({ cardNumber: '', expiry: '', ccv: '', name: '' });
-            const paymentRes = await api.get(`/payment-details/?user_id=${user.user_id}`);
+            const paymentRes = await api.get(`/payment-methods/?user_id=${user.user_id}`);
             setPaymentDetails(paymentRes.data);
         } catch (e) {
             setPaymentMessage("Failed to save payment method");
@@ -349,9 +358,9 @@ function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: stri
                         </label>
                         <input
                             type="text"
-                            value={cardFields.cardNumber}
-                            onChange={(e) => setCardFields({ ...cardFields, cardNumber: e.target.value })}
                             placeholder="123456789"
+                            value={cardFields.cardNumber}
+                            onChange={e => setCardFields({ ...cardFields, cardNumber: e.target.value })}
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
                     </div>
@@ -361,9 +370,9 @@ function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: stri
                         </label>
                         <input
                             type="text"
+                            placeholder="01/2028"
                             value={cardFields.expiry}
-                            onChange={(e) => setCardFields({ ...cardFields, expiry: e.target.value })}
-                            placeholder="01/01/2025"
+                            onChange={e => setCardFields({ ...cardFields, expiry: e.target.value })}
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
                     </div>
@@ -373,9 +382,9 @@ function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: stri
                         </label>
                         <input
                             type="text"
-                            value={cardFields.ccv}
-                            onChange={(e) => setCardFields({ ...cardFields, ccv: e.target.value })}
                             placeholder="123"
+                            value={cardFields.ccv}
+                            onChange={e => setCardFields({ ...cardFields, ccv: e.target.value })}
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
                     </div>
@@ -385,9 +394,9 @@ function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: stri
                         </label>
                         <input
                             type="text"
-                            value={cardFields.name}
-                            onChange={(e) => setCardFields({ ...cardFields, name: e.target.value })}
                             placeholder="John Doe"
+                            value={cardFields.name}
+                            onChange={e => setCardFields({ ...cardFields, name: e.target.value })}
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
                     </div>
