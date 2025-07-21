@@ -188,7 +188,6 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
             return PaymentMethod.objects.all()
         return PaymentMethod.objects.none()
 
-
 class PaymentViewSet(viewsets.ReadOnlyModelViewSet): 
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
