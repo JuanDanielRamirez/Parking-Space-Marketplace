@@ -46,6 +46,7 @@ class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juli
         renter = serializers.PrimaryKeyRelatedField(read_only=True)
         model = Booking
         fields = '__all__'
+        read_only_fields = ('renter',) 
 
 class PaymentMethodSerializer(serializers.ModelSerializer): #add payment method OR account information (to get paid)
     class Meta:                                             #Juan + Nathan

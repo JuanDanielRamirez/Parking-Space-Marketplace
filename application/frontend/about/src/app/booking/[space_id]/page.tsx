@@ -23,111 +23,129 @@ export default function BookingPage() {
   const [startTime, setStartTime] = useState('10:00');
   const [endTime, setEndTime] = useState('12:00');
 
-    useEffect(() => {
-      if (!isLoading && !user) router.push('/login');
-      async function fetchSpace() {
-        setLoading(true);
-        try {
-          const res = await api.get(`/spaces/${spaceId}/`);
-          setSpace(res.data);
-        } catch (e) {
-          setError("Failed to load parking space.");
-        }
-        setLoading(false);
+  useEffect(() => {
+    if (!isLoading && !user) router.push('/login');
+    async function fetchSpace() {
+      setLoading(true);
+      try {
+        const res = await api.get(`/spaces/${spaceId}/`);
+        setSpace(res.data);
+      } catch (e) {
+        setError("Failed to load parking space.");
       }
-      if (spaceId && user) fetchSpace();
-    }, [spaceId, user, isLoading, router, api]);
+      setLoading(false);
+    }
+    if (spaceId && user) fetchSpace();
+  }, [spaceId, user, isLoading, router, api]);
 
   async function handleBook() {
-    setSubmitting(true);
-    setError('');
-    try {
-      const start_time = `${date}T${startTime}:00`;
-      const end_time = `${date}T${endTime}:00`;
-      const hours = (parseInt(endTime) - parseInt(startTime)) || 2;
-      const amount_total = Number(space.price_per_hour) * hours;
-      await api.post('/bookings/', {
-        space: space.space_id,
-        start_time,
-        end_time,
-        amount_total,
-      });
-      router.push('/bookings');
-    } catch (e: any) {
-      setError(e?.response?.data?.detail || "Booking failed.");
-    }
-    setSubmitting(false);
+  setSubmitting(true);
+  setError('');
+  try {
+    const start_time = `${date}T${startTime}:00`; 
+    const end_time = `${date}T${endTime}:00`;
+    const hours = (parseInt(endTime) - parseInt(startTime)) || 2;
+    const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
+
+    await api.post('/bookings/', {
+      space: space.space_id,
+      start_time,
+      end_time,
+      amount_total,
+      status: 'pending',
+    });
+
+    router.push('/bookings');
+  } catch (e: any) {
+    setError(
+      e?.response?.data?.detail ||
+      JSON.stringify(e?.response?.data) ||
+      "Booking failed."
+    );
   }
+  setSubmitting(false);
+}
 
   if (loading || isLoading) return <div className="min-h-screen flex items-center justify-center">Loading booking info...</div>;
   if (!space) return <div className="min-h-screen flex items-center justify-center">{error || "No space found."}</div>;
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-12">
-      <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Book Parking Space</h1>
-          <p className="text-slate-600 mb-1">{space.address}</p>
-          <div className="mb-4">
-            <span className="text-sm font-medium text-blue-700">${space.price_per_hour}/hour</span>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-16">
+      <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+        <div className="mb-10 text-center">
+          <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent mb-3">
+            Book Parking Space
+          </h1>
+          <p className="text-slate-700 text-lg mb-2">{space.address}</p>
+          <span className="text-sm font-medium text-blue-700 bg-blue-50/70 px-4 py-1 rounded-full">
+            ${space.price_per_hour}/hour
+          </span>
         </div>
-        <div className="bg-white/90 rounded-2xl shadow-lg border border-slate-200 p-8 space-y-6">
+        <div className="glass bg-white/80 rounded-2xl shadow-xl border border-slate-200 p-8 space-y-6">
           <form onSubmit={e => { e.preventDefault(); handleBook(); }}>
-            {/* Pick date/time - comment out to hardcode */}
-            <div className="mb-4">
-              <label className="block font-medium mb-1">Date</label>
+            <div className="mb-5">
+              <label className="block font-medium mb-2 text-slate-800">Date</label>
               <input
                 type="date"
-                className="border p-2 rounded w-full"
+                className="w-full px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 value={date}
                 min={today}
                 onChange={e => setDate(e.target.value)}
                 required
               />
             </div>
-            <div className="mb-4 flex gap-4">
-              <div>
-                <label className="block font-medium mb-1">Start Time</label>
+            <div className="mb-5 flex gap-4">
+              <div className="flex-1">
+                <label className="block font-medium mb-2 text-slate-800">Start Time</label>
                 <input
                   type="time"
-                  className="border p-2 rounded w-full"
+                  className="w-full px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   value={startTime}
                   onChange={e => setStartTime(e.target.value)}
                   required
                 />
               </div>
-              <div>
-                <label className="block font-medium mb-1">End Time</label>
+              <div className="flex-1">
+                <label className="block font-medium mb-2 text-slate-800">End Time</label>
                 <input
                   type="time"
-                  className="border p-2 rounded w-full"
+                  className="w-full px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   value={endTime}
                   onChange={e => setEndTime(e.target.value)}
                   required
                 />
               </div>
             </div>
-            <div className="mb-4">
-              <div>
-                <span className="font-semibold">Total:</span>{' '}
-                <span>
+            <div className="mb-6">
+              <div className="font-semibold text-slate-700">
+                Total:{' '}
+                <span className="text-lg">
                   $
                   {(() => {
-                    const hours = parseInt(endTime) - parseInt(startTime) || 2;
+                    const hours = Math.max(
+                      (parseInt(endTime.split(":")[0]) - parseInt(startTime.split(":")[0])),
+                      1
+                    );
                     return (Number(space.price_per_hour) * hours).toFixed(2);
                   })()}
                 </span>
               </div>
             </div>
-            {error && <div className="text-red-600 mb-3">{error}</div>}
+            {error && <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl p-3 mb-3">{error}</div>}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl transition-all"
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 rounded-2xl font-semibold shadow-2xl hover:shadow-3xl hover:from-blue-700 hover:to-purple-700 transition-all text-lg disabled:opacity-50"
             >
-              {submitting ? "Booking..." : "Confirm Booking"}
+              {submitting ? (
+                <div className="flex items-center justify-center">
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  Booking...
+                </div>
+              ) : (
+                'Confirm Booking'
+              )}
             </button>
           </form>
         </div>
