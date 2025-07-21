@@ -1,7 +1,8 @@
+// booking/[space_id]/page.tsx
 'use client';
 
 import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { useAPI } from "../../context/useAPI";
 import { useAuth } from "../../context/AuthContext";
 
@@ -9,9 +10,9 @@ export default function BookingPage() {
   const router = useRouter();
   const api = useAPI();
   const { user, isLoading } = useAuth();
-  const params = useSearchParams();
+  const params = useParams();
+  const spaceId = params.space_id;
 
-  const spaceId = params.get('space');
   const [space, setSpace] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -22,20 +23,20 @@ export default function BookingPage() {
   const [startTime, setStartTime] = useState('10:00');
   const [endTime, setEndTime] = useState('12:00');
 
-  useEffect(() => {
-    if (!isLoading && !user) router.push('/login');
-    async function fetchSpace() {
-      setLoading(true);
-      try {
-        const res = await api.get(`/spaces/${spaceId}/`);
-        setSpace(res.data);
-      } catch (e) {
-        setError("Failed to load parking space.");
+    useEffect(() => {
+      if (!isLoading && !user) router.push('/login');
+      async function fetchSpace() {
+        setLoading(true);
+        try {
+          const res = await api.get(`/spaces/${spaceId}/`);
+          setSpace(res.data);
+        } catch (e) {
+          setError("Failed to load parking space.");
+        }
+        setLoading(false);
       }
-      setLoading(false);
-    }
-    if (spaceId && user) fetchSpace();
-  }, [spaceId, user, isLoading, router, api]);
+      if (spaceId && user) fetchSpace();
+    }, [spaceId, user, isLoading, router, api]);
 
   async function handleBook() {
     setSubmitting(true);

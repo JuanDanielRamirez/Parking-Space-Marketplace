@@ -108,7 +108,7 @@ export default function MapContent() {
     );
 
     function handleBookNow(space: any): void {
-        throw new Error('Function not implemented.');
+        router.push(`/booking/${space.space_id}`);
     }
 
     return (
