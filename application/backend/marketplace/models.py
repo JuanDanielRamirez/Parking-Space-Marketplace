@@ -118,7 +118,7 @@ class PaymentMethod(models.Model):
     expiry_month = models.IntegerField()
     expiry_year = models.IntegerField()
     is_default = models.BooleanField(default=False)
-    token = models.CharField(max_length=255)  # Encrypted token (PCI compliance)
+    token = models.CharField(max_length=255, blank=True, null=True)  # Encrypted token (PCI compliance)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
