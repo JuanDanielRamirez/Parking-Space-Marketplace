@@ -12,6 +12,15 @@ export default function AccountPage() {
     const sidebarRef = useRef<HTMLDivElement>(null);
     const [sidebarToggled, setSidebarToggled] = useState(false);
 
+
+    const [cardFields, setCardFields] = useState({
+        cardNumber: '',
+        expiry: '',
+        ccv: '',
+        name: ''
+    });
+    const [paymentMessage, setPaymentMessage] = useState('');
+
     // Backend-fetched state
     const [bookings, setBookings] = useState([]);
     const [spaces, setSpaces] = useState([]);
@@ -98,6 +107,53 @@ export default function AccountPage() {
         });
         setIsEditing(false);
     };
+
+function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: string) {
+        return btoa(`${cardNumber}:${expiry}:${ccv}:${name}:${Math.random()}`);
+    }
+
+    async function handleSavePaymentMethod(e: React.MouseEvent<HTMLButtonElement>) {
+        e.preventDefault();
+        setPaymentMessage('');
+        const { cardNumber, expiry, ccv, name } = cardFields;
+
+        if (!cardNumber || !expiry || !ccv || !name) {
+            setPaymentMessage("Please fill out all payment fields.");
+            return;
+        }
+        if (!/^\d{2}\/\d{4}$/.test(expiry)) {
+            setPaymentMessage("Expiration date must be in MM/YYYY format.");
+            return;
+        }
+
+        const [expMonth, expYear] = expiry.split('/');
+        const token = pseudoToken(cardNumber, expiry, ccv, name);
+        const last4 = cardNumber.slice(-4);
+
+        try {
+            if (!user) {
+                setPaymentMessage("You must be logged in to save a payment method.");
+                return;
+            }
+            await api.post('/payment-methods/', {
+                card_brand: 'Visa',
+                last4,
+                expiry_month: expMonth,
+                expiry_year: expYear,
+                name_on_card: name,
+                token,
+                is_default: true,
+            });
+            setPaymentMessage("Payment method saved!");
+            setSidebarToggled(false);
+            setCardFields({ cardNumber: '', expiry: '', ccv: '', name: '' });
+            const paymentRes = await api.get(`/payment-details/?user_id=${user.user_id}`);
+            setPaymentDetails(paymentRes.data);
+        } catch (e) {
+            setPaymentMessage("Failed to save payment method");
+        }
+    }
+
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -293,6 +349,8 @@ export default function AccountPage() {
                         </label>
                         <input
                             type="text"
+                            value={cardFields.cardNumber}
+                            onChange={(e) => setCardFields({ ...cardFields, cardNumber: e.target.value })}
                             placeholder="123456789"
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
@@ -303,6 +361,8 @@ export default function AccountPage() {
                         </label>
                         <input
                             type="text"
+                            value={cardFields.expiry}
+                            onChange={(e) => setCardFields({ ...cardFields, expiry: e.target.value })}
                             placeholder="01/01/2025"
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
@@ -313,6 +373,8 @@ export default function AccountPage() {
                         </label>
                         <input
                             type="text"
+                            value={cardFields.ccv}
+                            onChange={(e) => setCardFields({ ...cardFields, ccv: e.target.value })}
                             placeholder="123"
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
@@ -323,12 +385,14 @@ export default function AccountPage() {
                         </label>
                         <input
                             type="text"
+                            value={cardFields.name}
+                            onChange={(e) => setCardFields({ ...cardFields, name: e.target.value })}
                             placeholder="John Doe"
                             className="sidebar w-full px-4 py-3 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                         />
                     </div>
                     <div style={{ display: "flex", justifyContent: "center" }}>
-                        <button className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
+                        <button onClick={handleSavePaymentMethod} className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
                             Save Payment Method
                         </button>
                     </div>

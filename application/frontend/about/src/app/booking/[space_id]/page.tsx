@@ -10,8 +10,8 @@ export default function BookingPage() {
   const router = useRouter();
   const api = useAPI();
   const { user, isLoading } = useAuth();
-  const params = useParams();
-  const spaceId = params.space_id;
+  const { space_id } = useParams();
+  const spaceId = space_id;
 
   const [space, setSpace] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -149,7 +149,7 @@ export default function BookingPage() {
             </button>
           </form>
         </div>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
