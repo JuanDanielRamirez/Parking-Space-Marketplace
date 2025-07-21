@@ -107,6 +107,10 @@ export default function MapContent() {
         </div>
     );
 
+    function handleBookNow(space: any): void {
+        throw new Error('Function not implemented.');
+    }
+
     return (
         <div className="min-h-screen bg-slate-50">
             {/* Search Header */}
@@ -298,14 +302,10 @@ export default function MapContent() {
                                     : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                                 }`}
                                 disabled={space.status !== 'active'}
-                                onClick={() => {
-                                    if (space.status === 'active') {
-                                    router.push('/bookings');
-                                    }
-                                }}
-                                            >
-                                                {space.status === 'active' ? 'Book Now' : 'Not Available'}
-                                            </button>
+                                onClick={() => handleBookNow(space)}
+                                >
+                                    {space.status === 'active' ? 'Book Now' : 'Not Available'}
+                                </button>
                                         </div>
                                     ))}
                                 </div>
