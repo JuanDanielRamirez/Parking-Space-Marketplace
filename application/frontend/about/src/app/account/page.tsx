@@ -314,13 +314,13 @@ function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: stri
                         </div>
                         <div className="p-6 space-y-4">
                             {spaces.length === 0 && <p className="text-slate-600">No spaces listed yet.</p>}
-                            {spaces.map((space: any) => (
-                                <div key={space.id} className="p-4 bg-slate-50 rounded-xl flex justify-between items-center">
+                            {spaces.map((space: any, idx: number) => (
+                                <div key={space.id || space.space_id || idx} className="p-4 bg-slate-50 rounded-xl flex justify-between items-center">
                                     <div>
                                         <div className="font-semibold text-slate-900">{space.address}</div>
                                         <div className="text-slate-600 text-sm">{space.status}</div>
                                     </div>
-                                    <a href={`/spaces/${space.id}`} className="text-blue-600 hover:underline">View</a>
+                                    <a href={`/spaces/${space.id || space.space_id}`} className="text-blue-600 hover:underline">View</a>
                                 </div>
                             ))}
                         </div>
@@ -334,14 +334,14 @@ function pseudoToken(cardNumber: string, expiry: string, ccv: string, name: stri
                     </div>
                     <div className="p-6 space-y-4">
                         {bookings.length === 0 && <p className="text-slate-600">No bookings yet.</p>}
-                        {bookings.map((booking: any) => (
-                            <div key={booking.id} className="p-4 bg-slate-50 rounded-xl flex justify-between items-center">
+                        {bookings.map((booking: any, idx: number) => (
+                            <div key={booking.id || booking.booking_id || idx} className="p-4 bg-slate-50 rounded-xl flex justify-between items-center">
                                 <div>
                                     <div className="font-semibold text-slate-900">{booking.space_name}</div>
                                     <div className="text-slate-600 text-sm">{booking.date} {booking.time}</div>
                                     <div className="text-slate-600 text-sm">{booking.status}</div>
                                 </div>
-                                <a href={`/bookings/${booking.id}`} className="text-blue-600 hover:underline">Manage</a>
+                                <a href={`/bookings/${booking.id || booking.booking_id}`} className="text-blue-600 hover:underline">Manage</a>
                             </div>
                         ))}
                     </div>
