@@ -52,9 +52,13 @@ class RegisterView(APIView):
             
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
-
     def post(self, request):
-        print('REQUEST USER:', request.user, request.user.is_authenticated, request.user.role)
+        # print('REQUEST USER:', request.user, request.user.is_authenticated, request.user.role)
+        print(
+                'REQUEST USER:', request.user, 
+                'is_authenticated:', request.user.is_authenticated,
+                'role:', getattr(request.user, "role", None)
+            )
         email = request.data.get('email')
         password = request.data.get('password')
         user = authenticate(request, email=email, password=password)
@@ -92,7 +96,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['created_at', 'email', 'role']
 
     def get_permissions(self):
-        self.permission_classes = [IsAdminUser] 
+        self.permission_classes = [permissions.IsAuthenticated] 
         return [permission() for permission in self.permission_classes]
 
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
