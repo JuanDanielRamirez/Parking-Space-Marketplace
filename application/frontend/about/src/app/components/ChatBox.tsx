@@ -20,7 +20,7 @@ interface ChatBoxProps {
   wsRoomId: string; 
 }
 
-const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE_URL || "ws://localhost:8000/ws/chat/";
+const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE_URL || "ws://52.52.40.129:8000";
 
 export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxProps) {
   const { user } = useAuth();
