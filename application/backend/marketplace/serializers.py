@@ -71,23 +71,24 @@ class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parkin
         fields = '__all__'
 
 class MessageSerializer(serializers.ModelSerializer):
-   
     sender_email = serializers.ReadOnlyField(source='sender.email')
     recipient_email = serializers.ReadOnlyField(source='recipient.email')
-    booking_id = serializers.ReadOnlyField(source='booking.booking_id') 
+    booking_id = serializers.ReadOnlyField(source='booking.booking_id')
 
     class Meta:
         model = Message
-        fields = ('message_id', 'sender', 'sender_email', 'recipient', 'recipient_email',
-                  'booking', 'booking_id', 'content', 'sent_at', 'is_support', 'is_flagged', 'flagged_reason')
+        fields = (
+            'message_id', 'sender', 'sender_email', 'recipient', 'recipient_email',
+            'booking', 'booking_id', 'content', 'sent_at', 'is_support',
+            'is_flagged', 'flagged_reason'
+        )
         read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at')
         extra_kwargs = {
-            'sender': {'write_only': True, 'required': False}, 
-            'is_flagged': {'read_only': True}, 
+            'is_flagged': {'read_only': True},
             'flagged_reason': {'read_only': True},
-            'is_support': {'read_only': True}, 
+            'is_support': {'read_only': True},
         }
-        
+                
 class ReviewSerializer(serializers.ModelSerializer):    #review a space/ human Juliana + Fatma
     class Meta:
         model = Review

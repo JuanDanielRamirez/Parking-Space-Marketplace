@@ -1,3 +1,5 @@
+'use strict';
+// useWebSocket.tsx
 import { useEffect, useRef } from "react";
 
 export function useWebSocket(url: string, onMessage: (data: any) => void) {
