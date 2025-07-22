@@ -24,6 +24,7 @@ interface ChatBoxProps {
 
 const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE_URL || "ws://52.52.40.129:8000";
 
+
 export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxProps) {
   const { user } = useAuth();
   const { get, post } = useAPI();
@@ -43,8 +44,8 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   }, [get, recipientId, bookingId]);
 
   const wsSend = useWebSocket(
-    `${WS_BASE}${wsRoomId}/`,
-    msg => {
+  wsUrl,
+  msg => {
       if (msg.type === "typing" && msg.user_id !== user?.user_id) {
         setTypingUser(msg.username || "Someone");
         if (typingTimeout.current) clearTimeout(typingTimeout.current);

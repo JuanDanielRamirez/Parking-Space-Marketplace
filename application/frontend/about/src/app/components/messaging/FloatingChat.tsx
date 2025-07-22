@@ -10,8 +10,8 @@ import { useChatUsers } from "./useChatUsers";
 const SUPPORT_USER_ID = "admin-user-id";
 type ChatMode = "support" | "user";
 
-function sortedIds(id1: string, id2: string) {
-  return [id1, id2].sort().join("-");
+function safeRoomId(...ids: string[]) {
+  return ids.map(id => id.replace(/[^a-zA-Z0-9_\-]/g, "")).join("-");
 }
 
 export default function FloatingChat() {
@@ -36,10 +36,10 @@ export default function FloatingChat() {
 
   if (chatMode === "support") {
     recipientId = SUPPORT_USER_ID;
-    wsRoomId = `support-${user.user_id}`;
+    wsRoomId = safeRoomId("support", user.user_id);
   } else {
     recipientId = selectedUser;
-    wsRoomId = `userchat-${sortedIds(user.user_id, selectedUser)}`;
+    wsRoomId = safeRoomId("userchat", user.user_id, selectedUser);
   }
 
   return (
