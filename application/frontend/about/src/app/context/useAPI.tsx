@@ -1,9 +1,9 @@
-'use client';
-import { createContext, useContext, useMemo } from "react";
-import { useAuth } from "./AuthContext"; 
+"use client";
+import React, { useContext, createContext, useMemo } from "react";
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
+import { useAuth } from "./AuthContext";
 
-export interface APIContextType {
+interface APIContextType {
   api: AxiosInstance;
   get: <T = any>(url: string, config?: AxiosRequestConfig) => Promise<AxiosResponse<T>>;
   post: <T = any>(url: string, data?: any, config?: AxiosRequestConfig) => Promise<AxiosResponse<T>>;
@@ -12,19 +12,29 @@ export interface APIContextType {
   delete: <T = any>(url: string, config?: AxiosRequestConfig) => Promise<AxiosResponse<T>>;
 }
 
-const APIContext = createContext<APIContextType | null>(null);
-
-export const useAPI = () => {
-  const context = useContext(APIContext);
-  if (!context) {
-    throw new Error("useAPI must be used within an APIProvider");
-  }
-  return context;
-};
+const APIContext = createContext<APIContextType | undefined>(undefined);
 
 export const APIProvider = ({ children }: { children: React.ReactNode }) => {
-  const { accessToken, refreshAccessToken, setAccessToken } = useAuth();
+  const { accessToken, setAccessToken, logout } = useAuth() as any; 
   const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+
+  const refreshAccessToken = async () => {
+    const refresh = localStorage.getItem("refresh_token");
+    if (!refresh) {
+      logout && logout();
+      return null;
+    }
+    try {
+      const response = await axios.post(`${baseURL}/token/refresh/`, { refresh });
+      const newAccess = response.data.access;
+      setAccessToken(newAccess);
+      localStorage.setItem("access_token", newAccess);
+      return newAccess;
+    } catch (err) {
+      logout && logout();
+      return null;
+    }
+  };
 
   const api = useMemo(() => {
     const instance = axios.create({
@@ -36,9 +46,10 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
 
     instance.interceptors.request.use(
       config => {
-        if (accessToken) {
+        const token = accessToken || localStorage.getItem("access_token");
+        if (token) {
           config.headers = config.headers || {};
-          config.headers.Authorization = `Bearer ${accessToken}`;
+          config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
       },
@@ -55,11 +66,12 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
           !originalRequest._retry
         ) {
           originalRequest._retry = true;
-          // try to refresh
           const newAccess = await refreshAccessToken();
           if (newAccess) {
-            setAccessToken(newAccess);
-            originalRequest.headers["Authorization"] = `Bearer ${newAccess}`;
+            originalRequest.headers = {
+              ...originalRequest.headers,
+              Authorization: `Bearer ${newAccess}`,
+            };
             return instance(originalRequest);
           }
         }
@@ -68,9 +80,8 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
     );
 
     return instance;
-  }, [baseURL, accessToken, refreshAccessToken, setAccessToken]);
+  }, [baseURL, accessToken]);
 
-  // CRUD 
   const get = (url: string, config?: AxiosRequestConfig) => api.get(url, config);
   const post = (url: string, data?: any, config?: AxiosRequestConfig) => api.post(url, data, config);
   const patch = (url: string, data?: any, config?: AxiosRequestConfig) => api.patch(url, data, config);
@@ -82,3 +93,8 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
   return <APIContext.Provider value={value}>{children}</APIContext.Provider>;
 };
 
+export function useAPI() {
+  const ctx = useContext(APIContext);
+  if (!ctx) throw new Error("useAPI must be used within an APIProvider");
+  return ctx;
+}
