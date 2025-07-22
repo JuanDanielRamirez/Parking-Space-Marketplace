@@ -1,12 +1,10 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-<<<<<<< Updated upstream
 from rest_framework import status, permissions
 from django.contrib.auth import authenticate
 #from rest_framework.authtoken.models import Token
 from rest_framework import viewsets
 from .models import User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAction, SupportTicket, ServiceRequest, Notification
-=======
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -21,7 +19,6 @@ from .models import (
     Message, Review, AdminAction, SupportTicket, ServiceRequest, Notification
 )
 
->>>>>>> Stashed changes
 from .serializers import (
     UserSerializer, RegisterSerializer, ParkingSpaceSerializer, BookingSerializer, PaymentMethodSerializer,
     PaymentSerializer, MessageSerializer, ReviewSerializer, AdminActionSerializer,
