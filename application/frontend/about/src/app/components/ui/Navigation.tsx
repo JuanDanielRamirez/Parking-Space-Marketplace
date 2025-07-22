@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react'; 
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from "../../context/AuthContext";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,9 +35,7 @@ export default function Navigation() {
     { text: 'My Listings', type: 'page', icon: '🏢', route: '/my-listings' },
 
     { text: 'Roadside Assistance', type: 'page', icon: '🚗', route: '/roadside-assistance' },
-
     { text: 'Service Requests', type: 'page', icon: '🔧', route: '/service-requests' },
-
     { text: 'About', type: 'page', icon: 'ℹ️', route: '/about' },
 
 
@@ -101,12 +99,10 @@ export default function Navigation() {
 
         'map': '/map', 'find parking': '/map', 'parking': '/map',
 
-
          'roadside': '/roadside-assistance', 'roadside service': '/roadside-assistance', 'assistance': '/roadside-assistance',
 
 
-          'service requests': '/service-requests', 'requests': '/service-requests'
-
+        'service requests': '/service-requests', 'requests': '/service-requests'
       };
 
       if (pageRoutes[query]) {
@@ -153,7 +149,7 @@ export default function Navigation() {
                   value={searchQuery}
                   onChange={handleInputChange} 
                   onFocus={() => setShowSuggestions(true)} 
-                  onKeyDown={handleKeyDown} 
+                  onKeyDown={handleKeyDown}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 hover:bg-slate-50"
                   autoComplete="off" 
                 />
@@ -222,24 +218,14 @@ export default function Navigation() {
             <Link href="/list" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
               List Space
             </Link>
-
              <Link href="/roadside-assistance" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
 
-               Roadside Service
+              Roadside Service
 
 
             </Link>
             <Link href="/about" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
               About
-            </Link>
-            <Link href="/my-listings" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
-              My Listings
-            </Link>
-            <Link href="/bookings" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
-              Bookings
-            </Link>
-            <Link href="/account" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
-              My Account
             </Link>
           </nav>
 
@@ -310,9 +296,7 @@ export default function Navigation() {
                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
 
-
-                         Roadside Service
-
+                        Roadside Service
                       </Link>
 
                       <Link href="/service-requests" className="flex items-center px-3 py-2 text-slate-700 hover:bg-blue-50 rounded-lg transition-colors">
@@ -321,10 +305,10 @@ export default function Navigation() {
 
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
 
+
                         </svg>
 
                          Service Requests
-
                       </Link>
                       <button onClick={logout} className="flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                         <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -355,9 +339,12 @@ export default function Navigation() {
         </div>
 
         {/* Mobile Menu */}
+
         {isMenuOpen && (
           <div className="md:hidden border-t border-slate-200 mt-2 pt-4 pb-4">
+
             {/* Mobile Search */}
+
             <form onSubmit={handleSearchSubmit} className="mb-4">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -369,8 +356,8 @@ export default function Navigation() {
                   type="text"
 
                   placeholder={user ? "Search addresses, locations..." : "Search locations"}
-                  
                   value={searchQuery}
+
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   autoComplete="off"
@@ -403,14 +390,16 @@ export default function Navigation() {
               </Link>
               <Link
 
-                href="/roadside-assistance"
+                 href="/roadside-assistance"
 
-                 className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
 
-                onClick={() => setIsMenuOpen(false)}
+                className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
 
+
+                 onClick={() => setIsMenuOpen(false)}
               >
-                Roadside Service
+                 Roadside Service
+
               </Link>
                <Link
                 href="/about"

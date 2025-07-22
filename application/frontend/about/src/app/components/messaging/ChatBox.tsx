@@ -1,8 +1,8 @@
 "use client";
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { useAPI } from "../context/useAPI";
-import { useAuth } from "../context/AuthContext";
-import { useWebSocket } from "./hooks/useWebSocket";
+import { useAPI } from "../../context/useAPI";
+import { useAuth } from "../../context/AuthContext";
+import { useWebSocket } from "../hooks/useWebSocket";
 
 interface Message {
   message_id: string;

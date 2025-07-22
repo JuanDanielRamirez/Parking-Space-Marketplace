@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { MessageCircle, X, User2, Headset } from "lucide-react";
 import ChatBox from "./ChatBox";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 
 const SUPPORT_USER_ID = "admin-user-id";
 

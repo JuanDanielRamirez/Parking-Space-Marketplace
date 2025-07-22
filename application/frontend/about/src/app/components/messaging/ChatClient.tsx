@@ -1,7 +1,7 @@
 // components/ChatClient.tsx
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { useAPI } from "../context/useAPI";
+import { useAPI } from "../../context/useAPI";
 
 type Message = {
   message_id: string;

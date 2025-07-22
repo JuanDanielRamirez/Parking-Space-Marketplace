@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
-import Navigation from "./components/Navigation";
+import Navigation from "./components/ui/Navigation";
 import { AuthProvider } from "./context/AuthContext";
 import { APIProvider } from "./context/useAPI";
-import FloatingChat from "./components/FloatingChat";
-import FloatingNotification from "./components/FloatingNotification";
+import FloatingChat from "./components/messaging/FloatingChat";
+import FloatingNotification from "./components/messaging/FloatingNotification";
 
 const inter = Inter({
   variable: "--font-inter",
