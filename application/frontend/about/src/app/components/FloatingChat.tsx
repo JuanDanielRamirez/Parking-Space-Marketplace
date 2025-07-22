@@ -1,34 +1,41 @@
 //FloatingChat.tsx
 "use client";
 import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import ChatClient from "../components/ChatClient";
+import { MessageCircle, X } from "lucide-react"; 
+import ChatBox from "./ChatBox";
 
 export default function FloatingChat() {
   const [open, setOpen] = useState(false);
-  const { user } = useAuth();
 
   return (
     <>
+      {/* Floating button */}
+      {!open && (
+        <button
+          className="fixed bottom-6 right-6 z-50 bg-blue-600 text-white rounded-full p-4 shadow-xl hover:bg-blue-700 transition"
+          onClick={() => setOpen(true)}
+          aria-label="Open chat"
+        >
+          <MessageCircle size={28} />
+        </button>
+      )}
+      {/* Chat Drawer */}
       {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-end md:items-center justify-center z-50">
-          <div className="w-full max-w-lg mx-auto">
-            <ChatClient roomName="support" user={user} />
-            <button
-              className="absolute top-2 right-2 text-slate-600 hover:text-red-500"
-              onClick={() => setOpen(false)}
-            >
-              ✕
-            </button>
+        <div className="fixed bottom-6 right-6 z-50 w-full max-w-sm sm:max-w-md md:max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col"
+             style={{ minHeight: 400, maxHeight: "70vh" }}>
+          <div className="flex justify-between items-center p-2 border-b bg-blue-600 rounded-t-2xl">
+            <span className="text-white font-semibold">Chat</span>
+            <button onClick={() => setOpen(false)} className="text-white"><X size={24} /></button>
+          </div>
+          <div className="flex-1 flex flex-col h-full">
+            {/* Set these props as appropriate for your context */}
+            <ChatBox
+              recipientId={"admin-user-id"}  
+              wsRoomId={"global-support"}    
+            />
           </div>
         </div>
       )}
-      <button
-        className="fixed bottom-6 right-6 bg-blue-600 text-white p-4 rounded-full shadow-lg z-50 hover:bg-blue-700"
-        onClick={() => setOpen(true)}
-      >
-        💬
-      </button>
     </>
   );
 }
