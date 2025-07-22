@@ -1,6 +1,6 @@
 # consumers.py bare bones for Django channels WebSocket communcations marshaling logic
 from channels.generic.websocket import AsyncWebsocketConsumer
-from .utils.online import set_user_online, set_user_offline
+from ...utils.online import set_user_online, set_user_offline
 import json
 
 class ChatConsumer(AsyncWebsocketConsumer):
@@ -23,14 +23,32 @@ class ChatConsumer(AsyncWebsocketConsumer):
         )
         if self.user.is_authenticated:
             set_user_offline(str(self.user.user_id))
-
+            
     async def receive(self, text_data):
         data = json.loads(text_data)
-        message = data['message']
-        await self.channel_layer.group_send(
-            self.room_group_name,
-            {'type': 'chat_message', 'message': message}
-        )
+        if data.get("type") == "typing":
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    "type": "user_typing",
+                    "user_id": self.scope["user"].user_id,
+                    "username": self.scope["user"].first_name,
+                },
+            )
+        else:
+            message = data["message"]
+            await self.channel_layer.group_send(
+                self.room_group_name, {"type": "chat_message", "message": message}
+            )
 
     async def chat_message(self, event):
         await self.send(text_data=json.dumps({'message': event['message']}))
+        
+        pass
+    
+    async def user_typing(self, event):
+        await self.send(text_data=json.dumps({
+            "type": "typing",
+            "user_id": event["user_id"],
+            "username": event["username"],
+        }))
