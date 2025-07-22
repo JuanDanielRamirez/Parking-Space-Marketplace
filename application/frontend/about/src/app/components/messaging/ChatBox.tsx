@@ -28,6 +28,8 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const [typingUser, setTypingUser] = useState<string | null>(null);
+  const typingTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -37,13 +39,26 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   }, [get, recipientId, bookingId]);
 
   const wsSend = useWebSocket(
-    `${WS_BASE}${wsRoomId}/`, 
-    msg => setMessages(prev => [...prev, msg])
+    `${WS_BASE}${wsRoomId}/`,
+    msg => {
+      if (msg.type === "typing" && msg.user_id !== user?.user_id) {
+        setTypingUser(msg.username || "Someone");
+        if (typingTimeout.current) clearTimeout(typingTimeout.current);
+        typingTimeout.current = setTimeout(() => setTypingUser(null), 2000); 
+      } else if (msg.message_id) {
+        setMessages(prev => [...prev, msg]);
+      }
+    }
   );
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInput(e.target.value);
+    wsSend({ type: "typing" });
+  };
 
   const handleSend = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -56,33 +71,16 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
 
     const res = await post("/messages/", messageData);
     wsSend({ ...res.data, sender_email: user?.email });
-
     setInput("");
   };
 
   return (
     <div className="flex flex-col h-full w-full max-w-lg bg-white shadow-xl rounded-2xl overflow-hidden">
       <div className="flex-1 p-4 overflow-y-auto space-y-2">
-        {messages.map(msg => (
-          <div
-            key={msg.message_id}
-            className={`flex ${msg.sender === user?.user_id ? "justify-end" : "justify-start"}`}
-          >
-            <div
-              className={`p-2 rounded-xl max-w-xs ${
-                msg.sender === user?.user_id
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-200 text-slate-900"
-              }`}
-            >
-              <div className="text-xs opacity-60">
-                {msg.sender_email}
-              </div>
-              <div>{msg.content}</div>
-              <div className="text-xs opacity-40">{new Date(msg.sent_at).toLocaleTimeString()}</div>
-            </div>
-          </div>
-        ))}
+        {/* ... messages ... */}
+        {typingUser && (
+          <div className="italic text-sm text-slate-400 px-2 py-1">{typingUser} is typing…</div>
+        )}
         <div ref={messagesEndRef} />
       </div>
       <form className="flex p-2 border-t bg-slate-50" onSubmit={handleSend}>
@@ -90,7 +88,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
           className="flex-1 px-3 py-2 rounded-xl border mr-2"
           placeholder="Type your message..."
           value={input}
-          onChange={e => setInput(e.target.value)}
+          onChange={handleInput}
         />
         <button
           type="submit"
