@@ -52,3 +52,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
             "user_id": event["user_id"],
             "username": event["username"],
         }))
+
+    async def user_notify(self, event):
+        await self.send_json({
+            "type": "notification",
+            "message": event["message"],
+        })

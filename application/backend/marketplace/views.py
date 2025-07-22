@@ -15,7 +15,7 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 
-channel_layer = get_channel_layer()
+
 
 from .models import (
     User, ParkingSpace, Booking, PaymentMethod, Payment,
