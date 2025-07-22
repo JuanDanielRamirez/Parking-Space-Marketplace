@@ -328,7 +328,7 @@ aside{
   position: fixed;
   right: 0;
   top: 40px;
-  bottom: 0px;
+  bottom: 0;
   padding: 25px;
   background-color: #f1f5f9;
   transform:translateX(100%);

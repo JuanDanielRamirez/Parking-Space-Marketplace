@@ -35,34 +35,35 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
                   'description', 'price_per_hour', 'price_per_day', 'is_accessible',
                   'features', 'images', 'status', 'rules', 'created_at', 'updated_at',
                   'availability_schedule')
-        read_only_fields = ('space_id', 'owner', 'owner_email', 'owner_id', 'created_at', 'updated_at')
+        read_only_fields = ('space_id', 'owner_email', 'owner_id', 'created_at', 'updated_at')
         extra_kwargs = {
             'owner': {'write_only': True, 'required': False} 
         }
+
             
 class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
     class Meta:
         renter = serializers.PrimaryKeyRelatedField(read_only=True)
         model = Booking
         fields = '__all__'
+        read_only_fields = ('renter',) 
 
-class PaymentMethodSerializer(serializers.ModelSerializer): #add payment method OR account information (to get paid)
-    class Meta:                                             #Juan + Nathan
+class PaymentMethodSerializer(serializers.ModelSerializer):
+    class Meta:
         model = PaymentMethod
-        fields = ('user', 'card_brand', 'last4', 'expiry_month', 'expiry_year', 'is_default', 'token', 'created_at')
-
-        def create(self, validated_data):
-            paymentMethod = PaymentMethod.objects.create_paymentMethod(
-                user=validated_data['user'],
-                card_brand=validated_data['card_brand'],
-                last4=validated_data['last4'],
-                expiry_month=validated_data['expiry_month'],
-                expiry_year=validated_data['expiry_year'],
-                is_default=validated_data['is_default'],
-                token=validated_data['token'],
-                created_at=validated_data.get('created_at', None),
-            )
-            return paymentMethod
+        fields = [
+            "payment_method_id",
+            "user",        
+            "card_brand",
+            "last4",
+            "expiry_month",
+            "expiry_year",
+            "is_default",
+            "token",
+            "name_on_card",
+            "created_at",
+        ]
+        read_only_fields = ["user", "payment_method_id", "created_at"]
 
 class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parking OR GET PAID (owner)
     class Meta:                                             #Juan + Nathan
