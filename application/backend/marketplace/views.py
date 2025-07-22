@@ -278,14 +278,18 @@ class MessageViewSet(viewsets.ModelViewSet):
             reason=f"Message {message.message_id} flagged: {reason}"
         )
         return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK) 
+   
+import logging
+logger = logging.getLogger(__name__)
     
 class UserStatusView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
+        logger.info(f"User: {request.user} - {getattr(request.user, 'role', None)}")
         user_ids = request.data.get("user_ids", [])
         status = get_users_online_status(user_ids)
-        return Response(status)   
+        return Response(status) 
 
 
 class ReviewViewSet(viewsets.ModelViewSet):

@@ -2,33 +2,22 @@
 // useWebSocket.tsx
 import { useEffect, useRef } from "react";
 
-/**
- * useWebSocket
- * @param url WebSocket URL, or undefined if not ready
- * @param onMessage callback for message events
- * @returns send function to send a message through the socket
- */
-export function useWebSocket(
-  url: string | undefined,
-  onMessage: (data: any) => void
-) {
+export function useWebSocket(url: string | undefined, onMessage: (data: any) => void) {
   const ws = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    if (!url || !url.startsWith("ws")) return; 
+    if (!url || !(url.startsWith("ws://") || url.startsWith("wss://"))) return;
+
     ws.current = new WebSocket(url);
 
     ws.current.onmessage = (evt) => {
       try {
         onMessage(JSON.parse(evt.data));
-      } catch (e) {
-        console.error("WebSocket message parse error:", e);
+      } catch (err) {
       }
     };
 
-    return () => {
-      ws.current?.close();
-    };
+    return () => ws.current?.close();
   }, [url, onMessage]);
 
   const send = (msg: any) => {
@@ -38,3 +27,4 @@ export function useWebSocket(
   };
   return send;
 }
+
