@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useAPI } from "../../context/useAPI";
 import { useAuth } from "../../context/AuthContext";
 import { useWebSocket } from "../hooks/useWebSocket";
@@ -19,7 +19,7 @@ interface Message {
 interface ChatBoxProps {
   recipientId: string;
   bookingId?: string;
-  wsRoomId: string; 
+  wsRoomId: string;
 }
 
 const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE_URL || "ws://52.52.40.129:8000";
@@ -35,7 +35,6 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-
   useEffect(() => {
     (async () => {
       const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`);
@@ -49,7 +48,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
       if (msg.type === "typing" && msg.user_id !== user?.user_id) {
         setTypingUser(msg.username || "Someone");
         if (typingTimeout.current) clearTimeout(typingTimeout.current);
-        typingTimeout.current = setTimeout(() => setTypingUser(null), 2000); 
+        typingTimeout.current = setTimeout(() => setTypingUser(null), 2000);
       } else if (msg.message_id) {
         setMessages(prev => [...prev, msg]);
       }
@@ -111,7 +110,37 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   return (
     <div className="flex flex-col h-full w-full max-w-lg bg-white shadow-xl rounded-2xl overflow-hidden">
       <div className="flex-1 p-4 overflow-y-auto space-y-2">
-        {/* ... messages ... */}
+        {/* Render messages here */}
+        {messages.map((msg, i) => (
+          <div
+            key={msg.message_id || i}
+            className={`flex ${msg.sender === user?.user_id ? "justify-end" : "justify-start"}`}
+          >
+            <div
+              className={`px-4 py-2 rounded-xl shadow
+                ${msg.sender === user?.user_id
+                  ? "bg-blue-500 text-white"
+                  : "bg-slate-200 text-slate-900"
+                }
+              `}
+            >
+              {msg.content}
+              {msg.file_url && (
+                <a
+                  href={msg.file_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block mt-1 text-xs underline text-blue-700"
+                >
+                  Attachment
+                </a>
+              )}
+              <div className="text-xs mt-1 text-right text-slate-500">
+                {new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </div>
+            </div>
+          </div>
+        ))}
         {typingUser && (
           <div className="italic text-sm text-slate-400 px-2 py-1">{typingUser} is typing…</div>
         )}
@@ -124,6 +153,15 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
           value={input}
           onChange={handleInput}
         />
+        {/* File attachment */}
+        <label className="cursor-pointer flex items-center mr-2">
+          <Paperclip className="w-5 h-5 text-slate-400 hover:text-blue-600" />
+          <input
+            type="file"
+            className="hidden"
+            onChange={e => setFile(e.target.files?.[0] || null)}
+          />
+        </label>
         <button
           type="submit"
           className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700"
@@ -131,6 +169,11 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
           Send
         </button>
       </form>
+      {filePreview && (
+        <div className="p-2">
+          <img src={filePreview} alt="Preview" className="max-w-xs max-h-40 rounded shadow" />
+        </div>
+      )}
     </div>
   );
 }

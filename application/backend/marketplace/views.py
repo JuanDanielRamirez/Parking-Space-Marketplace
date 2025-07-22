@@ -284,7 +284,7 @@ import logging
 logger = logging.getLogger(__name__)
     
 class UserStatusView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
         print("DEBUG: request.user =", request.user)

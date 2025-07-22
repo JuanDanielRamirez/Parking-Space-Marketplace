@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useState } from "react";
 import { useAPI } from "../../context/useAPI";
 
@@ -18,3 +19,4 @@ export function useUserStatus(userIds: string[]) {
 
   return status;
 }
+
