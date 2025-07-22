@@ -10,6 +10,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
 from .utils.online import get_users_online_status
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 
 
@@ -216,6 +217,7 @@ class MessageViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
     search_fields = ['content', 'sender__email', 'recipient__email']
     ordering_fields = ['sent_at']
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         if self.action == 'create':

@@ -74,19 +74,27 @@ class MessageSerializer(serializers.ModelSerializer):
     sender_email = serializers.ReadOnlyField(source='sender.email')
     recipient_email = serializers.ReadOnlyField(source='recipient.email')
     booking_id = serializers.ReadOnlyField(source='booking.booking_id')
+    file_url = serializers.SerializerMethodField()
+
+    def get_file_url(self, obj):
+        if obj.file and hasattr(obj.file, 'url'):
+            request = self.context.get("request")
+            url = obj.file.url
+            if request is not None:
+                return request.build_absolute_uri(url)
+            return url
+        return None
 
     class Meta:
         model = Message
         fields = (
             'message_id', 'sender', 'sender_email', 'recipient', 'recipient_email',
             'booking', 'booking_id', 'content', 'sent_at', 'is_support',
-            'is_flagged', 'flagged_reason'
+            'is_flagged', 'flagged_reason', 'file', 'file_url'
         )
-        read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at')
+        read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at', 'file_url')
         extra_kwargs = {
-            'is_flagged': {'read_only': True},
-            'flagged_reason': {'read_only': True},
-            'is_support': {'read_only': True},
+            'file': {'required': False, 'allow_null': True},
         }
                 
 class ReviewSerializer(serializers.ModelSerializer):    
