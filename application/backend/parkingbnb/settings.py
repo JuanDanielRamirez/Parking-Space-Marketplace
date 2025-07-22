@@ -215,7 +215,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [("redis", 6379)],   #localhost for local development
+            "hosts": [("localhost", 6379)],   #localhost for local development "redis", 6379
         },
     },
 }
