@@ -42,11 +42,14 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
 
 
 class BookingSerializer(serializers.ModelSerializer):
+    renter = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), 
+        required=False
+    )
     class Meta:
-        renter = serializers.PrimaryKeyRelatedField(read_only=True)
         model = Booking
         fields = '__all__'
-        read_only_fields = ('renter',) 
+        read_only_fields = ('renter',)
 
 class PaymentMethodSerializer(serializers.ModelSerializer):
     class Meta:
@@ -111,7 +114,11 @@ class MessageSerializer(serializers.ModelSerializer):
             'file': {'required': False, 'allow_null': True},
         }
                 
-class ReviewSerializer(serializers.ModelSerializer):    
+class ReviewSerializer(serializers.ModelSerializer):
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True
+    )
     class Meta:
         model = Review
         fields = '__all__'
@@ -130,6 +137,10 @@ class AdminActionSerializer(serializers.ModelSerializer):
         
 class SupportTicketSerializer(serializers.ModelSerializer):
     user_email = serializers.ReadOnlyField(source='user.email')
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True
+    )
 
     class Meta:
         model = SupportTicket
@@ -137,32 +148,40 @@ class SupportTicketSerializer(serializers.ModelSerializer):
                   'status', 'created_at', 'resolved_at')
         read_only_fields = ('ticket_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-            'user': {'write_only': True, 'required': False}, 
+            # 'user': {'write_only': True, 'required': False}, 
             'status': {'read_only': True}, 
         }
         
 class ServiceRequestSerializer(serializers.ModelSerializer):
     user_email = serializers.ReadOnlyField(source='user.email')
     booking_id = serializers.ReadOnlyField(source='booking.booking_id')
-
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True
+    )
+    
     class Meta:
         model = ServiceRequest
         fields = ('request_id', 'booking', 'booking_id', 'user', 'user_email',
                   'service_type', 'status', 'created_at', 'resolved_at', 'notes')
         read_only_fields = ('request_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-            'user': {'write_only': True, 'required': False}, 
+            # 'user': {'write_only': True, 'required': False}, 
             'booking': {'write_only': True, 'required': True}, 
             'status': {'read_only': True},
         }
         
 class NotificationSerializer(serializers.ModelSerializer):
     user_email = serializers.ReadOnlyField(source='user.email')
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True
+    )
 
     class Meta:
         model = Notification
         fields = ('notification_id', 'user', 'user_email', 'type', 'content', 'is_read', 'sent_at')
         read_only_fields = ('notification_id', 'user', 'user_email', 'sent_at', 'is_read')
-        extra_kwargs = {
-            'user': {'write_only': True, 'required': False},
-        }
+        # extra_kwargs = {
+        #     'user': {'write_only': True, 'required': False},
+        # }

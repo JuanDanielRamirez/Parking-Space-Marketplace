@@ -34,15 +34,15 @@ export default function FloatingChat() {
   let recipientId: string;
   let wsRoomId: string;
 
-  if (chatMode === "support") {
-    recipientId = SUPPORT_USER_ID;
-    wsRoomId = safeRoomId("support", user.user_id);
-  } else {
-    recipientId = selectedUser;
-    wsRoomId = safeRoomId("userchat", user.user_id, selectedUser);
-  }
+if (chatMode === "support") {
+  recipientId = SUPPORT_USER_ID;
+  wsRoomId = safeRoomId("support", user.user_id);
+} else {
+  recipientId = selectedUser;
+  wsRoomId = safeRoomId("userchat", user.user_id, selectedUser);
+}
 
-  return (
+return (
     <>
       {/* Floating button */}
       {!open && (

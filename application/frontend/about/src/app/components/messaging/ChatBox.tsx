@@ -26,6 +26,7 @@ const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE_URL || "ws://52.52.40.129:8000";
 
 
 export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxProps) {
+  const wsUrl = `${WS_BASE}/ws/chat/${wsRoomId}/`;
   const { user } = useAuth();
   const { get, post } = useAPI();
   const [messages, setMessages] = useState<Message[]>([]);
