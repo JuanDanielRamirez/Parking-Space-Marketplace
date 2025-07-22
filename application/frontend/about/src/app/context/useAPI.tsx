@@ -3,7 +3,7 @@ import React, { useContext, createContext, useMemo } from "react";
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
 import { useAuth } from "./AuthContext";
 
-// API Context type
+// API Context 
 interface APIContextType {
   api: AxiosInstance;
   get: <T = any>(url: string, config?: AxiosRequestConfig) => Promise<AxiosResponse<T>>;
@@ -13,23 +13,18 @@ interface APIContextType {
   delete: <T = any>(url: string, config?: AxiosRequestConfig) => Promise<AxiosResponse<T>>;
 }
 
-// context
 const APIContext = createContext<APIContextType | undefined>(undefined);
 
 export const APIProvider = ({ children }: { children: React.ReactNode }) => {
-  const { accessToken } = useAuth();
+  const { accessToken, refreshToken, setAccessToken, logout } = useAuth(); 
   const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
 
-  // Axios instance 
   const api = useMemo(() => {
     const instance = axios.create({
       baseURL,
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
     });
 
-    // token on every request
     instance.interceptors.request.use(
       config => {
         if (accessToken) {
@@ -41,10 +36,41 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
       error => Promise.reject(error)
     );
 
-    return instance;
-  }, [baseURL, accessToken]);
+    instance.interceptors.response.use(
+      res => res, 
+      async error => {
+        const originalRequest = error.config;
+        if (
+          error.response?.status === 401 &&
+          error.response?.data?.code === "token_not_valid" &&
+          refreshToken &&
+          !originalRequest._retry
+        ) {
+          originalRequest._retry = true;
+          try {
+            const refreshRes = await axios.post(
+              `${baseURL}/token/refresh/`,
+              { refresh: refreshToken },
+              { headers: { "Content-Type": "application/json" } }
+            );
+            const newAccess = refreshRes.data.access;
+            setAccessToken(newAccess); 
 
-  // CRUD shortcuts
+            originalRequest.headers.Authorization = `Bearer ${newAccess}`;
+            return instance(originalRequest);
+          } catch (refreshErr) {
+            logout && logout();
+            return Promise.reject(refreshErr);
+          }
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    return instance;
+  }, [baseURL, accessToken, refreshToken, setAccessToken, logout]);
+
+  // CRUD
   const get = (url: string, config?: AxiosRequestConfig) => api.get(url, config);
   const post = (url: string, data?: any, config?: AxiosRequestConfig) => api.post(url, data, config);
   const patch = (url: string, data?: any, config?: AxiosRequestConfig) => api.patch(url, data, config);
@@ -56,9 +82,3 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
   return <APIContext.Provider value={value}>{children}</APIContext.Provider>;
 };
 
-// Custom hook for API context
-export function useAPI() {
-  const ctx = useContext(APIContext);
-  if (!ctx) throw new Error("useAPI must be used within an APIProvider");
-  return ctx;
-}
