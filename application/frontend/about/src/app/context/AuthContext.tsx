@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 
@@ -18,6 +18,11 @@ type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   accessToken: string | null;
+  refreshToken: string | null;
+  setAccessToken: (token: string | null) => void;
+  setRefreshToken: (token: string | null) => void;
+  refreshAccessToken: () => Promise<string | null>;
+  setUser: (user: User | null) => void;
   login: (email: string, password: string) => Promise<string | null>;
   signup: (data: {
     first_name: string;
@@ -39,38 +44,59 @@ export function useAuth() {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [accessToken, setAccessTokenState] = useState<string | null>(null);
+  const [refreshToken, setRefreshTokenState] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
   // token handling
   const ACCESS_TOKEN_KEY = "access_token";
+  const REFRESH_TOKEN_KEY = "refresh_token";
   const USER_KEY = "user_data";
 
-  // Load from storage
+  // Load storage
   useEffect(() => {
-  const token = localStorage.getItem(ACCESS_TOKEN_KEY);
-  const userRaw = localStorage.getItem(USER_KEY);
-  if (token && userRaw) {
-    setUser(JSON.parse(userRaw));
-    setAccessToken(token);
-  } else {
-    setUser(null);
-    setAccessToken(null);
-  }
-  setIsLoading(false);
-}, []);
+    const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+    const refresh = localStorage.getItem(REFRESH_TOKEN_KEY);
+    const userRaw = localStorage.getItem(USER_KEY);
+    if (token && userRaw) {
+      setUser(JSON.parse(userRaw));
+      setAccessTokenState(token);
+      setRefreshTokenState(refresh);
+    } else {
+      setUser(null);
+      setAccessTokenState(null);
+      setRefreshTokenState(null);
+    }
+    setIsLoading(false);
+  }, []);
 
+  const setAccessToken = useCallback((token: string | null) => {
+    setAccessTokenState(token);
+    if (token) localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    else localStorage.removeItem(ACCESS_TOKEN_KEY);
+  }, []);
+
+  const setRefreshToken = useCallback((token: string | null) => {
+    setRefreshTokenState(token);
+    if (token) localStorage.setItem(REFRESH_TOKEN_KEY, token);
+    else localStorage.removeItem(REFRESH_TOKEN_KEY);
+  }, []);
+
+  const setUserContext = useCallback((user: User | null) => {
+    setUser(user);
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+    else localStorage.removeItem(USER_KEY);
+  }, []);
 
   // Signup
   const signup: AuthContextType["signup"] = async (data) => {
     setIsLoading(true);
     try {
       const res = await axios.post(`${API}/register/`, data);
-      localStorage.setItem(ACCESS_TOKEN_KEY, res.data.access);
-      localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
-      setUser(res.data.user);
       setAccessToken(res.data.access);
+      setRefreshToken(res.data.refresh); 
+      setUserContext(res.data.user);
       return null;
     } catch (err: any) {
       console.log("Signup error details:", err?.response?.data);
@@ -89,10 +115,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     try {
       const res = await axios.post(`${API}/login/`, { email, password });
-      localStorage.setItem(ACCESS_TOKEN_KEY, res.data.access);
-      localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
-      setUser(res.data.user);
       setAccessToken(res.data.access);
+      setRefreshToken(res.data.refresh); 
+      setUserContext(res.data.user);
       router.push("/"); 
       return null;
     } catch (err: any) {
@@ -107,21 +132,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Logout
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     setUser(null);
-    setAccessToken(null);
+    setAccessTokenState(null);
+    setRefreshTokenState(null);
     router.push("/login");
-  };
+  }, [router]);
+
+  const refreshAccessToken = useCallback(async () => {
+  if (!refreshToken) {
+    logout();
+    return null;
+  }
+  try {
+    const res = await axios.post(`${API}/token/refresh/`, { refresh: refreshToken });
+    if (res.data.access) {
+      setAccessToken(res.data.access);
+      return res.data.access;
+    }
+    logout();
+    return null;
+  } catch (err) {
+    logout();
+    return null;
+  }
+}, [refreshToken, logout, setAccessToken]);
 
   return (
     <AuthContext.Provider
-      value={{ user, accessToken, isLoading, login, signup, logout }}
+      value={{
+        user,
+        accessToken,
+        refreshToken,
+        setAccessToken,
+        setRefreshToken,
+        setUser: setUserContext,
+        isLoading,
+        login,
+        signup,
+        logout,
+        refreshAccessToken,
+      }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
-
-
