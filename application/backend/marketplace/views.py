@@ -9,6 +9,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
+from .utils.online import get_users_online_status
 
 
 
@@ -255,7 +256,15 @@ class MessageViewSet(viewsets.ModelViewSet):
             action_type='warn', 
             reason=f"Message {message.message_id} flagged: {reason}"
         )
-        return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK)    
+        return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK) 
+    
+class UserStatusView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        user_ids = request.data.get("user_ids", [])
+        status = get_users_online_status(user_ids)
+        return Response(status)   
 
 
 class ReviewViewSet(viewsets.ModelViewSet):

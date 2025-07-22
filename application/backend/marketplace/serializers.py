@@ -40,8 +40,8 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
             'owner': {'write_only': True, 'required': False} 
         }
 
-            
-class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
+
+class BookingSerializer(serializers.ModelSerializer):
     class Meta:
         renter = serializers.PrimaryKeyRelatedField(read_only=True)
         model = Booking
@@ -65,8 +65,8 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["user", "payment_method_id", "created_at"]
 
-class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parking OR GET PAID (owner)
-    class Meta:                                             #Juan + Nathan
+class PaymentSerializer(serializers.ModelSerializer):
+    class Meta:                                             
         model = Payment
         fields = '__all__'
 
@@ -89,7 +89,7 @@ class MessageSerializer(serializers.ModelSerializer):
             'is_support': {'read_only': True},
         }
                 
-class ReviewSerializer(serializers.ModelSerializer):    #review a space/ human Juliana + Fatma
+class ReviewSerializer(serializers.ModelSerializer):    
     class Meta:
         model = Review
         fields = '__all__'

@@ -1,22 +1,18 @@
 //FloatingChat.tsx
 "use client";
 import React, { useState } from "react";
-import { MessageCircle, X, User2, Headset } from "lucide-react"; // For nice icons
+import { MessageCircle, X, User2, Headset } from "lucide-react";
 import ChatBox from "./ChatBox";
 import { useAuth } from "../context/AuthContext";
 
-// Replace with your actual admin/support user id
 const SUPPORT_USER_ID = "admin-user-id";
 
-// Helper to make consistent room IDs
 function sortedIds(id1: string, id2: string) {
   return [id1, id2].sort().join("-");
 }
 
-// Type for possible chat modes
 type ChatMode = "support" | "user";
 
-// If you want a list of users (for testing, etc.), replace with real data or fetch as needed:
 const demoUsers = [
   { user_id: "user-1", name: "John Owner" },
   { user_id: "user-2", name: "Jane Renter" },
