@@ -47,7 +47,7 @@ if settings.DEBUG:
     
     urlpatterns += [
     path("users/status/", UserStatusView.as_view(), name="user-status"),
-]
+    ]
     
     
 #clearing static files

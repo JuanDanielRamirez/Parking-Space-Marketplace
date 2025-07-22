@@ -3,6 +3,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useAPI } from "../../context/useAPI";
 import { useAuth } from "../../context/AuthContext";
 import { useWebSocket } from "../hooks/useWebSocket";
+import { Paperclip } from "lucide-react";
 
 interface Message {
   message_id: string;
@@ -12,6 +13,7 @@ interface Message {
   recipient_email: string;
   content: string;
   sent_at: string;
+  file_url?: string;
 }
 
 interface ChatBoxProps {
@@ -27,9 +29,12 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   const { get, post } = useAPI();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const typingTimeout = useRef<NodeJS.Timeout | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [filePreview, setFilePreview] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
 
   useEffect(() => {
     (async () => {
@@ -55,23 +60,52 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInput(e.target.value);
-    wsSend({ type: "typing" });
-  };
+  useEffect(() => {
+    if (!file) {
+      setFilePreview(null);
+      return;
+    }
+    if (file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = e => setFilePreview(e.target?.result as string);
+      reader.readAsDataURL(file);
+    } else {
+      setFilePreview(null);
+    }
+  }, [file]);
 
   const handleSend = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!input.trim()) return;
-    const messageData = {
-      recipient: recipientId,
-      booking: bookingId,
-      content: input.trim(),
-    };
+    if (!input.trim() && !file) return;
 
-    const res = await post("/messages/", messageData);
+    let res;
+    if (file) {
+      const formData = new FormData();
+      formData.append("recipient", recipientId);
+      if (bookingId) formData.append("booking", bookingId);
+      formData.append("content", input.trim());
+      formData.append("file", file);
+
+      res = await post("/messages/", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+    } else {
+      const messageData = {
+        recipient: recipientId,
+        booking: bookingId,
+        content: input.trim(),
+      };
+      res = await post("/messages/", messageData);
+    }
     wsSend({ ...res.data, sender_email: user?.email });
     setInput("");
+    setFile(null);
+    setFilePreview(null);
+  };
+
+  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInput(e.target.value);
+    wsSend({ type: "typing" });
   };
 
   return (

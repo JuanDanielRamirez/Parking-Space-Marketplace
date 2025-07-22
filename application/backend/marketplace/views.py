@@ -9,10 +9,13 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
-from .utils.online import get_users_online_status
+from django.core.exceptions import PermissionDenied
+from .utils.online import get_users_online_status, notify_user_ws
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
-
+channel_layer = get_channel_layer()
 
 from .models import (
     User, ParkingSpace, Booking, PaymentMethod, Payment,
@@ -225,14 +228,30 @@ class MessageViewSet(viewsets.ModelViewSet):
         elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
             self.permission_classes = [IsSelfOrAdmin] 
         return [permission() for permission in self.permission_classes]
+    
+    def notify_user_ws(self, user, notification_dict):
+        from channels.layers import get_channel_layer
+        from asgiref.sync import async_to_sync
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f"user_{user.user_id}",
+            {
+                "type": "send.notification",
+                "notification": notification_dict
+            }
+        )
 
     def perform_create(self, serializer):  
         message = serializer.save(sender=self.request.user)
         if message.recipient != self.request.user:
-            Notification.objects.create(
+            notification = Notification.objects.create(
                 user=message.recipient,
-                type='alert',
-                content=f"New message from {message.sender.email}: {message.content[:50]}"
+            )
+             
+            from .serializers import NotificationSerializer
+            self.notify_user_ws(
+                notification.user,
+                NotificationSerializer(notification).data
             )
 
     def get_queryset(self):
@@ -390,7 +409,7 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def mark_read(self, request, pk=None):
         notification = self.get_object()
-        if notification.user != request.user and not (request.user.is_authenticated and request.user.role == 'admin'):
+        if notification.user != request.user and not (hasattr(request.user, "role") and request.user.role == "admin"):
             raise PermissionDenied("You do not have permission to mark this notification as read.")
         notification.is_read = True
         notification.save()

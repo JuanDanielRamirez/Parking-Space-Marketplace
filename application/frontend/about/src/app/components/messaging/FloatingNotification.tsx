@@ -1,16 +1,21 @@
 //FloatingNotification.tsx
 "use client";
 import React, { useState, useEffect } from "react";
-import { useAPI } from "@/app/context/useAPI";
-import { useAuth } from "@/app/context/AuthContext";
+import { useAPI } from "../../context/useAPI";
+import { useAuth } from "../../context/AuthContext";
 import { BellIcon, XIcon } from "lucide-react";
+import { useNotificationWS } from "../hooks/useNotificationWS";
 
 export default function FloatingNotification() {
-  const { get } = useAPI();
+  const { get, post } = useAPI();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useNotificationWS(user?.user_id ?? "", notif => {
+    setNotifications(prev => [notif, ...prev]);
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -29,6 +34,18 @@ export default function FloatingNotification() {
     const interval = setInterval(fetchNotifications, 60000);
     return () => clearInterval(interval);
   }, [get, user]);
+
+  const markRead = async (notification_id: string) => {
+    try {
+      await post(`/notifications/${notification_id}/mark_read/`);
+      setNotifications(prev =>
+        prev.map(n =>
+          n.notification_id === notification_id ? { ...n, is_read: true } : n
+        )
+      );
+    } catch (e) {
+    }
+  };
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
@@ -60,11 +77,19 @@ export default function FloatingNotification() {
               {notifications.map((notif) => (
                 <li
                   key={notif.notification_id}
-                  className={`py-3 px-2 rounded-lg ${notif.is_read ? "bg-slate-50" : "bg-blue-50/40 font-semibold"}`}
+                  onClick={() => !notif.is_read && markRead(notif.notification_id)}
+                  className={`py-3 px-2 rounded-lg cursor-pointer transition ${
+                    notif.is_read
+                      ? "bg-slate-50"
+                      : "bg-blue-50/40 font-semibold hover:bg-blue-100"
+                  }`}
                 >
                   <div className="text-xs text-slate-400 mb-1">{new Date(notif.sent_at).toLocaleString()}</div>
                   <div className="text-slate-700">{notif.content}</div>
                   <div className="text-xs text-blue-400">{notif.type}</div>
+                  {!notif.is_read && (
+                    <span className="ml-2 inline-block w-2 h-2 rounded-full bg-blue-600"></span>
+                  )}
                 </li>
               ))}
             </ul>
