@@ -144,6 +144,7 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
         
 class NotificationSerializer(serializers.ModelSerializer):
     user_email = serializers.ReadOnlyField(source='user.email')
+    user = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
         model = Notification
