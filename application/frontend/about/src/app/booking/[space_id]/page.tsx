@@ -52,7 +52,7 @@ export default function BookingPage() {
       start_time,
       end_time,
       amount_total,
-      status: 'pending',
+      status: 'active',
     });
 
     router.push('/bookings');

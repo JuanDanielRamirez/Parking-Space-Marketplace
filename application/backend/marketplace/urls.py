@@ -1,7 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
-from .views import RegisterView, LoginView, MeView, UserStatusView
+from .views import RegisterView, LoginView, MeView #UserStatusView
 
 
 router = DefaultRouter()
@@ -22,7 +22,7 @@ urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),
     path('login/', LoginView.as_view(), name='login'),
     path('me/', MeView.as_view(), name='me'),
-    path('users/status/', UserStatusView.as_view(), name='user-status'),
+    #path('users/status/', UserStatusView.as_view(), name='user-status'),
     
 ]
 

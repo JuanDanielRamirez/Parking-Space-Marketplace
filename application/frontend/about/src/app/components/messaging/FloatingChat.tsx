@@ -1,10 +1,10 @@
 //FloatingChat.tsx
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { MessageCircle, X, User2, Headset } from "lucide-react";
 import ChatBox from "./ChatBox";
 import { useAuth } from "../../context/AuthContext";
-import { useUserStatus } from "./status";
+// import { useUserStatus } from "./status";
 import { useChatUsers } from "./useChatUsers";
 
 const SUPPORT_USER_ID = "admin-user-id";
@@ -22,14 +22,14 @@ export default function FloatingChat() {
   const [chatMode, setChatMode] = useState<ChatMode>("support");
   const [selectedUser, setSelectedUser] = useState<string>("");
 
-  if (!user || loading) return null;
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (users.length > 0 && !selectedUser) setSelectedUser(users[0].user_id);
   }, [users, selectedUser]);
 
   const otherUserIds = users.map(u => u.user_id);
-  const status = useUserStatus([user.user_id, ...otherUserIds]);
+  // const status = useUserStatus(user ? [user.user_id, ...otherUserIds] : []);
+
+  if (!user || loading || !selectedUser) return null;
 
   let recipientId: string;
   let wsRoomId: string;
@@ -44,6 +44,7 @@ export default function FloatingChat() {
 
   return (
     <>
+      {/* Floating button */}
       {!open && (
         <button
           className="fixed bottom-6 right-6 z-50 bg-blue-600 text-white rounded-full p-4 shadow-xl hover:bg-blue-700 transition"

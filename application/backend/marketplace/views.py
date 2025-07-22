@@ -10,10 +10,10 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
 from django.core.exceptions import PermissionDenied
-from .utils.online import get_users_online_status, notify_user_ws
+# from .utils.online import get_users_online_status, notify_user_ws
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-from channels.layers import get_channel_layer
-from asgiref.sync import async_to_sync
+# from channels.layers import get_channel_layer
+# from asgiref.sync import async_to_sync
 
 
 
@@ -280,19 +280,19 @@ class MessageViewSet(viewsets.ModelViewSet):
         )
         return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK) 
    
-import logging
-logger = logging.getLogger(__name__)
+# import logging
+# logger = logging.getLogger(__name__)
     
-class UserStatusView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+# class UserStatusView(APIView):
+#     permission_classes = [permissions.IsAuthenticated]
 
-    def post(self, request):
-        print("DEBUG: request.user =", request.user)
-        print("DEBUG: request.auth =", request.auth)
-        print("DEBUG: is_authenticated =", request.user.is_authenticated)
-        user_ids = request.data.get("user_ids", [])
-        status_dict = get_users_online_status(user_ids)
-        return Response(status_dict)
+#     def post(self, request):
+#         print("DEBUG: request.user =", request.user)
+#         print("DEBUG: request.auth =", request.auth)
+#         print("DEBUG: is_authenticated =", request.user.is_authenticated)
+#         user_ids = request.data.get("user_ids", [])
+#         status_dict = get_users_online_status(user_ids)
+#         return Response(status_dict)
 
 
 class ReviewViewSet(viewsets.ModelViewSet):

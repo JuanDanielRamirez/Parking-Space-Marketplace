@@ -40,6 +40,8 @@ export default function RootLayout({
 
             {/* Floating chat and notification buttons */}
             <FloatingChat />  {/* <- This is always rendered, always visible */}
+
+            
             <FloatingNotification />
 
           </APIProvider>
