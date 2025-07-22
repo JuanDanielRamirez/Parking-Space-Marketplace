@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react'; // Add useCallback, useRef
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from "../context/AuthContext";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -9,7 +9,7 @@ export default function Navigation() {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(''); // New state for debounced value
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(''); 
   const [showSuggestions, setShowSuggestions] = useState(false); 
   const [highlightedIndex, setHighlightedIndex] = useState(-1); 
   const searchInputRef = useRef<HTMLInputElement>(null); 
@@ -33,7 +33,12 @@ export default function Navigation() {
     { text: 'My Account', type: 'page', icon: '👤', route: '/account' },
     { text: 'My Bookings', type: 'page', icon: '📅', route: '/bookings' },
     { text: 'My Listings', type: 'page', icon: '🏢', route: '/my-listings' },
+
+    { text: 'Roadside Assistance', type: 'page', icon: '🚗', route: '/roadside-assistance' },
+    { text: 'Service Requests', type: 'page', icon: '🔧', route: '/service-requests' },
     { text: 'About', type: 'page', icon: 'ℹ️', route: '/about' },
+
+
     { text: 'San Francisco', type: 'location', icon: '📍', route: '/map?search=San Francisco' },
     { text: 'Los Angeles', type: 'location', icon: '📍', route: '/map?search=Los Angeles' },
     { text: 'New York', type: 'location', icon: '📍', route: '/map?search=New York' },
@@ -91,7 +96,13 @@ export default function Navigation() {
         'list': '/list', 'list space': '/list', 'list my space': '/list',
         'about': '/about',
         'login': '/login', 'signup': '/signup', 'sign up': '/signup',
-        'map': '/map', 'find parking': '/map', 'parking': '/map'
+
+        'map': '/map', 'find parking': '/map', 'parking': '/map',
+
+         'roadside': '/roadside-assistance', 'roadside service': '/roadside-assistance', 'assistance': '/roadside-assistance',
+
+
+        'service requests': '/service-requests', 'requests': '/service-requests'
       };
 
       if (pageRoutes[query]) {
@@ -132,20 +143,20 @@ export default function Navigation() {
                   </svg>
                 </div>
                 <input
-                  ref={searchInputRef} // Attach ref
+                  ref={searchInputRef} 
                   type="text"
-                  placeholder="Search addresses, locations, or pages..."
+                  placeholder={user ? "Search addresses, locations, or pages..." : "Search locations"}
                   value={searchQuery}
-                  onChange={handleInputChange} // Use new handler
-                  onFocus={() => setShowSuggestions(true)} // Show suggestions on focus
-                  onKeyDown={handleKeyDown} // Add keyboard handler
+                  onChange={handleInputChange} 
+                  onFocus={() => setShowSuggestions(true)} 
+                  onKeyDown={handleKeyDown}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 hover:bg-slate-50"
-                  autoComplete="off" // Prevent browser autocomplete
+                  autoComplete="off" 
                 />
                 {searchQuery && (
                   <button
                     type="button"
-                    onClick={() => { setSearchQuery(''); setDebouncedSearchQuery(''); searchInputRef.current?.focus(); }} // Clear both queries and re-focus
+                    onClick={() => { setSearchQuery(''); setDebouncedSearchQuery(''); searchInputRef.current?.focus(); }} 
                     className="absolute inset-y-0 right-0 pr-4 flex items-center"
                   >
                     <svg className="h-4 w-4 text-slate-400 hover:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -167,7 +178,7 @@ export default function Navigation() {
                         <button
                           key={i}
                           type="button"
-                          onClick={() => handleSuggestionClick(sug.route)} // Use new handler
+                          onClick={() => handleSuggestionClick(sug.route)} 
                           onMouseOver={() => setHighlightedIndex(i)}
                           className={`w-full flex items-center px-4 py-3 transition-all duration-200 group ${
                             i === highlightedIndex 
@@ -207,6 +218,12 @@ export default function Navigation() {
             <Link href="/list" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
               List Space
             </Link>
+             <Link href="/roadside-assistance" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
+
+              Roadside Service
+
+
+            </Link>
             <Link href="/about" className="px-4 py-2 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all duration-200 font-medium">
               About
             </Link>
@@ -228,10 +245,10 @@ export default function Navigation() {
                 <button className="flex items-center space-x-2 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors">
                   <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
                     <span className="text-white text-sm font-semibold">
-                      {user.firstName ? user.firstName[0].toUpperCase() : user.email[0].toUpperCase()}
+                      {user.first_name ? user.first_name[0].toUpperCase() : user.email[0].toUpperCase()}
                     </span>
                   </div>
-                  <span className="text-slate-700 font-medium">{user.firstName || user.email.split('@')[0]}</span>
+                  <span className="text-slate-700 font-medium">{user.first_name || user.email.split('@')[0]}</span>
                   <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
@@ -243,11 +260,11 @@ export default function Navigation() {
                       <div className="flex items-center space-x-3">
                         <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
                           <span className="text-white font-semibold">
-                            {user.firstName ? user.firstName[0].toUpperCase() : user.email[0].toUpperCase()}
+                            {user.first_name ? user.first_name[0].toUpperCase() : user.email[0].toUpperCase()}
                           </span>
                         </div>
                         <div>
-                          <div className="font-semibold text-slate-900">{user.firstName || 'User'} {user.lastName || ''}</div>
+                          <div className="font-semibold text-slate-900">{user.first_name || 'User'} {user.last_name || ''}</div>
                           <div className="text-sm text-slate-600">{user.email}</div>
                         </div>
                       </div>
@@ -270,6 +287,28 @@ export default function Navigation() {
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                         My Bookings
+                      </Link>
+
+                       <Link href="/roadside-assistance" className="flex items-center px-3 py-2 text-slate-700 hover:bg-blue-50 rounded-lg transition-colors">
+
+                        <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+
+                        Roadside Service
+                      </Link>
+
+                      <Link href="/service-requests" className="flex items-center px-3 py-2 text-slate-700 hover:bg-blue-50 rounded-lg transition-colors">
+
+                         <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+
+
+                        </svg>
+
+                         Service Requests
                       </Link>
                       <button onClick={logout} className="flex items-center w-full px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                         <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -300,9 +339,12 @@ export default function Navigation() {
         </div>
 
         {/* Mobile Menu */}
+
         {isMenuOpen && (
           <div className="md:hidden border-t border-slate-200 mt-2 pt-4 pb-4">
+
             {/* Mobile Search */}
+
             <form onSubmit={handleSearchSubmit} className="mb-4">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -312,8 +354,10 @@ export default function Navigation() {
                 </div>
                 <input
                   type="text"
-                  placeholder="Search addresses..."
+
+                  placeholder={user ? "Search addresses, locations..." : "Search locations"}
                   value={searchQuery}
+
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   autoComplete="off"
@@ -345,6 +389,19 @@ export default function Navigation() {
                 List Your Space
               </Link>
               <Link
+
+                 href="/roadside-assistance"
+
+
+                className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
+
+
+                 onClick={() => setIsMenuOpen(false)}
+              >
+                 Roadside Service
+
+              </Link>
+               <Link
                 href="/about"
                 className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
                 onClick={() => setIsMenuOpen(false)}

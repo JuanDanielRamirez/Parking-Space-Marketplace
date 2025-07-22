@@ -4,8 +4,11 @@ from .models import *
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('email', 'first_name', 'last_name', 'role')
-
+        fields = ('user_id', 'email', 'first_name', 'last_name', 'phone_number',
+                  'role', 'mfa_enabled', 'is_active', 'profile_image_url',
+                  'address', 'vehicle_license', 'accessibility_needs', 'notification_prefs')
+        read_only_fields = ('user_id', 'email', 'is_active', 'is_staff', 'is_superuser', 'created_at', 'role')
+        
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=6)
     class Meta:
@@ -36,6 +39,7 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'owner': {'write_only': True, 'required': False} 
         }
+
             
 class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
     class Meta:
