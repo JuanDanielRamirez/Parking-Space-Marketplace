@@ -223,8 +223,14 @@ class MessageViewSet(viewsets.ModelViewSet):
             self.permission_classes = [IsSelfOrAdmin] 
         return [permission() for permission in self.permission_classes]
 
-    def perform_create(self, serializer):
-        serializer.save(sender=self.request.user)
+def perform_create(self, serializer):
+    message = serializer.save(sender=self.request.user)
+    if message.recipient != self.request.user:
+        Notification.objects.create(
+            user=message.recipient,
+            type='alert',
+            content=f"New message from {message.sender.email}: {message.content[:50]}"
+        )
 
     def get_queryset(self):
         user = self.request.user
@@ -250,6 +256,7 @@ class MessageViewSet(viewsets.ModelViewSet):
             reason=f"Message {message.message_id} flagged: {reason}"
         )
         return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK)
+    
 
 
 class ReviewViewSet(viewsets.ModelViewSet):

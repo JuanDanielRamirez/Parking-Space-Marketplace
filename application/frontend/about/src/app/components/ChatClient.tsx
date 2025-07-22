@@ -1,51 +1,97 @@
-"use client"; //this is is a client component for a chat room
-import React, { useEffect, useState, useRef } from "react";
+// components/ChatClient.tsx
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import { useAPI } from "../context/useAPI";
 
-const WS_BASE = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000/ws/chat/";
+type Message = {
+  message_id: string;
+  sender: string;
+  content: string;
+  sent_at: string;
+};
 
-export default function ChatClient({ roomName, user }: { roomName: string, user: any }) {
-  const [messages, setMessages] = useState<string[]>([]);
+interface ChatClientProps {
+  roomName: string; 
+  user: any;
+}
+
+export default function ChatClient({ roomName, user }: ChatClientProps) {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const wsRef = useRef<WebSocket | null>(null);
+  const socketRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    const socket = new WebSocket(`${WS_BASE}${roomName}/`);
-    wsRef.current = socket;
+    const wsURL = `ws://localhost:8000/ws/chat/${roomName}/`;
+    socketRef.current = new WebSocket(wsURL);
 
-    socket.onmessage = (e) => {
+    socketRef.current.onmessage = (e) => {
       const data = JSON.parse(e.data);
-      setMessages((msgs) => [...msgs, data.message]);
+      if (data.message) {
+        setMessages((msgs) => [...msgs, data.message]);
+      }
     };
-    socket.onclose = () => console.log("Chat socket closed");
-    return () => socket.close();
+
+    fetch(`/api/messages/?room=${roomName}`)
+      .then(res => res.json())
+      .then(data => setMessages(data));
+
+    return () => {
+      socketRef.current?.close();
+    };
   }, [roomName]);
 
-  const sendMessage = () => {
-    if (wsRef.current && input.trim()) {
-      wsRef.current.send(JSON.stringify({ message: `${user.first_name}: ${input}` }));
-      setInput("");
-    }
-  };
+  function sendMessage() {
+    if (!input.trim() || !socketRef.current) return;
+    socketRef.current.send(
+      JSON.stringify({
+        message: input,
+        sender: user?.user_id,
+      })
+    );
+    setInput("");
+  }
 
   return (
-    <div className="p-4">
-      <div className="mb-2">
-        <strong>Room: {roomName}</strong>
-      </div>
-      <div className="h-40 overflow-y-scroll border p-2 bg-gray-50 mb-2 rounded">
-        {messages.map((msg, idx) => (
-          <div key={idx}>{msg}</div>
+    <div className="bg-white/90 shadow-lg rounded-2xl w-full h-[70vh] max-w-lg mx-auto flex flex-col">
+      <div className="flex-1 p-3 overflow-y-auto space-y-2">
+        {messages.map((msg, i) => (
+          <div
+            key={msg.message_id || i}
+            className={`flex ${
+              msg.sender === user?.user_id ? "justify-end" : "justify-start"
+            }`}
+          >
+            <div
+              className={`px-4 py-2 rounded-xl shadow
+                ${
+                  msg.sender === user?.user_id
+                    ? "bg-blue-500 text-white"
+                    : "bg-slate-200 text-slate-900"
+                }
+              `}
+            >
+              {msg.content}
+              <div className="text-xs mt-1 text-right text-slate-500">
+                {new Date(msg.sent_at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 border-t p-2 bg-slate-100">
         <input
+          className="flex-1 px-3 py-2 rounded-xl border bg-white focus:outline-none"
+          placeholder="Type a message…"
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === "Enter" && sendMessage()}
-          className="border px-2 py-1 rounded flex-1"
-          placeholder="Type a message…"
         />
-        <button onClick={sendMessage} className="bg-blue-500 text-white px-3 py-1 rounded">Send</button>
+        <button
+          className="bg-blue-600 text-white px-4 py-2 rounded-xl shadow hover:bg-blue-700"
+          onClick={sendMessage}
+        >
+          Send
+        </button>
       </div>
     </div>
   );
