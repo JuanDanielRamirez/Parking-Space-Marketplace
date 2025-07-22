@@ -22,7 +22,7 @@ application = ProtocolTypeRouter({
     "http": get_asgi_application(),
     "websocket": AuthMiddlewareStack(
         URLRouter(
-            messaging.routing.websocket_urlpatterns 
+            messaging.routing.websocket_urlpatterns +
             notifications.routing.websocket_urlpatterns
         )
     ),
