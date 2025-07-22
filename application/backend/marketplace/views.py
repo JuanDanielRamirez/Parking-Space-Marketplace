@@ -54,6 +54,7 @@ class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
+        print('REQUEST USER:', request.user, request.user.is_authenticated, request.user.role)
         email = request.data.get('email')
         password = request.data.get('password')
         user = authenticate(request, email=email, password=password)
@@ -283,13 +284,15 @@ import logging
 logger = logging.getLogger(__name__)
     
 class UserStatusView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAdminUser]
 
     def post(self, request):
-        logger.info(f"User: {request.user} - {getattr(request.user, 'role', None)}")
+        print("DEBUG: request.user =", request.user)
+        print("DEBUG: request.auth =", request.auth)
+        print("DEBUG: is_authenticated =", request.user.is_authenticated)
         user_ids = request.data.get("user_ids", [])
-        status = get_users_online_status(user_ids)
-        return Response(status) 
+        status_dict = get_users_online_status(user_ids)
+        return Response(status_dict)
 
 
 class ReviewViewSet(viewsets.ModelViewSet):
