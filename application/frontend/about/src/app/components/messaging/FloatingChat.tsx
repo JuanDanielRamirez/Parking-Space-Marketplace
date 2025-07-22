@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import { MessageCircle, X, User2, Headset } from "lucide-react";
 import ChatBox from "./ChatBox";
 import { useAuth } from "../../context/AuthContext";
+import { useUserStatus } from "./status";
 
 const SUPPORT_USER_ID = "admin-user-id";
+
 
 function sortedIds(id1: string, id2: string) {
   return [id1, id2].sort().join("-");
@@ -23,6 +25,9 @@ export default function FloatingChat() {
   const [open, setOpen] = useState(false);
   const [chatMode, setChatMode] = useState<ChatMode>("support");
   const [selectedUser, setSelectedUser] = useState(demoUsers[0].user_id);
+
+const otherUserIds = demoUsers.filter(u => u.user_id !== user?.user_id).map(u => u.user_id);
+const status = useUserStatus([user.user_id, ...otherUserIds]);
 
   let recipientId: string;
   let wsRoomId: string;
