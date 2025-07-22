@@ -1,5 +1,8 @@
+'use client';
+
 import { Suspense } from 'react';
 import MapContent from './MapContent'; 
+
 
 const LoadingFallback = () => {
   return (
