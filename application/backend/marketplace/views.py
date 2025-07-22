@@ -9,6 +9,11 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
+from django.core.exceptions import PermissionDenied
+# from .utils.online import get_users_online_status, notify_user_ws
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+# from channels.layers import get_channel_layer
+# from asgiref.sync import async_to_sync
 
 
 
@@ -47,8 +52,13 @@ class RegisterView(APIView):
             
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
-
     def post(self, request):
+        # print('REQUEST USER:', request.user, request.user.is_authenticated, request.user.role)
+        print(
+                'REQUEST USER:', request.user, 
+                'is_authenticated:', request.user.is_authenticated,
+                'role:', getattr(request.user, "role", None)
+            )
         email = request.data.get('email')
         password = request.data.get('password')
         user = authenticate(request, email=email, password=password)
@@ -86,7 +96,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['created_at', 'email', 'role']
 
     def get_permissions(self):
-        self.permission_classes = [IsAdminUser] 
+        self.permission_classes = [permissions.IsAuthenticated] 
         return [permission() for permission in self.permission_classes]
 
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
@@ -215,6 +225,7 @@ class MessageViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
     search_fields = ['content', 'sender__email', 'recipient__email']
     ordering_fields = ['sent_at']
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         if self.action == 'create':
@@ -222,9 +233,31 @@ class MessageViewSet(viewsets.ModelViewSet):
         elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
             self.permission_classes = [IsSelfOrAdmin] 
         return [permission() for permission in self.permission_classes]
+    
+    def notify_user_ws(self, user, notification_dict):
+        from channels.layers import get_channel_layer
+        from asgiref.sync import async_to_sync
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f"user_{user.user_id}",
+            {
+                "type": "send.notification",
+                "notification": notification_dict
+            }
+        )
 
-    def perform_create(self, serializer):
-        serializer.save(sender=self.request.user)
+    def perform_create(self, serializer):  
+        message = serializer.save(sender=self.request.user)
+        if message.recipient != self.request.user:
+            notification = Notification.objects.create(
+                user=message.recipient,
+            )
+             
+            from .serializers import NotificationSerializer
+            self.notify_user_ws(
+                notification.user,
+                NotificationSerializer(notification).data
+            )
 
     def get_queryset(self):
         user = self.request.user
@@ -249,7 +282,21 @@ class MessageViewSet(viewsets.ModelViewSet):
             action_type='warn', 
             reason=f"Message {message.message_id} flagged: {reason}"
         )
-        return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK)
+        return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK) 
+   
+# import logging
+# logger = logging.getLogger(__name__)
+    
+# class UserStatusView(APIView):
+#     permission_classes = [permissions.IsAuthenticated]
+
+#     def post(self, request):
+#         print("DEBUG: request.user =", request.user)
+#         print("DEBUG: request.auth =", request.auth)
+#         print("DEBUG: is_authenticated =", request.user.is_authenticated)
+#         user_ids = request.data.get("user_ids", [])
+#         status_dict = get_users_online_status(user_ids)
+#         return Response(status_dict)
 
 
 class ReviewViewSet(viewsets.ModelViewSet):
@@ -373,7 +420,7 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def mark_read(self, request, pk=None):
         notification = self.get_object()
-        if notification.user != request.user and not (request.user.is_authenticated and request.user.role == 'admin'):
+        if notification.user != request.user and not (hasattr(request.user, "role") and request.user.role == "admin"):
             raise PermissionDenied("You do not have permission to mark this notification as read.")
         notification.is_read = True
         notification.save()

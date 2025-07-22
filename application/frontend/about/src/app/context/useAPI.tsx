@@ -3,7 +3,6 @@ import React, { useContext, createContext, useMemo } from "react";
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
 import { useAuth } from "./AuthContext";
 
-// API Context 
 interface APIContextType {
   api: AxiosInstance;
   get: <T = any>(url: string, config?: AxiosRequestConfig) => Promise<AxiosResponse<T>>;
@@ -16,20 +15,41 @@ interface APIContextType {
 const APIContext = createContext<APIContextType | undefined>(undefined);
 
 export const APIProvider = ({ children }: { children: React.ReactNode }) => {
-  const { accessToken, refreshToken, setAccessToken, logout } = useAuth(); 
+  const { accessToken, setAccessToken, logout } = useAuth() as any; 
   const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+
+  const refreshAccessToken = async () => {
+    const refresh = localStorage.getItem("refresh_token");
+    if (!refresh) {
+      logout && logout();
+      return null;
+    }
+    try {
+      const response = await axios.post(`${baseURL}/token/refresh/`, { refresh });
+      const newAccess = response.data.access;
+      setAccessToken(newAccess);
+      localStorage.setItem("access_token", newAccess);
+      return newAccess;
+    } catch (err) {
+      logout && logout();
+      return null;
+    }
+  };
 
   const api = useMemo(() => {
     const instance = axios.create({
       baseURL,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+      },
     });
 
     instance.interceptors.request.use(
       config => {
-        if (accessToken) {
+        const token = accessToken || localStorage.getItem("access_token");
+        if (token) {
           config.headers = config.headers || {};
-          config.headers.Authorization = `Bearer ${accessToken}`;
+          config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
       },
@@ -37,30 +57,22 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
     );
 
     instance.interceptors.response.use(
-      res => res, 
+      response => response,
       async error => {
         const originalRequest = error.config;
         if (
-          error.response?.status === 401 &&
-          error.response?.data?.code === "token_not_valid" &&
-          refreshToken &&
+          error.response &&
+          error.response.status === 401 &&
           !originalRequest._retry
         ) {
           originalRequest._retry = true;
-          try {
-            const refreshRes = await axios.post(
-              `${baseURL}/token/refresh/`,
-              { refresh: refreshToken },
-              { headers: { "Content-Type": "application/json" } }
-            );
-            const newAccess = refreshRes.data.access;
-            setAccessToken(newAccess); 
-
-            originalRequest.headers.Authorization = `Bearer ${newAccess}`;
+          const newAccess = await refreshAccessToken();
+          if (newAccess) {
+            originalRequest.headers = {
+              ...originalRequest.headers,
+              Authorization: `Bearer ${newAccess}`,
+            };
             return instance(originalRequest);
-          } catch (refreshErr) {
-            logout && logout();
-            return Promise.reject(refreshErr);
           }
         }
         return Promise.reject(error);
@@ -68,9 +80,8 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
     );
 
     return instance;
-  }, [baseURL, accessToken, refreshToken, setAccessToken, logout]);
+  }, [baseURL, accessToken]);
 
-  // CRUD
   const get = (url: string, config?: AxiosRequestConfig) => api.get(url, config);
   const post = (url: string, data?: any, config?: AxiosRequestConfig) => api.post(url, data, config);
   const patch = (url: string, data?: any, config?: AxiosRequestConfig) => api.patch(url, data, config);
@@ -82,3 +93,8 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
   return <APIContext.Provider value={value}>{children}</APIContext.Provider>;
 };
 
+export function useAPI() {
+  const ctx = useContext(APIContext);
+  if (!ctx) throw new Error("useAPI must be used within an APIProvider");
+  return ctx;
+}

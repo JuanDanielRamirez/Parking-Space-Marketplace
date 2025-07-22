@@ -155,6 +155,7 @@ class Message(models.Model):
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True)
     content = models.TextField()
+    file = models.FileField(upload_to="chat_uploads/", null=True, blank=True)
     sent_at = models.DateTimeField(auto_now_add=True)
     is_support = models.BooleanField(default=False) # true if this message is comming from admin/support
     is_flagged = models.BooleanField(default=False)

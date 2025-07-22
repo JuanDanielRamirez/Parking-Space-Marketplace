@@ -40,8 +40,8 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
             'owner': {'write_only': True, 'required': False} 
         }
 
-            
-class BookingSerializer(serializers.ModelSerializer):   #User Books a space Juliana + Fatma
+
+class BookingSerializer(serializers.ModelSerializer):
     class Meta:
         renter = serializers.PrimaryKeyRelatedField(read_only=True)
         model = Booking
@@ -65,8 +65,8 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["user", "payment_method_id", "created_at"]
 
-class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parking OR GET PAID (owner)
-    class Meta:                                             #Juan + Nathan
+class PaymentSerializer(serializers.ModelSerializer):
+    class Meta:                                             
         model = Payment
         fields = ('booking', 'user', 'amount', 'status', 'payment_method', 'created_at', 'refunded_at', 'transaction_ref')
 
@@ -85,24 +85,33 @@ class PaymentSerializer(serializers.ModelSerializer):   #Pay (Renter) for parkin
 
 
 class MessageSerializer(serializers.ModelSerializer):
-   
     sender_email = serializers.ReadOnlyField(source='sender.email')
     recipient_email = serializers.ReadOnlyField(source='recipient.email')
-    booking_id = serializers.ReadOnlyField(source='booking.booking_id') 
+    booking_id = serializers.ReadOnlyField(source='booking.booking_id')
+    file_url = serializers.SerializerMethodField()
+
+    def get_file_url(self, obj):
+        if obj.file and hasattr(obj.file, 'url'):
+            request = self.context.get("request")
+            url = obj.file.url
+            if request is not None:
+                return request.build_absolute_uri(url)
+            return url
+        return None
 
     class Meta:
         model = Message
-        fields = ('message_id', 'sender', 'sender_email', 'recipient', 'recipient_email',
-                  'booking', 'booking_id', 'content', 'sent_at', 'is_support', 'is_flagged', 'flagged_reason')
-        read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at')
+        fields = (
+            'message_id', 'sender', 'sender_email', 'recipient', 'recipient_email',
+            'booking', 'booking_id', 'content', 'sent_at', 'is_support',
+            'is_flagged', 'flagged_reason', 'file', 'file_url'
+        )
+        read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at', 'file_url')
         extra_kwargs = {
-            'sender': {'write_only': True, 'required': False}, 
-            'is_flagged': {'read_only': True}, 
-            'flagged_reason': {'read_only': True},
-            'is_support': {'read_only': True}, 
+            'file': {'required': False, 'allow_null': True},
         }
-        
-class ReviewSerializer(serializers.ModelSerializer):    #review a space/ human Juliana + Fatma
+                
+class ReviewSerializer(serializers.ModelSerializer):    
     class Meta:
         model = Review
         fields = '__all__'

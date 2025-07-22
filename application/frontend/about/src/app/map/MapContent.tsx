@@ -289,7 +289,7 @@ export default function MapContent() {
                                 <div className="flex flex-wrap gap-2 mb-4">
                                 {Array.isArray(space.features) && space.features.map((feature: string, fIdx: number) => (
                                     <span
-                                    key={`${space.id}-${feature}-${fIdx}`}  // Ensures uniqueness even for duplicate features
+                                    key={`${space.id}-${feature}-${fIdx}`}  
                                     className="px-3 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-full"
                                     >
                                     {feature}
