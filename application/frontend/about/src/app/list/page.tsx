@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useAPI } from '../context/useAPI';
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 
 export default function ListSpacePage() {
-  const { user, isLoading } = useAuth();
+  const { user, accessToken, isLoading } = useAuth();
+  const api = useAPI();
   const router = useRouter();
   
   const [formData, setFormData] = useState({
@@ -124,33 +126,43 @@ export default function ListSpacePage() {
   };
 
   const handleExplicitSubmit = async () => {
-    
-    if (currentStep !== 4 || isSubmitting) {
-      return;
-    }
-    
-    setIsSubmitting(true);
-    
-    try {
-      
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-       console.log('Form submitted:', formData);
+  if (currentStep !== 4 || isSubmitting) return;
+  setIsSubmitting(true);
 
-       console.log('Photos:', photos);
-      
-     
+  try {
+    const payload = {
+      address: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
+      latitude: 37.7749,
+      longitude: -122.4194,
+      description: formData.description,
+      price_per_hour: formData.price,
+      price_per_day: null,
+      is_accessible: formData.amenities.includes('Accessible'),
+      features: {
+        amenities: formData.amenities,
+        rules: formData.rules,
+        space_type: formData.spaceType
+      },
+      images: [],
+      status: 'pending',
+      rules: formData.rules,
+      availability_schedule: formData.availability,
+    };
+
+    const response = await api.post('/spaces/', payload);
+
+    if (response.status === 201 || response.status === 200) {
       router.push('/listing-success');
-     } catch (error) {
-
-       console.error('Error submitting form:', error);
-
-       
-    } finally {
-
-       setIsSubmitting(false);
+    } else {
+      alert('There was a problem creating your listing.');
     }
-  };
+  } catch (error: any) {
+      alert(`API error: ${error.response?.data?.detail || error.message}`);
+      console.error(error.response?.data || error);
+    } finally {
+      setIsSubmitting(false);
+  }
+};
 
   const nextStep = () => {
     if (currentStep < 4) {
