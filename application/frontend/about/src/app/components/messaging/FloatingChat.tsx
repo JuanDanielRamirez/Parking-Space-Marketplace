@@ -20,8 +20,13 @@ const demoUsers = [
   { user_id: "user-2", name: "Jane Renter" },
 ];
 
+
 export default function FloatingChat() {
+
   const { user } = useAuth();
+
+  if (!user) return null;
+
   const [open, setOpen] = useState(false);
   const [chatMode, setChatMode] = useState<ChatMode>("support");
   const [selectedUser, setSelectedUser] = useState(demoUsers[0].user_id);
