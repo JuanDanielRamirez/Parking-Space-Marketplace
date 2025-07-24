@@ -38,10 +38,9 @@ export default function RootLayout({
 
             <main className="min-h-screen">{children}</main>
 
-            {/* Floating chat and notification buttons */}
+            {/* Floating chat and notification buttons TODO: Move chat widget to a more visible position */}
             <FloatingChat />  {/* <- This is always rendered, always visible */}
 
-            
             <FloatingNotification />
 
           </APIProvider>
