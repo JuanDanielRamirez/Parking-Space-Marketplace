@@ -17,6 +17,7 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+# from marketplace.views import UserStatusView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -41,8 +42,11 @@ if settings.DEBUG:
     ]
     urlpatterns += [
         path('favicon.ico', RedirectView.as_view(url=settings.STATIC_URL + 'static/favicon.ico', permanent=True))
-        ]
+    ]
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    # urlpatterns += [
+    # path("users/status/", UserStatusView.as_view(), name="user-status"),
+    # ]
     
     
 #clearing static files

@@ -7,6 +7,15 @@ from rest_framework.response import Response
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import NotAuthenticated
+from django.core.exceptions import PermissionDenied
+# from .utils.online import get_users_online_status, notify_user_ws
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+# from channels.layers import get_channel_layer
+# from asgiref.sync import async_to_sync
+
+
 
 from .models import (
     User, ParkingSpace, Booking, PaymentMethod, Payment,
@@ -43,8 +52,13 @@ class RegisterView(APIView):
             
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
-
     def post(self, request):
+        # print('REQUEST USER:', request.user, request.user.is_authenticated, request.user.role)
+        print(
+                'REQUEST USER:', request.user, 
+                'is_authenticated:', request.user.is_authenticated,
+                'role:', getattr(request.user, "role", None)
+            )
         email = request.data.get('email')
         password = request.data.get('password')
         user = authenticate(request, email=email, password=password)
@@ -82,7 +96,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['created_at', 'email', 'role']
 
     def get_permissions(self):
-        self.permission_classes = [IsAdminUser] 
+        self.permission_classes = [permissions.IsAuthenticated] 
         return [permission() for permission in self.permission_classes]
 
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
@@ -135,16 +149,19 @@ class ParkingSpaceViewSet(viewsets.ModelViewSet):
             return ParkingSpace.objects.all()
         return super().get_queryset()
 
-
+from .permissions import IsRenterOrOwnerOrAdmin
 class BookingViewSet(viewsets.ModelViewSet):
     queryset = Booking.objects.all() 
     serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated, IsRenterOrOwnerOrAdmin]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['space__address', 'renter__email']
     ordering_fields = ['start_time', 'created_at', 'status']
 
     def get_queryset(self):
         user = self.request.user
+        if not user.is_authenticated:
+            raise NotAuthenticated("Authentication required.")
         if user.role =='renter':
             return Booking.objects.filter(renter=user)
         elif user.role =='owner':
@@ -155,52 +172,6 @@ class BookingViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         serializer.save(renter=self.request.user)
-
-
-
-class PaymentMethodViewSet(viewsets.ModelViewSet): #add payment method OR account information (to get paid)
-    queryset = PaymentMethod.objects.all()          #Juan + Nathan
-    def get_permissions(self):
-        if self.action == 'create':
-            self.permission_classes = [permissions.IsAuthenticated] 
-        elif self.action in ['list', 'retrieve']:
-            self.permission_classes = [IsRenterOrOwnerOrAdmin] 
-        elif self.action in ['update', 'partial_update', 'destroy']:
-            self.permission_classes = [IsRenterOrOwnerOrAdmin] 
-        else:
-            self.permission_classes = [permissions.IsAuthenticated]
-        return [permission() for permission in self.permission_classes]
-
-    def perform_create(self, serializer):
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied("Authentication is required to create bookings.")
-        if self.request.user.role != 'renter' and not self.request.user.role == 'admin':
-            raise PermissionDenied("Only renters or admins can create bookings.")
-        serializer.save(renter=self.request.user, status='pending') 
-
-    def perform_update(self, serializer):
-        if 'status' in serializer.validated_data:
-            new_status = serializer.validated_data['status']
-            if self.request.user.role == 'admin':
-                pass 
-            elif serializer.instance.status == 'pending' and new_status == 'canceled' and serializer.instance.renter == self.request.user:
-                pass 
-            elif serializer.instance.status == 'pending' and new_status == 'confirmed' and serializer.instance.space.owner == self.request.user:
-                pass 
-            else:
-                raise ValidationError("You do not have permission to change this booking status.")
-        super().perform_update(serializer)
-
-    def get_queryset(self):
-        user = self.request.user
-        if user.is_authenticated:
-            if user.role == 'admin':
-                return Booking.objects.all()
-            elif user.role == 'renter':
-                return Booking.objects.filter(renter=user)
-            elif user.role == 'owner':
-                return Booking.objects.filter(space__owner=user)
-        return Booking.objects.none() 
 
 
 class PaymentMethodViewSet(viewsets.ModelViewSet):
@@ -226,7 +197,6 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
         elif user.is_authenticated and user.role == 'admin':
             return PaymentMethod.objects.all()
         return PaymentMethod.objects.none()
-
 
 class PaymentViewSet(viewsets.ReadOnlyModelViewSet): 
     queryset = Payment.objects.all()
@@ -255,6 +225,7 @@ class MessageViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
     search_fields = ['content', 'sender__email', 'recipient__email']
     ordering_fields = ['sent_at']
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
         if self.action == 'create':
@@ -262,9 +233,31 @@ class MessageViewSet(viewsets.ModelViewSet):
         elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
             self.permission_classes = [IsSelfOrAdmin] 
         return [permission() for permission in self.permission_classes]
+    
+    def notify_user_ws(self, user, notification_dict):
+        from channels.layers import get_channel_layer
+        from asgiref.sync import async_to_sync
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f"user_{user.user_id}",
+            {
+                "type": "send.notification",
+                "notification": notification_dict
+            }
+        )
 
-    def perform_create(self, serializer):
-        serializer.save(sender=self.request.user)
+    def perform_create(self, serializer):  
+        message = serializer.save(sender=self.request.user)
+        if message.recipient != self.request.user:
+            notification = Notification.objects.create(
+                user=message.recipient,
+            )
+             
+            from .serializers import NotificationSerializer
+            self.notify_user_ws(
+                notification.user,
+                NotificationSerializer(notification).data
+            )
 
     def get_queryset(self):
         user = self.request.user
@@ -289,12 +282,35 @@ class MessageViewSet(viewsets.ModelViewSet):
             action_type='warn', 
             reason=f"Message {message.message_id} flagged: {reason}"
         )
-        return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK)
+        return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK) 
+   
+# import logging
+# logger = logging.getLogger(__name__)
+    
+# class UserStatusView(APIView):
+#     permission_classes = [permissions.IsAuthenticated]
+
+#     def post(self, request):
+#         print("DEBUG: request.user =", request.user)
+#         print("DEBUG: request.auth =", request.auth)
+#         print("DEBUG: is_authenticated =", request.user.is_authenticated)
+#         user_ids = request.data.get("user_ids", [])
+#         status_dict = get_users_online_status(user_ids)
+#         return Response(status_dict)
 
 
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        space_id = self.request.query_params.get('parking_space')
+        if space_id:
+            return Review.objects.filter(space_id=space_id)
+        return super().get_queryset()
+    def perform_create(self, serializer):
+        serializer.save(reviewer=self.request.user)
     filter_backends = [filters.OrderingFilter]
     ordering_fields = ['created_at', 'rating']
 
@@ -404,7 +420,7 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def mark_read(self, request, pk=None):
         notification = self.get_object()
-        if notification.user != request.user and not (request.user.is_authenticated and request.user.role == 'admin'):
+        if notification.user != request.user and not (hasattr(request.user, "role") and request.user.role == "admin"):
             raise PermissionDenied("You do not have permission to mark this notification as read.")
         notification.is_read = True
         notification.save()

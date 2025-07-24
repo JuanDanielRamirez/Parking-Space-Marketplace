@@ -1,10 +1,8 @@
-// login/page.tsx
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-
 import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
@@ -20,22 +18,17 @@ export default function LoginPage() {
     const { login } = useAuth();
     const router = useRouter();
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
         setError('');
-
-        console.log("Login form submitted with:", {
-            email: formData.email,
-            password: formData.password,
-        });
 
         try {
             const result = await login(formData.email, formData.password);
             if (result) {
                 setError(Array.isArray(result) ? result.join(', ') : result);
             } else {
-                router.push('/');
+                // router.push('/');
             }
         } catch (err) {
             setError('An unexpected error occurred');
@@ -76,7 +69,7 @@ export default function LoginPage() {
                                 type="email"
                                 required
                                 value={formData.email}
-                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                onChange={e => setFormData({ ...formData, email: e.target.value })}
                                 placeholder="you@example.com"
                                 className="w-full px-4 py-4 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                             />
@@ -90,7 +83,7 @@ export default function LoginPage() {
                                 type="password"
                                 required
                                 value={formData.password}
-                                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                onChange={e => setFormData({ ...formData, password: e.target.value })}
                                 placeholder="Enter your password"
                                 className="w-full px-4 py-4 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                             />
@@ -101,7 +94,7 @@ export default function LoginPage() {
                                 <input
                                     type="checkbox"
                                     checked={formData.rememberMe}
-                                    onChange={(e) => setFormData({ ...formData, rememberMe: e.target.checked })}
+                                    onChange={e => setFormData({ ...formData, rememberMe: e.target.checked })}
                                     className="w-4 h-4 text-blue-600 bg-slate-100 border-slate-300 rounded focus:ring-blue-500 focus:ring-2"
                                 />
                                 <span className="ml-2 text-sm text-slate-600">Remember me</span>
@@ -140,3 +133,4 @@ export default function LoginPage() {
         </div>
     );
 }
+

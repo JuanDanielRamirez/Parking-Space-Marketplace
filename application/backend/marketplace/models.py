@@ -65,8 +65,8 @@ class ParkingSpace(models.Model):
     price_per_hour = models.DecimalField(max_digits=8, decimal_places=2)
     price_per_day = models.DecimalField(max_digits=8, decimal_places=2, blank=True, null=True)
     is_accessible = models.BooleanField(default=False)
-    features = models.JSONField(default=dict)
-    images = models.JSONField(default=list)  # Store URLs
+    features = models.JSONField(default=dict, blank=True, null=True) 
+    images = models.JSONField(default=list, blank=True, null=True)  # Store URLs
     status = models.CharField(
         max_length=10,
         choices=[('active','Active'),('unlisted','Unlisted'),('pending','Pending'),('banned','Banned')],
@@ -79,9 +79,7 @@ class ParkingSpace(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=['status']),
-            models.Index(fields=['is_accessible']),
-            models.Index(fields=['owner']),
+            models.Index(fields=['features','status','owner']),
         ]
         verbose_name = 'parking space'
         verbose_name_plural = 'parking spaces'
@@ -115,12 +113,13 @@ class Booking(models.Model):
 class PaymentMethod(models.Model):
     payment_method_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
+    name_on_card = models.CharField(max_length=100, blank=True, null=True)
     card_brand = models.CharField(max_length=20)
     last4 = models.CharField(max_length=4)
     expiry_month = models.IntegerField()
     expiry_year = models.IntegerField()
     is_default = models.BooleanField(default=False)
-    token = models.CharField(max_length=255)  # Encrypted token (PCI compliance)
+    token = models.CharField(max_length=255, blank=True, null=True)  # Encrypted token (PCI compliance)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -156,6 +155,7 @@ class Message(models.Model):
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True)
     content = models.TextField()
+    file = models.FileField(upload_to="chat_uploads/", null=True, blank=True)
     sent_at = models.DateTimeField(auto_now_add=True)
     is_support = models.BooleanField(default=False) # true if this message is comming from admin/support
     is_flagged = models.BooleanField(default=False)

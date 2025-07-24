@@ -9,12 +9,15 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.4",
     "@react-google-maps/api": "^2.20.7",
     "axios": "^1.10.0",
     "jwt-decode": "^4.0.0",
     "next": "15.3.3",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "reactflow": "^11.11.4",
+    "reconnecting-websocket": "^4.4.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
