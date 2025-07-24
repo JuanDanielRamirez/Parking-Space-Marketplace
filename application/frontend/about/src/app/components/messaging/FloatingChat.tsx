@@ -1,11 +1,11 @@
-//FloatingChat.tsx
+//FloatingChat.tsx this file is used to display a floating chat interface in the application
 "use client";
 import React, { useState, useEffect } from "react";
 import { MessageCircle, X, User2, Headset } from "lucide-react";
-import ChatBox from "./ChatBox";
+import ChatBox from "./ChatBox"; // ChatBox component for handling chat messages
 import { useAuth } from "../../context/AuthContext";
 // import { useUserStatus } from "./status";
-import { useChatUsers } from "./useChatUsers";
+import { useChatUsers } from "./useChatUsers"; // Custom hook to fetch chat users
 
 const SUPPORT_USER_ID = "admin-user-id";
 type ChatMode = "support" | "user";

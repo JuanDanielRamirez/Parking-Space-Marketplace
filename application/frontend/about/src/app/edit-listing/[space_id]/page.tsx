@@ -1,7 +1,7 @@
 'use client';
-
+// This file handles the editing of a parking space listing [owner's perspective]
 import { useState, useEffect } from 'react';
-import { useAPI } from '../../context/useAPI'
+import { useAPI } from '../../context/useAPI' // API connection for making requests
 import { useAuth } from '../../context/AuthContext';
 import { useRouter, useParams } from 'next/navigation';
 export default function EditListingPage() {
@@ -42,7 +42,7 @@ export default function EditListingPage() {
     if (!user || !accessToken || !space_id) return;
     setLoadingListing(true);
 
-    get(`/spaces/${space_id}/`)
+    get(`/spaces/${space_id}/`) // API connection for fetching the listing details
       .then(res => {
         const data = res.data;
         let address = '', city = '', state = '', zipCode = '';
@@ -70,7 +70,7 @@ export default function EditListingPage() {
       })
       .catch(() => {
         alert("Failed to load listing.");
-        router.push('/my-listings');
+        router.push('/my-listings'); // API connection for redirecting to my listings if loading fails
       })
       .finally(() => setLoadingListing(false));
   }, [user, accessToken, space_id]);
@@ -147,7 +147,7 @@ export default function EditListingPage() {
     try {
       const payload = {
         address: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
-        latitude: 37.7749, // add a geocode lookup here
+        latitude: 37.7749, // TODO: add a geocode lookup here
         longitude: -122.4194,
         description: formData.description,
         price_per_hour: formData.price,
@@ -166,13 +166,13 @@ export default function EditListingPage() {
       };
 
       const response = await patch(
-        `/spaces/${space_id}/`,
+        `/spaces/${space_id}/`, // API connection for updating the listing
         payload,
         { headers: { 'Content-Type': 'application/json' } }
       );
 
       if (response.status === 200) {
-        router.push('/my-listings');
+        router.push('/my-listings'); // API connection for redirecting to my listings if loading fails
       } else {
         alert('There was a problem updating your listing.');
       }

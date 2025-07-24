@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useAPI } from '../context/useAPI';
+import { useAPI } from '../context/useAPI'; // API connection for making requests
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 
@@ -37,9 +37,9 @@ export default function ListSpacePage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => { 
     if (!isLoading && !user) {
-      router.push('/login');
+      router.push('/login'); // API connection for redirecting to login if user is not authenticated
     }
   }, [user, isLoading, router]);
 
@@ -149,10 +149,10 @@ export default function ListSpacePage() {
       availability_schedule: formData.availability,
     };
 
-    const response = await api.post('/spaces/', payload);
+    const response = await api.post('/spaces/', payload); // API connection for creating a new listing
 
     if (response.status === 201 || response.status === 200) {
-      router.push('/listing-success');
+      router.push('/listing-success'); // Redirect to success page after successful listing creation
     } else {
       alert('There was a problem creating your listing.');
     }

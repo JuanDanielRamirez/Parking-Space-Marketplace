@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useAPI } from "../context/useAPI";
+import { useAPI } from "../context/useAPI"; // API connection for making requests
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -29,7 +29,7 @@ interface Listing {
 }
 
 export default function MyListingsPage() {
-    const { user, accessToken, isLoading } = useAuth();
+    const { user, accessToken, isLoading } = useAuth(); 
     const api = useAPI();
     const router = useRouter();
 
@@ -42,14 +42,14 @@ export default function MyListingsPage() {
         setError(null);
 
         try {
-            const response = await api.get<Listing[]>(`/spaces/`);
+            const response = await api.get<Listing[]>(`/spaces/`); // API connection for fetching listings
             setListings(response.data);
         } catch (err: any) {
             let errorMessage = "Failed to load listings. Please try again.";
             if (err?.response) {
                 if (err.response.status === 401) {
                     errorMessage = "Session expired or unauthorized. Please log in again.";
-                    router.push('/login');
+                    router.push('/login'); // API connection for redirecting to login if user is not authenticated
                 } else if (err.response.status === 403) {
                     errorMessage = "You do not have permission to view these listings.";
                 } else {
@@ -69,7 +69,7 @@ export default function MyListingsPage() {
     useEffect(() => {
         if (isLoading) return;
         if (!user) {
-            router.push('/login');
+            router.push('/login'); // API connection for redirecting to login if user is not authenticated
             return;
         }
         if (user && (user.role === 'owner' || user.role === 'admin')) {
@@ -213,7 +213,7 @@ export default function MyListingsPage() {
                             <h3 className="text-xl font-semibold text-slate-900 mb-2">No listings yet</h3>
                             <p className="text-slate-600 mb-6">Start earning money by listing your first parking space</p>
                             <Link
-                                href="/list"
+                                href="/list" 
                                 className="inline-flex bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 font-semibold"
                             >
                                 List Your First Space
