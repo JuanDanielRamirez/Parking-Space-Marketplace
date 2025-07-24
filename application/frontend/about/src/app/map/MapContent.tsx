@@ -33,7 +33,7 @@ export default function MapContent() {
 
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-    const hasValidApiKey = apiKey && apiKey !== 'YOUR_API_KEY_HERE' && apiKey !== 'YOUR_GOOGLE_MAPS_API_KEY_HERE';
+    const hasValidApiKey = apiKey && apiKey !== 'NEXT_PUBLIC_GOOGLE_MAPS_API_KEY';
 
     const { isLoaded, loadError } = useLoadScript({
         googleMapsApiKey: hasValidApiKey ? (apiKey as string) : '',
