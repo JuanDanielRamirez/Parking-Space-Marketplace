@@ -145,10 +145,25 @@ export default function EditListingPage() {
     if (currentStep !== 4 || isSubmitting) return;
     setIsSubmitting(true);
     try {
+      const fullAddress = `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`;
+      const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(
+        fullAddress
+      )}&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`;
+
+      const geoRes = await fetch(geocodeUrl);
+      const geoData = await geoRes.json();
+
+      if (!geoData || geoData.status !== 'OK' || !geoData.results[0]) {
+        alert('Could not verify the address. Please check the address details and try again.');
+        setIsSubmitting(false);
+        return;
+      }
+      const { lat, lng } = geoData.results[0].geometry.location;
+
       const payload = {
-        address: `${formData.address}, ${formData.city}, ${formData.state} ${formData.zipCode}`,
-        latitude: 37.7749, // TODO: add a geocode lookup here
-        longitude: -122.4194,
+        address: fullAddress,
+        latitude: lat,
+        longitude: lng,
         description: formData.description,
         price_per_hour: formData.price,
         price_per_day: null,

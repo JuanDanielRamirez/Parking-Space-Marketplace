@@ -1,40 +1,30 @@
 version: "3.9"
 
 services:
-  db:
-    image: postgres:16
-    restart: always
-    env_file: .env
-    volumes:
-      - postgres_data:/var/lib/postgresql/data/
-    ports:
-      - "5432:5432"
-
   redis:
-    image: redis:7
+    image: redis:7-alpine
     restart: always
+    volumes:
+      - redis_data:/data
     ports:
       - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
 
   backend:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: backend
+    restart: unless-stopped
     env_file: .env
-    volumes:
-      - static_volume:/app/static
     ports:
       - "8000:8000"
     depends_on:
-      - db
       - redis
     command: >
       sh -c "python manage.py migrate &&
              python manage.py collectstatic --noinput &&
-             gunicorn parkingbnb.wsgi:application --bind 0.0.0.0:8000"
-    restart: unless-stopped
+             daphne -b 0.0.0.0 -p 8000 parkingbnb.asgi:application"
 
 volumes:
-  postgres_data:
-  static_volume:
+  redis_data:

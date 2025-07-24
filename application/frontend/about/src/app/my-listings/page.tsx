@@ -1,12 +1,12 @@
 //my-listings/page.tsx
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
 import { useAPI } from "../context/useAPI"; // API connection for making requests
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-
+import { useQuery } from '@tanstack/react-query';
+import { useEffect } from "react";
 
 interface Listing {
     space_id: string;
@@ -28,60 +28,35 @@ interface Listing {
     availability_schedule: { [key: string]: any };
 }
 
+const fetchUserListings = async (api: { get: <T>(url: string) => Promise<{ data: T }> }) => {
+    const response = await api.get<Listing[]>(`/spaces/`); // API connection for fetching all listings
+    return response.data;
+};
+
 export default function MyListingsPage() {
-    const { user, accessToken, isLoading } = useAuth(); 
+    const { user, isLoading: isAuthLoading } = useAuth(); 
     const api = useAPI();
     const router = useRouter();
 
-    const [listings, setListings] = useState<Listing[]>([]);
-    const [loadingListings, setLoadingListings] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    const fetchListings = useCallback(async () => {
-        setLoadingListings(true);
-        setError(null);
-
-        try {
-            const response = await api.get<Listing[]>(`/spaces/`); // API connection for fetching listings
-            setListings(response.data);
-        } catch (err: any) {
-            let errorMessage = "Failed to load listings. Please try again.";
-            if (err?.response) {
-                if (err.response.status === 401) {
-                    errorMessage = "Session expired or unauthorized. Please log in again.";
-                    router.push('/login'); // API connection for redirecting to login if user is not authenticated
-                } else if (err.response.status === 403) {
-                    errorMessage = "You do not have permission to view these listings.";
-                } else {
-                    errorMessage = `Server responded with status ${err.response.status}: ${JSON.stringify(err.response.data)}`;
-                }
-            } else if (err instanceof Error) {
-                errorMessage = `Network or unexpected error: ${err.message}`;
-            } else {
-                errorMessage = String(err);
-            }
-            setError(errorMessage);
-        } finally {
-            setLoadingListings(false);
-        }
-    }, [api, router]);
+    const { 
+        data: listings, 
+        isLoading: isLoadingListings, 
+        error,
+        refetch 
+    } = useQuery<Listing[], Error>({
+        queryKey: ['myListings', user?.user_id], 
+        queryFn: () => fetchUserListings(api),  
+        enabled: !!user && (user.role === 'owner' || user.role === 'admin'), 
+        retry: 1 
+    });
 
     useEffect(() => {
-        if (isLoading) return;
-        if (!user) {
-            router.push('/login'); // API connection for redirecting to login if user is not authenticated
-            return;
+        if (!isAuthLoading && !user) {
+            router.push('/login'); // API connection for redirecting to login if not authenticated
         }
-        if (user && (user.role === 'owner' || user.role === 'admin')) {
-            fetchListings();
-        } else if (user) {
-            setLoadingListings(false);
-            setListings([]);
-            setError("You must be an owner or administrator to view your listings.");
-        }
-    }, [user, isLoading, fetchListings, router]);
+    }, [user, isAuthLoading, router]);
 
-    if (isLoading || loadingListings) {
+    if (isAuthLoading || (isLoadingListings && !listings)) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
                 <div className="text-center">
@@ -94,26 +69,20 @@ export default function MyListingsPage() {
         );
     }
 
-    if (!user) {
-        return null;
-    }
-
     if (error) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-12 flex items-center justify-center">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center text-red-600 bg-red-100 p-6 rounded-xl shadow-lg">
-                        <p className="text-lg font-semibold mb-4">{error}</p>
-                        {user && (user.role === 'owner' || user.role === 'admin') && (
-                            <button onClick={fetchListings} className="mt-4 bg-blue-500 text-white px-4 py-2 rounded">Retry Fetching Listings</button>
-                        )}
-                        {!user && <p>Please log in to view your listings.</p>}
-                        {user && user.role === 'renter' && <p>Only owners and admins can manage listings.</p>}
+                        <p className="text-lg font-semibold mb-4">Error: {error.message}</p>
+                        <button onClick={() => refetch()} className="mt-4 bg-blue-500 text-white px-4 py-2 rounded">Retry</button>
                     </div>
                 </div>
             </div>
         );
     }
+    
+    const userListings = listings || [];
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-12">
@@ -136,7 +105,7 @@ export default function MyListingsPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-slate-600 text-sm">Total Listings</p>
-                                <p className="text-2xl font-bold text-slate-900">{listings.length}</p>
+                                <p className="text-2xl font-bold text-slate-900">{userListings.length}</p>
                             </div>
                             <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
                                 <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,8 +117,8 @@ export default function MyListingsPage() {
                 </div>
 
                 <div className="space-y-6">
-                    {listings.length > 0 ? (
-                        listings.map(listing => (
+                    {userListings.length > 0 ? (
+                        userListings.map(listing => (
                             <div key={listing.space_id} className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
                                 <div className="p-6">
                                     <div className="flex items-start justify-between">
@@ -204,7 +173,7 @@ export default function MyListingsPage() {
                             </div>
                         ))
                     ) : (
-                        <div className="text-center py-12">
+                        <div className="text-center bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-slate-200 p-12">
                             <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
                                 <svg className="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -231,8 +200,8 @@ export default function MyListingsPage() {
         }
 
         try {
-             await api.delete(`/spaces/${spaceId}/`);
-            setListings(prevListings => prevListings.filter(listing => listing.space_id !== spaceId));
+             await api.delete(`/spaces/${spaceId}/`); // API connection for deleting the listing
+            refetch(); 
             alert('Listing deleted successfully!');
         } catch (err: any) {
             alert('Failed to delete listing. Please try again.');
