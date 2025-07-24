@@ -52,7 +52,6 @@ Upon successful connection, your terminal prompt will change to something like `
 
     * SSH into your EC2 instance.
 
-    
 ---
 
 ## Part 2: Accessing the PostgreSQL Database from EC2
@@ -115,7 +114,6 @@ The Next.js application code is located on the EC2 instance.
 
    ## Running the Next.js Application on Your EC2 Instance (Production)
 
-
 1. **Create a Production Build**  
     While inside your application folder, run:
 
@@ -156,7 +154,6 @@ The Next.js application code is located on the EC2 instance.
 
 5. * Find the running Next.js process:
 
-
         `ps aux | grep next`
 
     * Locate the correct **process ID (PID)** (look for the line with `npm run start` or `next start`).
@@ -168,7 +165,6 @@ The Next.js application code is located on the EC2 instance.
 6. **Notes**
 
     * To stop the server in the future, repeat the above process (`ps aux | grep next`, then `kill -9`).
-
 
 ---
 
