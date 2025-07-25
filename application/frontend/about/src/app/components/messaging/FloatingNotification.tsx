@@ -1,10 +1,10 @@
 //FloatingNotification.tsx
-"use client";
+"use client"; //this file is used to display floating notifications in the application
 import React, { useState, useEffect } from "react";
-import { useAPI } from "../../context/useAPI";
+import { useAPI } from "../../context/useAPI"; // API connection for making requests
 import { useAuth } from "../../context/AuthContext";
 import { BellIcon, XIcon } from "lucide-react";
-import { useNotificationWS } from "../hooks/useNotificationWS";
+import { useNotificationWS } from "../hooks/useNotificationWS"; // Custom hook for WebSocket notifications
 
 export default function FloatingNotification() {
   const { get, post } = useAPI();
@@ -22,7 +22,7 @@ export default function FloatingNotification() {
     const fetchNotifications = async () => {
       setLoading(true);
       try {
-        const res = await get("/notifications/");
+        const res = await get("/notifications/"); // API connection for fetching notifications
         setNotifications(res.data || []);
       } catch (e) {
       } finally {
@@ -37,7 +37,7 @@ export default function FloatingNotification() {
 
   const markRead = async (notification_id: string) => {
     try {
-      await post(`/notifications/${notification_id}/mark_read/`);
+      await post(`/notifications/${notification_id}/mark_read/`); // API connection for marking a notification as read
       setNotifications(prev =>
         prev.map(n =>
           n.notification_id === notification_id ? { ...n, is_read: true } : n

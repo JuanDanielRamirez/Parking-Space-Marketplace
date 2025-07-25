@@ -5,7 +5,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { GoogleMap, useLoadScript, MarkerF } from '@react-google-maps/api';
-import { useAPI } from '../context/useAPI';
+import { useAPI } from '../context/useAPI'; // API connection for making requests
 import { useAuth } from '../context/AuthContext';
 
 
@@ -33,7 +33,7 @@ export default function MapContent() {
 
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-    const hasValidApiKey = apiKey && apiKey !== 'YOUR_API_KEY_HERE' && apiKey !== 'YOUR_GOOGLE_MAPS_API_KEY_HERE';
+    const hasValidApiKey = apiKey && apiKey !== 'NEXT_PUBLIC_GOOGLE_MAPS_API_KEY';
 
     const { isLoaded, loadError } = useLoadScript({
         googleMapsApiKey: hasValidApiKey ? (apiKey as string) : '',
@@ -60,7 +60,7 @@ export default function MapContent() {
         async function fetchSpaces() {
             try {
                 setLoading(true);
-                const res = await api.get(`/spaces/`)
+                const res = await api.get(`/spaces/`) // API connection for fetching parking spaces
                 const normalized = res.data.map((space: any) => ({
                     ...space,
                     features: Array.isArray(space.features)
@@ -109,7 +109,7 @@ export default function MapContent() {
     );
 
     function handleBookNow(space: any): void {
-        router.push(`/booking/${space.space_id}`);
+        router.push(`/booking/${space.space_id}`); // API connection for booking a space
     }
 
     return (

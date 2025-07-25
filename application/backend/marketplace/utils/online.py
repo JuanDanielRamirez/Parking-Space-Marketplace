@@ -1,37 +1,28 @@
-import redis
 from django.conf import settings
-from asgiref.sync import async_to_sync
-from channels.layers import get_channel_layer
+import redis
 
-redis_client = redis.StrictRedis(
-    host=getattr(settings, "REDIS_HOST", "localhost"),
-    port=getattr(settings, "REDIS_PORT", 6379),
-    db=0,
-)
+_redis_instance = None
+
+def get_redis_instance():
+    global _redis_instance
+    if _redis_instance is None:
+        _redis_instance = redis.StrictRedis(
+            host=settings.REDIS_HOST,
+            port=settings.REDIS_PORT,
+            db=0,
+            decode_responses=True
+        )
+    return _redis_instance
 
 def set_user_online(user_id):
-    redis_client.set(f"online:{user_id}", 1, ex=60) 
+    redis_conn = get_redis_instance()
+    redis_conn.set(f"online_user_{user_id}", "1", ex=300)  
 
 def set_user_offline(user_id):
-    redis_client.delete(f"online:{user_id}")
+    redis_conn = get_redis_instance()
+    redis_conn.delete(f"online_user_{user_id}")
 
-def is_user_online(user_id):
-    return redis_client.exists(f"online:{user_id}")
-
-def get_users_online_status(user_ids):
-    pipe = redis_client.pipeline()
-    for user_id in user_ids:
-        pipe.exists(f"online:{user_id}")
-    results = pipe.execute()
-    return {uid: bool(res) for uid, res in zip(user_ids, results)}
-
-def notify_user_ws(user_id, message):
-    channel_layer = get_channel_layer()
-    group_name = f"user_{user_id}"
-    async_to_sync(channel_layer.group_send)(
-        group_name,
-        {
-            "type": "user.notify",
-            "message": message,
-        }
-    )
+def get_online_users():
+    redis_conn = get_redis_instance()
+    online_keys = redis_conn.keys('online_user_*')
+    return {int(key.split('_')[-1]) for key in online_keys}

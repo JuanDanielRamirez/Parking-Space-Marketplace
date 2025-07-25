@@ -162,12 +162,15 @@ class BookingViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if not user.is_authenticated:
             raise NotAuthenticated("Authentication required.")
+        
+        queryset = Booking.objects.select_related('space', 'renter', 'payment')
+
         if user.role =='renter':
-            return Booking.objects.filter(renter=user)
+            return queryset.filter(renter=user)
         elif user.role =='owner':
-            return Booking.objects.filter(space__owner=user)
+            return queryset.filter(space__owner=user).prefetch_related('space__owner')
         elif user.role=='admin':
-            return Booking.objects.all()
+            return queryset.all()
         return Booking.objects.none()
     
     def perform_create(self, serializer):
@@ -251,6 +254,8 @@ class MessageViewSet(viewsets.ModelViewSet):
         if message.recipient != self.request.user:
             notification = Notification.objects.create(
                 user=message.recipient,
+                type='message', 
+                content=f"You have a new message from {message.sender.get_short_name()}." 
             )
              
             from .serializers import NotificationSerializer

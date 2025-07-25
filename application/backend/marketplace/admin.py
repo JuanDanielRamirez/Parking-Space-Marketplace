@@ -14,4 +14,3 @@ admin.site.register(Review)
 admin.site.register(SupportTicket)
 admin.site.register(ServiceRequest)
 admin.site.register(Notification)
-# Register your models here.

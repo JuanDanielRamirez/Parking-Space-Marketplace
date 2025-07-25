@@ -1,12 +1,12 @@
 'use strict';
-// useWebSocket.tsx
+// useWebSocket.tsx 
 import { useEffect, useRef } from "react";
 
 export function useWebSocket(url: string | undefined, onMessage: (data: any) => void) {
   const ws = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    if (!url || !(url.startsWith("ws://") || url.startsWith("wss://"))) return;
+    if (!url || !(url.startsWith("ws://") || url.startsWith("wss://"))) return; 
 
     ws.current = new WebSocket(url);
 

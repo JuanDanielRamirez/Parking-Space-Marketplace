@@ -1,9 +1,9 @@
-//account/page.tsx
+//account/page.tsx owner or renter account page
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from "../context/AuthContext";
-import { useAPI } from '../context/useAPI';
+import { useAPI } from '../context/useAPI'; // API connection for making requests
 import { useRouter } from 'next/navigation';
 
 export default function AccountPage() {
@@ -54,8 +54,8 @@ export default function AccountPage() {
         return () => document.removeEventListener("click", handler);
     }, []);
 
-    // Fetch backend data
-    useEffect(() => {
+    // Fetch backend data line 58 - 71, api calls for bookings, spaces, and payment methods
+    useEffect(() => { // line 63 is conditional, if the use
         if (!isLoading && user) {
             setLoadingBackend(true);
             Promise.all([

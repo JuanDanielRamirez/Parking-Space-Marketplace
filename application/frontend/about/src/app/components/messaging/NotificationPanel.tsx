@@ -1,14 +1,14 @@
 //NotificationPanel.tsx
 "use client";
 import React, { useEffect, useState } from "react";
-import { useAPI } from "../../context/useAPI";
+import { useAPI } from "../../context/useAPI"; // API connection for making requests
 
 export default function NotificationPanel() {
   const { get } = useAPI();
   const [notifications, setNotifications] = useState<any[]>([]);
 
   useEffect(() => {
-    get("/notifications/")
+    get("/notifications/") // API connection for fetching notifications
       .then((res) => setNotifications(res.data))
       .catch(() => setNotifications([]));
   }, [get]);

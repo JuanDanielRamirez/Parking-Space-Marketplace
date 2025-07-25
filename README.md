@@ -70,7 +70,7 @@ project. It is crucial to ensure that the URL is always functional and accessibl
 
 | Team Alias           | Name of the Project         | URL of the Project         | Decision-Making Policy (Consensus or Majority Rule) |
 |----------------------|----------------------------|---------------------------|-----------------------------------------------------|
-| The Fabulous Group   | Parking Space Marketplace   |             | Consensus                                            |
+| The Fabulous Group   | Parking Space Marketplace   | http://52.52.40.129:3000 | Consensus                                            |
 
 **Important:** Remember to complete the copyright section at the bottom.
 

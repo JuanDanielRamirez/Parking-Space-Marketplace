@@ -1,9 +1,9 @@
 // booking/[space_id]/page.tsx
 'use client';
-
+// This file handles the booking process for a specific parking space
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from 'next/navigation';
-import { useAPI } from "../../context/useAPI";
+import { useAPI } from "../../context/useAPI"; // API connection for making requests
 import { useAuth } from "../../context/AuthContext";
 
 export default function BookingPage() {
@@ -24,11 +24,11 @@ export default function BookingPage() {
   const [endTime, setEndTime] = useState('12:00');
 
   useEffect(() => {
-    if (!isLoading && !user) router.push('/login');
+    if (!isLoading && !user) router.push('/login'); // Redirect to login if user is not authenticated
     async function fetchSpace() {
       setLoading(true);
       try {
-        const res = await api.get(`/spaces/${spaceId}/`);
+        const res = await api.get(`/spaces/${spaceId}/`); // API connection for fetching a specific parking space
         setSpace(res.data);
       } catch (e) {
         setError("Failed to load parking space.");
@@ -47,7 +47,7 @@ export default function BookingPage() {
     const hours = (parseInt(endTime) - parseInt(startTime)) || 2;
     const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
 
-    await api.post('/bookings/', {
+    await api.post('/bookings/', { // API connection for creating a booking
       space: space.space_id,
       start_time,
       end_time,
@@ -55,7 +55,7 @@ export default function BookingPage() {
       status: 'active',
     });
 
-    router.push('/bookings');
+    router.push('/bookings'); // API connection for redirecting to bookings page after successful booking
   } catch (e: any) {
     setError(
       e?.response?.data?.detail ||

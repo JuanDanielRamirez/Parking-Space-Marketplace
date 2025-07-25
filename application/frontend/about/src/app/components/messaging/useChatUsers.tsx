@@ -1,7 +1,7 @@
 "use client";
-//useChatUsers.tsx
+//useChatUsers.tsx this file is used to fetch and manage chat users in the application
 import { useEffect, useState } from "react";
-import { useAPI } from "../../context/useAPI";
+import { useAPI } from "../../context/useAPI"; // API connection for making requests
 import { useAuth } from "../../context/AuthContext";
 
 export function useChatUsers() {
@@ -13,7 +13,7 @@ export function useChatUsers() {
   useEffect(() => {
     if (!user) return;
     setLoading(true);
-    get("/users/")
+    get("/users/") // API connection for fetching all users
       .then(res => {
         setUsers(res.data.filter((u: any) => u.user_id !== user.user_id));
       })
