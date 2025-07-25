@@ -10,11 +10,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
 from django.core.exceptions import PermissionDenied
-# from .utils.online import get_users_online_status, notify_user_ws
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-# from channels.layers import get_channel_layer
-# from asgiref.sync import async_to_sync
-
 
 
 from .models import (
@@ -200,7 +196,7 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
             return PaymentMethod.objects.all()
         return PaymentMethod.objects.none()
 
-class PaymentViewSet(viewsets.ReadOnlyModelViewSet): 
+class PaymentViewSet(viewsets.ModelViewSet): 
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
@@ -208,7 +204,12 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['created_at', 'amount', 'status']
 
     def get_permissions(self):
-        self.permission_classes = [permissions.IsAuthenticated, IsSelfOrAdmin] 
+        if self.action == 'create':
+            self.permission_classes = [permissions.IsAuthenticated]
+        elif self.action in ['list', 'retrieve']:
+            self.permission_classes = [permissions.IsAuthenticated, IsSelfOrAdmin]
+        else: 
+            self.permission_classes = [IsAdminUser]
         return [permission() for permission in self.permission_classes]
 
     def get_queryset(self):
@@ -219,6 +220,9 @@ class PaymentViewSet(viewsets.ReadOnlyModelViewSet):
             elif user.role == 'admin':
                 return Payment.objects.all()
         return Payment.objects.none()
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
 
 
 class MessageViewSet(viewsets.ModelViewSet):
@@ -256,7 +260,7 @@ class MessageViewSet(viewsets.ModelViewSet):
                 type='message', 
                 content=f"You have a new message from {message.sender.get_short_name()}." 
             )
-             
+            
             from .serializers import NotificationSerializer
             self.notify_user_ws(
                 notification.user,
@@ -287,7 +291,7 @@ class MessageViewSet(viewsets.ModelViewSet):
             reason=f"Message {message.message_id} flagged: {reason}"
         )
         return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK) 
-   
+    
 # import logging
 # logger = logging.getLogger(__name__)
     
