@@ -9,7 +9,7 @@ ENV POETRY_NO_INTERACTION=1 \
 WORKDIR /app
 RUN pip install poetry
 COPY poetry.lock pyproject.toml ./
-RUN poetry install --no-dev --no-root
+RUN poetry install --no-root
 
 FROM python:3.12-slim
 
@@ -22,7 +22,9 @@ COPY --from=builder /usr/local/lib/python3.12/site-packages/ /usr/local/lib/pyth
 COPY . .
 
 RUN addgroup --system app && adduser --system --group app
+RUN chown -R app:app /app
 USER app
 
 EXPOSE 8000
+
 
