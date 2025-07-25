@@ -116,21 +116,27 @@ export default function BookingsPage() {
 
   // Payment
   async function handlePay(bookingId: string) {
-    setPayLoadingId(bookingId);
-    setPaymentSuccess('');
-    try {
-      await api.post(`/payments/`, { // API connection for processing payment
-        booking: bookingId,
-        user: user?.user_id,
-      });
-      setPaymentSuccess('Payment successful!');
-      setBookings(bks => bks.map(b => b.booking_id === bookingId ? { ...b, payment_status: 'paid' } : b));
-    } catch {
-      setPaymentSuccess('Payment failed!');
-    }
+  console.log('handlePay called for bookingId:', bookingId); 
+  setPayLoadingId(bookingId);
+  setPaymentSuccess('');
+  try {
+    console.log('Attempting to post to /payments/ with bookingId:', bookingId); 
+    await api.post(`/payments/`, { 
+      booking: bookingId,
+      user: user?.user_id,
+    });
+    console.log('Payment API call successful!'); 
+    setPaymentSuccess('Payment successful!');
+    setBookings(bks => bks.map(b => b.booking_id === bookingId ? { ...b, payment_status: 'paid' } : b));
+  } catch (error) { 
+    console.error('Payment API call failed:', error); 
+    setPaymentSuccess('Payment failed!');
+  } finally {
+    console.log('handlePay finally block reached for bookingId:', bookingId);
     setTimeout(() => setPaymentSuccess(''), 1500);
-    setPayLoadingId(null);
+    setPayLoadingId(null); 
   }
+}
 
   const getStatusColor = (status: string) => {
     switch (status) {
