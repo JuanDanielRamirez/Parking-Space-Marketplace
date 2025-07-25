@@ -53,7 +53,6 @@ class RegisterView(APIView):
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
     def post(self, request):
-        # print('REQUEST USER:', request.user, request.user.is_authenticated, request.user.role)
         print(
                 'REQUEST USER:', request.user, 
                 'is_authenticated:', request.user.is_authenticated,

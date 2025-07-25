@@ -134,7 +134,6 @@ class SupportTicketSerializer(serializers.ModelSerializer):
                   'status', 'created_at', 'resolved_at')
         read_only_fields = ('ticket_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-            # 'user': {'write_only': True, 'required': False}, 
             'status': {'read_only': True}, 
         }
         
