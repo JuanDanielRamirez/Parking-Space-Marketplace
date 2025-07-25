@@ -41,14 +41,37 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
         }
 
 
+class PaymentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = ['payment_id', 'booking', 'user', 'amount', 'payment_date', 'status']
+        read_only_fields = ['payment_id', 'user', 'amount', 'payment_date']
+
+    def create(self, validated_data):
+        validated_data['user'] = self.context['request'].user
+        
+        booking = validated_data.get('booking')
+        if Payment.objects.filter(booking=booking).exists():
+            raise serializers.ValidationError("A payment for this booking already exists.")
+
+        payment = Payment.objects.create(**validated_data)
+        return payment
+
 class BookingSerializer(serializers.ModelSerializer):
     renter = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), 
         required=False
     )
+    space = SpaceSerializer(read_only=True)
+    user = UserSerializer(read_only=True)
+    payment_status = serializers.CharField(read_only=True) 
+
     class Meta:
         model = Booking
-        fields = '__all__'
+        fields = [
+            'booking_id', 'space', 'user', 'start_time', 'end_time', 
+            'amount_total', 'status', 'payment_status'
+        ]
         read_only_fields = ('renter',)
 
 class PaymentMethodSerializer(serializers.ModelSerializer):
@@ -67,11 +90,6 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["user", "payment_method_id", "created_at"]
-
-class PaymentSerializer(serializers.ModelSerializer):
-    class Meta:                                             
-        model = Payment
-        fields = '__all__'
 
 class MessageSerializer(serializers.ModelSerializer):
     sender_email = serializers.ReadOnlyField(source='sender.email')
@@ -151,7 +169,6 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
                   'service_type', 'status', 'created_at', 'resolved_at', 'notes')
         read_only_fields = ('request_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-            # 'user': {'write_only': True, 'required': False}, 
             'booking': {'write_only': True, 'required': True}, 
             'status': {'read_only': True},
         }

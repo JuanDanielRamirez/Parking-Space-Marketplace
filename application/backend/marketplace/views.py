@@ -196,30 +196,14 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
             return PaymentMethod.objects.all()
         return PaymentMethod.objects.none()
 
-class PaymentViewSet(viewsets.ModelViewSet): 
+class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
-    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-    search_fields = ['transaction_ref', 'user__email', 'booking__booking_id']
-    ordering_fields = ['created_at', 'amount', 'status']
-
-    def get_permissions(self):
-        if self.action == 'create':
-            self.permission_classes = [permissions.IsAuthenticated]
-        elif self.action in ['list', 'retrieve']:
-            self.permission_classes = [permissions.IsAuthenticated, IsSelfOrAdmin]
-        else: 
-            self.permission_classes = [IsAdminUser]
-        return [permission() for permission in self.permission_classes]
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ['get', 'post', 'head', 'options'] 
 
     def get_queryset(self):
-        user = self.request.user
-        if user.is_authenticated:
-            if user.role in ['renter', 'owner']:
-                return Payment.objects.filter(user=user)
-            elif user.role == 'admin':
-                return Payment.objects.all()
-        return Payment.objects.none()
+        return self.queryset.filter(user=self.request.user)
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
