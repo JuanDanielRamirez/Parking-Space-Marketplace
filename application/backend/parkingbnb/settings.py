@@ -18,6 +18,8 @@ from datetime import timedelta
 
 load_dotenv()
 
+print("DEBUG: settings.py is being loaded!")
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -43,15 +45,15 @@ PASSWORD_HASHERS = [
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",  
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    #'django.contrib.staticfiles.middleware.StaticFilesMiddleware',
 ]
 
 ROOT_URLCONF = "parkingbnb.urls"
@@ -75,11 +77,20 @@ WSGI_APPLICATION = "parkingbnb.wsgi.application"
 
 ASGI_APPLICATION = "parkingbnb.asgi.application"
 
+
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://52.52.40.129:3000",
 ]
+
+# # Add this setting instead
+# CORS_ALLOWED_ORIGIN_REGEXES = [
+#     r"^http://localhost:\d+$",
+#     r"^http://127\.0\.0\.1:\d+$",
+#     r"^http://52\.52\.40\.129:\d+$",
+# ]
+
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases

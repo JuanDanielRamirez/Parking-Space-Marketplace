@@ -16,7 +16,7 @@ const APIContext = createContext<APIContextType | undefined>(undefined);
 
 export const APIProvider = ({ children }: { children: React.ReactNode }) => {
   const { accessToken, setAccessToken, logout } = useAuth() as any; 
-  const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+  const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://52.52.40.129:8000/api";
 
   const refreshAccessToken = async () => {
     const refresh = localStorage.getItem("refresh_token");
