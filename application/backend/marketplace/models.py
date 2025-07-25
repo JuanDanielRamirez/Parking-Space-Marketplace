@@ -92,7 +92,7 @@ class Booking(models.Model):
     end_time = models.DateTimeField()
     status = models.CharField(
         max_length=12,
-        choices=[('pending','Pending'),('confirmed','Confirmed'),('canceled','Canceled'),('completed','Completed'),('no-show','No Show')],
+        choices=[('active', 'Active'), ('pending','Pending'),('confirmed','Confirmed'),('canceled','Canceled'),('completed','Completed'),('no-show','No Show')],
         db_index=True
     )
     amount_total = models.DecimalField(max_digits=8, decimal_places=2)
