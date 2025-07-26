@@ -10,11 +10,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
 from django.core.exceptions import PermissionDenied
-# from .utils.online import get_users_online_status, notify_user_ws
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-# from channels.layers import get_channel_layer
-# from asgiref.sync import async_to_sync
-
 
 
 from .models import (
@@ -53,7 +49,6 @@ class RegisterView(APIView):
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
     def post(self, request):
-        # print('REQUEST USER:', request.user, request.user.is_authenticated, request.user.role)
         print(
                 'REQUEST USER:', request.user, 
                 'is_authenticated:', request.user.is_authenticated,
@@ -201,25 +196,17 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
             return PaymentMethod.objects.all()
         return PaymentMethod.objects.none()
 
-class PaymentViewSet(viewsets.ReadOnlyModelViewSet): 
+class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
-    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-    search_fields = ['transaction_ref', 'user__email', 'booking__booking_id']
-    ordering_fields = ['created_at', 'amount', 'status']
-
-    def get_permissions(self):
-        self.permission_classes = [permissions.IsAuthenticated, IsSelfOrAdmin] 
-        return [permission() for permission in self.permission_classes]
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ['get', 'post', 'head', 'options'] 
 
     def get_queryset(self):
-        user = self.request.user
-        if user.is_authenticated:
-            if user.role in ['renter', 'owner']:
-                return Payment.objects.filter(user=user)
-            elif user.role == 'admin':
-                return Payment.objects.all()
-        return Payment.objects.none()
+        return self.queryset.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
 
 
 class MessageViewSet(viewsets.ModelViewSet):
@@ -257,7 +244,7 @@ class MessageViewSet(viewsets.ModelViewSet):
                 type='message', 
                 content=f"You have a new message from {message.sender.get_short_name()}." 
             )
-             
+            
             from .serializers import NotificationSerializer
             self.notify_user_ws(
                 notification.user,
@@ -288,7 +275,7 @@ class MessageViewSet(viewsets.ModelViewSet):
             reason=f"Message {message.message_id} flagged: {reason}"
         )
         return Response({"status": "message flagged", "message_id": message.message_id}, status=status.HTTP_200_OK) 
-   
+    
 # import logging
 # logger = logging.getLogger(__name__)
     

@@ -1,3 +1,4 @@
+from rest_framework.exceptions import PermissionDenied
 from rest_framework import serializers
 from .models import *
 
@@ -41,51 +42,69 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
         }
 
 
+class PaymentMethodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentMethod
+        fields = ['id', 'user', 'card_brand', 'last4', 'expiry_month', 'expiry_year', 'is_default']
+
+
+class PaymentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = '__all__'
+        read_only_fields = [
+            'payment_id', 'user', 'amount', 'payment_date', 
+            'status', 'transaction_ref', 'payment_method'
+        ]
+
+    def create(self, validated_data):
+        booking = validated_data.get('booking')
+        requesting_user = self.context['request'].user
+
+        if not booking:
+            raise serializers.ValidationError("A booking is required to create a payment.")
+
+        if booking.renter != requesting_user and booking.space.owner != requesting_user:
+             raise PermissionDenied("You are not authorized to pay for this booking.")
+
+        if Payment.objects.filter(booking=booking).exists():
+            raise serializers.ValidationError("A payment for this booking already exists.")
+
+        validated_data['user'] = requesting_user
+        validated_data['amount'] = booking.amount_total
+        validated_data['status'] = 'completed'  
+        
+        payment_method = PaymentMethod.objects.filter(user=requesting_user, is_default=True).first()
+        if not payment_method:
+            payment_method = PaymentMethod.objects.filter(user=requesting_user).first()
+        
+        if not payment_method:
+            raise serializers.ValidationError("No payment method found for this user. Please add one.")
+            
+        validated_data['payment_method'] = payment_method
+        
+        validated_data['transaction_ref'] = f"txn_{booking.booking_id}"
+
+        return super().create(validated_data)
+
+
+
 class BookingSerializer(serializers.ModelSerializer):
     renter = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), 
         required=False
     )
+    space = ParkingSpaceSerializer(read_only=True)  
+    user = UserSerializer(read_only=True)
+    payment_status = serializers.CharField(read_only=True) 
+
     class Meta:
         model = Booking
-        fields = '__all__'
-        read_only_fields = ('renter',)
-
-class PaymentMethodSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = PaymentMethod
         fields = [
-            "payment_method_id",
-            "user",        
-            "card_brand",
-            "last4",
-            "expiry_month",
-            "expiry_year",
-            "is_default",
-            "token",
-            "name_on_card",
-            "created_at",
+            'booking_id', 'space', 'user', 'start_time', 'end_time', 
+            'amount_total', 'status', 'payment_status'
         ]
-        read_only_fields = ["user", "payment_method_id", "created_at"]
-
-class PaymentSerializer(serializers.ModelSerializer):
-    class Meta:                                             
-        model = Payment
-        fields = ('booking', 'user', 'amount', 'status', 'payment_method', 'created_at', 'refunded_at', 'transaction_ref')
-
-        def create(self, validated_data):
-            payment = Payment.objects.create_payment(
-                booking=validated_data['booking'],
-                user=validated_data['user'],
-                amount=validated_data['amount'],
-                status=validated_data['status'],
-                payment_method=validated_data['payment_method'],
-                created_at=validated_data.get('created_at', None),
-                refunded_at=validated_data.get('refunded_at', None),
-                transaction_ref=validated_data['transaction_ref'],
-            )
-            return payment
-
+        read_only_fields = ('renter',)
 
 class MessageSerializer(serializers.ModelSerializer):
     sender_email = serializers.ReadOnlyField(source='sender.email')
@@ -148,7 +167,6 @@ class SupportTicketSerializer(serializers.ModelSerializer):
                   'status', 'created_at', 'resolved_at')
         read_only_fields = ('ticket_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-            # 'user': {'write_only': True, 'required': False}, 
             'status': {'read_only': True}, 
         }
         
@@ -166,7 +184,6 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
                   'service_type', 'status', 'created_at', 'resolved_at', 'notes')
         read_only_fields = ('request_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-            # 'user': {'write_only': True, 'required': False}, 
             'booking': {'write_only': True, 'required': True}, 
             'status': {'read_only': True},
         }
