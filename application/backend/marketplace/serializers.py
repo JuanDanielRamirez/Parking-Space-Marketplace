@@ -94,7 +94,7 @@ class BookingSerializer(serializers.ModelSerializer):
         queryset=User.objects.all(), 
         required=False
     )
-    space = ParkingSpaceSeriaSpaceSerializer(read_only=True)  
+    space = ParkingSpaceSerializer(read_only=True)  
     user = UserSerializer(read_only=True)
     payment_status = serializers.CharField(read_only=True) 
 
