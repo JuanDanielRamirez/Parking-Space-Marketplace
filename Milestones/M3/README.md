@@ -3,6 +3,7 @@
 This milestone **includes three checkpoints**:
 
 ## Table of Contents
+
 - **Checkpoint 1:** Technical Documentation
   - [Collaborative Approach](#head1)
   - [Technical Documentation](#head2)
@@ -15,7 +16,7 @@ This milestone **includes three checkpoints**:
   - [HP: User Interface (UI)](#head9)
   - [HP: User Experience (UX)](#head10)
   - [Submission Guidelines](#head12)
-- **Checkpoint 3:** Software Review and Backend Components 
+- **Checkpoint 3:** Software Review and Backend Components
   - [GitHub Organization](#head13)
   - [Coding Standards](#head14)
   - [Frameworks Deployment](#head15)
@@ -23,26 +24,25 @@ This milestone **includes three checkpoints**:
   - [Security Practices](#head17)
   - [Grading Rubrics for Checkpoint #3](#head18)
   
-
 ---
 
-The following sections provide detailed descriptions of the tasks required for each checkpoint. All team members are 
-expected to read the entire document. The Team Lead is responsible for coordinating and leading the team's efforts 
+The following sections provide detailed descriptions of the tasks required for each checkpoint. All team members are
+expected to read the entire document. The Team Lead is responsible for coordinating and leading the team's efforts
 throughout all checkpoints in this milestone.
 
-##  Checkpoint #1: Technical Documentation 
+## Checkpoint #1: Technical Documentation
 
 **Objective:** Develop the following components to establish the foundation of your project:
 
-- **Define exactly what product you are delivering.** We will come to “temporal” agreement on what the final 
-  application is going to look like in terms of functionality, especially which functional items are priority 1 (P1). 
+- **Define exactly what product you are delivering.** We will come to “temporal” agreement on what the final
+  application is going to look like in terms of functionality, especially which functional items are priority 1 (P1).
   This will be  the base for your final commitment to the instructor/client that will be made in M4
 
-- **Ensure software development is on track.** We will verify that all the SW components are installed and integrated 
-   and that most major functions work.  The software you present must follow adopted coding style, be reasonably 
-   documented and deployed on the final deployment platform. GitHub usage (organization, comments to postings etc.) will also be checked. 
+- **Ensure software development is on track.** We will verify that all the SW components are installed and integrated
+   and that most major functions work.  The software you present must follow adopted coding style, be reasonably
+   documented and deployed on the final deployment platform. GitHub usage (organization, comments to postings etc.) will also be checked.
 
-- **Provide feedback on all major UI screens and functionality.** This will be done through a review of the so-called horizontal or UI prototype (see below). 
+- **Provide feedback on all major UI screens and functionality.** This will be done through a review of the so-called horizontal or UI prototype (see below).
 
 - **Check software architecture** by reviewing your code, the database and overall design at a high level (may be done partially off-line, remotely)
 
@@ -54,10 +54,9 @@ throughout all checkpoints in this milestone.
 
 - **Ensure software development is effective** by verifying your team’s coding practices, software engineering practices and usage of team development tools
 
-
-**Initial Input:** The technical documentation from this milestone must have to be reasonably consistent with the 
-one created in Milestone 2 (version 2) and instructors or grader feedback, but it can also differ 
-from Milestone 2 based on what you discover and develop in your design process in the spirit of iterative SE process and based on the feedback you get. 
+**Initial Input:** The technical documentation from this milestone must have to be reasonably consistent with the
+one created in Milestone 2 (version 2) and instructors or grader feedback, but it can also differ
+from Milestone 2 based on what you discover and develop in your design process in the spirit of iterative SE process and based on the feedback you get.
 
 ### <a id="head1"></a> Collaborative Approach
 
@@ -68,25 +67,24 @@ To effectively create and complete the M3 document, I recommend the following co
 
 2. **Division of Work:**
    - The Technical Writer assigns individual chapters to each team member.
-   - It is strongly recommended that all team members collaborate on the most important sections of this checkpoint simultaneously. 
+   - It is strongly recommended that all team members collaborate on the most important sections of this checkpoint simultaneously.
      This approach ensures high-quality and synchronized work.
 
 3. **Document Integration:**
-   - The Technical Writer collects the chapters, edits, and corrects them, and integrates them into a well-formatted 
-     document with consistent fonts and formatting. Repeat this step as needed. 
-   - Recommended tools to create-edit your document include [GitBook](https://www.gitbook.com/) or [Notion](https://www.notion.so/) 
+   - The Technical Writer collects the chapters, edits, and corrects them, and integrates them into a well-formatted
+     document with consistent fonts and formatting. Repeat this step as needed.
+   - Recommended tools to create-edit your document include [GitBook](https://www.gitbook.com/) or [Notion](https://www.notion.so/)
      (note that Notion's free tier is limited). Google Docs can also be used.
 
 4. **Team Review:**
-   - The Technical Writer, with the supervision of the Team Lead, posts the final draft document on the team repository. 
+   - The Technical Writer, with the supervision of the Team Lead, posts the final draft document on the team repository.
      All team members should read the full document for one last review and provide any feedback.
 
 5. **Finalization:**
    - The **Technical Writer** finalizes the document based on the team's feedback.
-   - The Team Lead is responsible for approving the document for final submission. If the document is returned by 
+   - The Team Lead is responsible for approving the document for final submission. If the document is returned by
      the CTO (instructor), it will be considered the Team Lead's responsibility, as ensuring the submission of high-quality
      work is one of the key duties of the Team Lead.
-   
 
 ### <a id="head2"></a> Technical Documentation
 
@@ -131,7 +129,7 @@ In the document for Milestone 3 version 1 (`M3v1.pdf`), you must include **all**
 
    - **I recommend assigning this task to the frontend team.**
 
-   - **Wireframe Creation**: Develop an updated and detailed version of your mockups/storyboards using a wireframe approach for all use cases. 
+   - **Wireframe Creation**: Develop an updated and detailed version of your mockups/storyboards using a wireframe approach for all use cases.
 
    - **Purpose of Wireframes:** Your wireframes should clearly demonstrate the sequence of steps a user takes to achieve specific goals within the application. For example, an effective wireframe will illustrate the step-by-step process of a successful sign-up flow, highlighting the UI/UX transitions between screens. Ensure that each wireframe includes lines or arrows pointing to the next screen that appears after a user action, such as clicking a button or editing an item.
 
@@ -141,10 +139,9 @@ In the document for Milestone 3 version 1 (`M3v1.pdf`), you must include **all**
 
    - **Tool Recommendation:** I recommend using [Figma](https://www.figma.com/) to create your wireframes for this section. Figma provides robust tools for creating detailed and interactive wireframes that align with professional standards.
 
-   - **Presentation:** 
-       - Ensure that the wireframes are presented clearly in the hard copy of your Milestone 3 document. If the wireframes are not easy to read, they cannot be graded. Pay attention to the layout and readability to facilitate a smooth review process. 
+   - **Presentation:**
+       - Ensure that the wireframes are presented clearly in the hard copy of your Milestone 3 document. If the wireframes are not easy to read, they cannot be graded. Pay attention to the layout and readability to facilitate a smooth review process.
        - Please provide a link to your wireframes created in [Figma](https://www.figma.com/).
-
 
 6. **High-Level System Design**
 
@@ -157,35 +154,31 @@ In the document for Milestone 3 version 1 (`M3v1.pdf`), you must include **all**
       - **Enhanced Entity-Relationship (EER) Diagram:** Based on your ERD from Milestone 2, create an EER diagram to model all the objects (tables) in your database. For this section, I recommend using [MySQL Workbench](https://www.mysql.com/products/workbench/).
   
    6.2 **Backend Architecture**
-      - **Expand and refine** the backend architecture you developed in Milestone 2 Version 2 (M2V2). 
-      - **Incorporate any new components or services** required to support additional features, improve scalability, 
-        or enhance the overall system design. Ensure that the updated architecture aligns with the current project 
+      - **Expand and refine** the backend architecture you developed in Milestone 2 Version 2 (M2V2).
+      - **Incorporate any new components or services** required to support additional features, improve scalability,
+        or enhance the overall system design. Ensure that the updated architecture aligns with the current project
         requirements and supports seamless integration with the frontend and database components.
-
-
 
 7. **List of Team Contributions:**
     - **Part #1 (Must be completed by team lead Only):**
       - Provide a detailed list of contributions made by each team member for both Checkpoint #1 and Checkpoint #2 of this milestone
-      - Assign a contribution score to each member, using a scale from 1 to 10 (1 = no contribution, 10 = maximum contribution). 
-        The instructor also tracks each member's contributions. Misrepresenting contributions will not be tolerated. 
-        The Team Lead must be honest in evaluating team members. If a discrepancy arises between the Team Lead’s score 
-        and the instructor’s observations (e.g., an 8 versus a 2), it will be assumed that the team is covering up for 
-        a lack of effort, negatively impacting the overall team grade. While being a Team Lead is rewarding for learning 
+      - Assign a contribution score to each member, using a scale from 1 to 10 (1 = no contribution, 10 = maximum contribution).
+        The instructor also tracks each member's contributions. Misrepresenting contributions will not be tolerated.
+        The Team Lead must be honest in evaluating team members. If a discrepancy arises between the Team Lead’s score
+        and the instructor’s observations (e.g., an 8 versus a 2), it will be assumed that the team is covering up for
+        a lack of effort, negatively impacting the overall team grade. While being a Team Lead is rewarding for learning
         and leadership development, it carries significant responsibility, as the team’s grade depends on the Lead's actions.
     - **Part #2 (Must be completed by all team members):**
-      - Every team member, including the Team Lead, must email the CTO ([jortizco@sfsu.edu](mailto:jortizco@sfsu.edu)) with any feedback or 
-        complaints about other team members or the team as a whole. 
-      - You can follow the following template for guidance: [Feedback-Complaints Email](#head6). 
-          - **Note:** This template is provided as a reference only. Please personalize your feedback based on your 
-            unique experiences with your team. Do not copy and paste the content directly; instead, use it as a starting 
+      - Every team member, including the Team Lead, must email the CTO ([jortizco@sfsu.edu](mailto:jortizco@sfsu.edu)) with any feedback or
+        complaints about other team members or the team as a whole.
+      - You can follow the following template for guidance: [Feedback-Complaints Email](#head6).
+          - **Note:** This template is provided as a reference only. Please personalize your feedback based on your
+            unique experiences with your team. Do not copy and paste the content directly; instead, use it as a starting
             point to craft your own detailed and honest feedback.
-      - **Complaints will remain anonymous, known only to the instructor.** If necessary, the instructor may address 
-        issues with the Team Lead, but the identities of those who provided feedback will not be disclosed. 
-        This process is similar to performance evaluations in software companies, where HR or managers use feedback 
+      - **Complaints will remain anonymous, known only to the instructor.** If necessary, the instructor may address
+        issues with the Team Lead, but the identities of those who provided feedback will not be disclosed.
+        This process is similar to performance evaluations in software companies, where HR or managers use feedback
         to make decisions about promotions and team dynamics.
-
-
 
 ### <a id="head3"></a> Background Reading
 
@@ -195,18 +188,17 @@ In the document for Milestone 3 version 1 (`M3v1.pdf`), you must include **all**
 
 In Checkpoint #1, students can earn a maximum of 7 points. Here’s how the grading process will work:
 
-- **Team Grade:** The grade your team receives for the `M3v1.pdf` document is provisional (we'll refer to it as grade **G**), 
+- **Team Grade:** The grade your team receives for the `M3v1.pdf` document is provisional (we'll refer to it as grade **G**),
   unless otherwise specified. This grade reflects the overall team performance.
 
-- **Individual Grade:** Your individual grade is determined by two factors: the team grade **G** and your personal 
-   contributions. The maximum grade you can achieve for `M3v1.pdf` is **G**. 
+- **Individual Grade:** Your individual grade is determined by two factors: the team grade **G** and your personal
+   contributions. The maximum grade you can achieve for `M3v1.pdf` is **G**.
   - If you fully contributed to the milestone, you will receive the full **G** grade.
   - If your contributions were less than expected, your grade will be lower than **G**, depending on the extent of your involvement.
 
-- **Final Grade for this Checkpoint:** After your team revises the work in the `M3v2.pdf` document based on our feedback, 
-  the grade **G** may be adjusted **upward**. This adjustment will only apply to students who contributed fully to the 
+- **Final Grade for this Checkpoint:** After your team revises the work in the `M3v2.pdf` document based on our feedback,
+  the grade **G** may be adjusted **upward**. This adjustment will only apply to students who contributed fully to the
   revisions. Your grade in `M3v2.pdf` will be your **final grade** for this checkpoint.
-
 
 ### <a id="head6"></a> Submission Guidelines (Checkpoint #1)
 
@@ -214,15 +206,16 @@ In Checkpoint #1, students can earn a maximum of 7 points. Here’s how the grad
 
 1. ***Submission Required from All Team Members***
 
-> **DO NOT add (Cc'd) your team members in this email** 
+> **DO NOT add (Cc'd) your team members in this email**
+
 - All the team members will email the CTO (instructor: [jortizco@sfsu.edu](mailto:jortizco@sfsu.edu)) with the following details:
   - **Subject:** CSC648.848.05 Team 0N Milestone 3 Feedback-Complaints
   - **Body:**
-    - Provide individual feedback or/and complaints for every individual member of your team. Note that you are not 
-      allowed to score nor mention detailed contributions in this email. Team lead will already do that in the document. 
+    - Provide individual feedback or/and complaints for every individual member of your team. Note that you are not
+      allowed to score nor mention detailed contributions in this email. Team lead will already do that in the document.
       The goal of this email is to learn more about your perspective of every member of the team, or to voice anything that in
       your opinion is not quite working about this individual
-    - Provide feedback or/and complaints for the team as a whole. Talk about the dynamics of the team so far and in your opinion, 
+    - Provide feedback or/and complaints for the team as a whole. Talk about the dynamics of the team so far and in your opinion,
       what could be done to make your team more effective.
     - Follow the template email show below
 
@@ -274,37 +267,35 @@ In Checkpoint #1, students can earn a maximum of 7 points. Here’s how the grad
 
 2. ***Submission Required from the Team Lead Only***
 
-**You must follow the instructions below PRECISELY. Additionally, We will consider only for grading work hosted 
+**You must follow the instructions below PRECISELY. Additionally, We will consider only for grading work hosted
 in your default branch (Master or Main branch)**
 
 - Upload into milestone 3 folder a document named `M3v1.pdf` with all work
 - The Team Lead will email the CTO (instructor: [jortizco@sfsu.edu](mailto:jortizco@sfsu.edu)) with the following details:
-   - **Cc:** All team members and the TA, Cole ([cchiodo@sfsu.edu](mailto:cchiodo@sfsu.edu)).
-   - **Subject:** CSC648.848.05 Team 0N M3v1 Submission, where N must be replaced with your team number
-   - **Body:**
-     - A brief greeting and a sentence explaining the purpose of the email.
-     - A link (not the PDF document) to your Milestone 3 folder in your repository, where the document `M3v1.pdf` 
+  - **Cc:** All team members and the TA, Cole ([cchiodo@sfsu.edu](mailto:cchiodo@sfsu.edu)).
+  - **Subject:** CSC648.848.05 Team 0N M3v1 Submission, where N must be replaced with your team number
+  - **Body:**
+    - A brief greeting and a sentence explaining the purpose of the email.
+    - A link (not the PDF document) to your Milestone 3 folder in your repository, where the document `M3v1.pdf`
        containing all the technical documentation for this milestone is located.
 
 ### <a id="head7"></a> Revisions (Checkpoint #1)
 
-- The instructor or grader will assign a grade and provide detailed feedback on your `M3v1.pdf` document. This feedback 
+- The instructor or grader will assign a grade and provide detailed feedback on your `M3v1.pdf` document. This feedback
   will be sent to all team members via email.
   
-- After receiving the feedback, the team must **freeze** the `M3v1.pdf` document in the Milestone 1 folder and apply 
+- After receiving the feedback, the team must **freeze** the `M3v1.pdf` document in the Milestone 1 folder and apply
   all necessary revisions to a new document named `M3v2.pdf`, which should also be placed in the same folder.
 
-
-- Whenever a new milestone (V1) is graded, we will also re-grade the `V2` version of the previous milestone to ensure 
-  all required revisions were properly made. This process is in place to help you base your new milestones (V1) on 
+- Whenever a new milestone (V1) is graded, we will also re-grade the `V2` version of the previous milestone to ensure
+  all required revisions were properly made. This process is in place to help you base your new milestones (V1) on
   the corrected work in `V2` of the previous milestones, preventing the continuation of any mistakes from earlier versions.
 
-
 ---
 
 ---
 
-## Checkpoint #2: Horizontal Prototype (HP) 
+## Checkpoint #2: Horizontal Prototype (HP)
 
 **Objective:** Develop a horizontal prototype (HP) based on the wireframes created in previous milestones.  
 This prototype should focus on the following components:
@@ -315,7 +306,6 @@ This prototype should focus on the following components:
   - Interactive elements like buttons, menus, and search bars, reflecting the flow defined in the wireframes.
 
 - **User Experience (UX):** Ensure the prototype is easy to navigate and user-friendly, reflecting the wireframe’s focus on intuitive design and usability.
-
 
 ### <a id="head8"></a> Collaborative Approach
 
@@ -362,48 +352,49 @@ This section focuses on ensuring that the UI provides a smooth and intuitive use
    - **Implementation:** During class, the instructor will project your prototype on the classroom screen and walk through it as if they were a first-time user. The instructor will navigate through the application, testing key features and functionalities in real-time to simulate actual user interaction.
    - **Testing:** The instructor will provide immediate feedback on the usability, design clarity, and overall user satisfaction. The team should be prepared to observe this live testing, take notes, and ask questions to clarify any points of confusion. After class, the team will make the necessary adjustments to improve the user experience based on the feedback received.
 
-
-**Note:** Although this prototype focuses primarily on the frontend UI/UX, the backend team should continue working 
-concurrently on all other functionalities, whether they are included in the prototype or not. This will ensure that the 
+**Note:** Although this prototype focuses primarily on the frontend UI/UX, the backend team should continue working
+concurrently on all other functionalities, whether they are included in the prototype or not. This will ensure that the
 team is well-prepared and ahead of schedule for the beta prototype in Milestone 4.
 
-
-> **You must follow the instructions below PRECISELY. Additionally, We will consider only for grading work hosted 
+> **You must follow the instructions below PRECISELY. Additionally, We will consider only for grading work hosted
 in your default branch (Master or Main branch)**
 
 - All your code for this prototype must be hosted in your cloud instance and application folder of your repository
 - The Team Lead will email the CTO (instructor: [jortizco@sfsu.edu](mailto:jortizco@sfsu.edu)) with the following details:
-   - **Cc:** All team members 
-   - **Subject:** CSC648.848.05 Team NN M3 Checkpoint #2 (HP Prototype) Submission, where NN must be replaced by your team number.
-   - **Body:** 
-       - The URL pointing to your prototype. Note that this URL should be exactly the same as the one found in your main README file.
-   - **Notes:** Please include any additional information that may assist with executing or grading the current task. 
+  - **Cc:** All team members
+  - **Subject:** CSC648.848.05 Team NN M3 Checkpoint #2 (HP Prototype) Submission, where NN must be replaced by your team number.
+  - **Body:**
+    - The URL pointing to your prototype. Note that this URL should be exactly the same as the one found in your main README file.
+  - **Notes:** Please include any additional information that may assist with executing or grading the current task.
      This could include setup instructions, known issues, or any special considerations we should be aware of during the evaluation.
 
 ---
 
-## Checkpoint 3: Software Review and Backend Components 
+## Checkpoint 3: Software Review and Backend Components
 
 ### <a id="head13"></a> GitHub Organization
-   - **Description:** This section evaluates how well your team has organized the project repository on GitHub. Key aspects include branch management, use of pull requests, clear commit messages, and an organized file structure. The goal is to ensure that the repository is easy to navigate, collaborative, and follows best practices for version control.
+
+- **Description:** This section evaluates how well your team has organized the project repository on GitHub. Key aspects include branch management, use of pull requests, clear commit messages, and an organized file structure. The goal is to ensure that the repository is easy to navigate, collaborative, and follows best practices for version control.
 
 ### <a id="head14"></a> Coding Standards
-   - **Description:** This section assesses adherence to the coding standards defined by your team or project guidelines. This includes consistency in code formatting, use of comments, variable naming conventions, and overall code readability. The objective is to maintain a clean, readable, and maintainable codebase.
+
+- **Description:** This section assesses adherence to the coding standards defined by your team or project guidelines. This includes consistency in code formatting, use of comments, variable naming conventions, and overall code readability. The objective is to maintain a clean, readable, and maintainable codebase.
 
 ### <a id="head15"></a> Frameworks Deployment
-   - **Description:** This section evaluates the deployment and integration of frameworks used in your project. This includes ensuring that the chosen frameworks are properly set up, correctly integrated with other components, and effectively utilized to enhance the functionality of the application.
+
+- **Description:** This section evaluates the deployment and integration of frameworks used in your project. This includes ensuring that the chosen frameworks are properly set up, correctly integrated with other components, and effectively utilized to enhance the functionality of the application.
 
 ### <a id="head16"></a> Database Organization
-   - **Description:** This section focuses on the structure and organization of the database. This includes evaluating the schema design, normalization, and how well the database supports the application's needs. The goal is to ensure that the database is efficient, scalable, and well-organized.
+
+- **Description:** This section focuses on the structure and organization of the database. This includes evaluating the schema design, normalization, and how well the database supports the application's needs. The goal is to ensure that the database is efficient, scalable, and well-organized.
 
 ### <a id="head17"></a> Security Practices
-   - **Description:** This section assesses the implementation of security practices within the project. This includes secure coding practices, data encryption, access control, and protection against common vulnerabilities. The objective is to ensure that the application is secure and resilient against attacks.
 
+- **Description:** This section assesses the implementation of security practices within the project. This includes secure coding practices, data encryption, access control, and protection against common vulnerabilities. The objective is to ensure that the application is secure and resilient against attacks.
 
 ---
 
-Best of luck, team! 💻 May your wireframes transform into a seamless user experience, your code be clean and secure, 
+Best of luck, team! 💻 May your wireframes transform into a seamless user experience, your code be clean and secure,
 your repository be organized and pristine, and your backend runs like a well-oiled machine! 🚀 🎯
 
 ---
-

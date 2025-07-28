@@ -1,27 +1,32 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
-from .views import RegisterView, LoginView, MeView
-
-
+from .views import MeView, LoginView, RegisterView, PaymentViewSet, UserViewSet, ParkingSpaceViewSet, BookingViewSet, ReviewViewSet, MessageViewSet #UserStatusView
+ #Note: Litterally everything is tied to 'users' so 
+ #there is no specific person assigned this to this endpoint.
+#If you see a broken componant associated with 'users' then just fix it.
+# You will learn how to use websockets to be able to
+#work on messages, notifications, and service requests.
 router = DefaultRouter()
-router.register(r'users', views.UserViewSet)
-router.register(r'spaces', views.ParkingSpaceViewSet)
-router.register(r'bookings', views.BookingViewSet)
-router.register(r'payment-methods', views.PaymentMethodViewSet)
-router.register(r'payments', views.PaymentViewSet)
-router.register(r'messages', views.MessageViewSet)
-router.register(r'reviews', views.ReviewViewSet)
-router.register(r'admin-actions', views.AdminActionViewSet)
-router.register(r'support-tickets', views.SupportTicketViewSet)
-router.register(r'service-requests', views.ServiceRequestViewSet)
-router.register(r'notifications', views.NotificationViewSet)
+router.register(r'users', views.UserViewSet) #everyone
+router.register(r'spaces', views.ParkingSpaceViewSet) #juan
+router.register(r'bookings', views.BookingViewSet) # juan
+router.register(r'payment-methods', views.PaymentMethodViewSet) # nathan
+router.register(r'payments', views.PaymentViewSet)  # nathan
+router.register(r'messages', views.MessageViewSet)  # stella
+router.register(r'reviews', views.ReviewViewSet) # el juliana
+router.register(r'admin-actions', views.AdminActionViewSet) # fatma
+router.register(r'support-tickets', views.SupportTicketViewSet) # krish
+router.register(r'service-requests', views.ServiceRequestViewSet) # krish
+router.register(r'notifications', views.NotificationViewSet)  # stella
 
 urlpatterns = [
     path('', include(router.urls)),
     path('register/', RegisterView.as_view(), name='register'),
     path('login/', LoginView.as_view(), name='login'),
     path('me/', MeView.as_view(), name='me'),
+    #path('users/status/', UserStatusView.as_view(), name='user-status'),
+    
 ]
 
 

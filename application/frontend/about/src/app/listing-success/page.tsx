@@ -94,7 +94,7 @@ export default function ListingSuccessPage() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up" style={{ animationDelay: '0.6s' }}>
 
           <Link 
-            href="/my-listings"
+            href="/my-listings" 
 
             className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-3 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all transform hover:scale-105 font-semibold"
           >

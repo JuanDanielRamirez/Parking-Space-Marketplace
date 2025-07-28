@@ -323,3 +323,19 @@ h1, h2, h3, h4, h5, h6 {
   
   transform: translateX(100%);
 }
+
+aside{
+  position: fixed;
+  right: 0;
+  top: 40px;
+  bottom: 0;
+  padding: 25px;
+  background-color: #f1f5f9;
+  transform:translateX(100%);
+  transition: 0.15s ease transform;
+  z-index: 10;
+}
+
+aside.visible{
+  transform:translateX(0);
+}

@@ -8,9 +8,55 @@ https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
 """
 
 import os
+from django.core.asgi import get_asgi_application # type: ignore
+from channels.routing import ProtocolTypeRouter, URLRouter # type: ignore
+from channels.auth import AuthMiddlewareStack # type: ignore
 
-from django.core.asgi import get_asgi_application
+import marketplace.messaging.chat.routing
+
+import marketplace.messaging.notifications.routing
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "parkingbnb.settings")
 
-application = get_asgi_application()
+application = ProtocolTypeRouter({
+    "http": get_asgi_application(),
+    "websocket": AuthMiddlewareStack(
+        URLRouter(
+            marketplace.messaging.chat.routing.websocket_urlpatterns +
+            marketplace.messaging.notifications.routing.websocket_urlpatterns
+        )
+    ),
+})
+
+
+
+# import os
+# import django
+# from channels.routing import ProtocolTypeRouter, URLRouter
+
+# from django.core.asgi import get_asgi_application
+# from channels.auth import AuthMiddlewareStack
+# import notifications.routing
+
+# os.environ.setdefault("DJANGO_SETTINGS_MODULE", "parkingbnb.settings")
+# django.setup()
+
+# application = ProtocolTypeRouter({
+#     "http": get_asgi_application(),
+#     "websocket": AuthMiddlewareStack(
+#         URLRouter(
+#             notifications.routing.websocket_urlpatterns
+#         )
+#     ),
+# })
+
+
+#original
+
+# import os
+
+# from django.core.asgi import get_asgi_application
+
+# os.environ.setdefault("DJANGO_SETTINGS_MODULE", "parkingbnb.settings")
+
+# application = get_asgi_application()
