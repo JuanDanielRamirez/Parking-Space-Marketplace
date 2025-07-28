@@ -150,8 +150,8 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
       </div>
       <form className="flex p-2 border-t bg-slate-50" onSubmit={handleSend}>
         <input
-          className="flex-1 px-3 py-2 rounded-xl border mr-2"
-          placeholder="Type your message..."
+          type="text"
+          className="w-full px-4 py-4 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
           value={input}
           onChange={handleInput}
         />

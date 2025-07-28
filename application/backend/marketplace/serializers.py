@@ -1,5 +1,8 @@
+from turtle import write
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import serializers
+
+from application.backend.marketplace import admin
 from .models import *
 
 class UserSerializer(serializers.ModelSerializer):
@@ -111,6 +114,19 @@ class MessageSerializer(serializers.ModelSerializer):
     recipient_email = serializers.ReadOnlyField(source='recipient.email')
     booking_id = serializers.ReadOnlyField(source='booking.booking_id')
     file_url = serializers.SerializerMethodField()
+    
+    recipient = serializers.UUIDField(write_only=True)
+
+    def validate_recipient(self, value):
+        try:
+            user = User.objects.get(id=value)
+            return user
+        except User.DoesNotExist:
+            if str(value) == 'admin':
+                return admin.get_admin_user()
+        except User.DoesNotExist:
+            raise serializers.ValidationError("Admin user not found.")
+        raise serializers.ValidationError("Recipient user not found.")
 
     def get_file_url(self, obj):
         if obj.file and hasattr(obj.file, 'url'):
@@ -131,6 +147,7 @@ class MessageSerializer(serializers.ModelSerializer):
         read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at', 'file_url')
         extra_kwargs = {
             'file': {'required': False, 'allow_null': True},
+            'booking': {'required': False, 'allow_null': True}
         }
                 
 class ReviewSerializer(serializers.ModelSerializer):

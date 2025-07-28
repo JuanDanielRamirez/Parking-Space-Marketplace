@@ -171,6 +171,7 @@ class Message(models.Model):
     is_support = models.BooleanField(default=False) 
     is_flagged = models.BooleanField(default=False)
     flagged_reason = models.CharField(max_length=100, blank=True, null=True)
+    is_admin = models.BooleanField(default=False)
 
     class Meta:
         indexes = [
@@ -201,7 +202,7 @@ class AdminAction(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='admin_actioned', null=True, blank=True)
     action_type = models.CharField(
         max_length=20,
-        choices=[('ban','Ban'),('warn','Warn'),('refund','Refund'),('edit','Edit'),('resolve_ticket','Resolve Ticket')],
+        choices=[('ban','Ban'),('warn','Warn'),('refund','Refund'),('edit','Edit'),('resolve_ticket','Resolve Ticket'),('other','Other')],
         db_index=True
     )
     reason = models.TextField()
