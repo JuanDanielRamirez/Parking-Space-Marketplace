@@ -12,14 +12,11 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
-<<<<<<< HEAD
 from django.core.exceptions import PermissionDenied
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 # from channels.layers import get_channel_layer
 # from asgiref.sync import async_to_sync
-=======
 from django.utils import timezone
->>>>>>> El-Juliana
 
 
 
