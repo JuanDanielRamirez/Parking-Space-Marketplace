@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import { useAPI } from "../../context/useAPI"; // API connection for making requests
-import { useAuth } from "../../context/AuthContext";
+import { useAuth,  } from "../../context/AuthContext";
 import { useWebSocket } from "../hooks/useWebSocket"; // Custom hook for WebSocket connection
 import { Paperclip } from "lucide-react";
 
@@ -22,13 +22,13 @@ interface ChatBoxProps {
   wsRoomId: string;
 }
 
-const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE_URL || "ws://52.52.40.129:8000";
-// Default WebSocket base URL
+const WS_BASE = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/^http/, "ws");
 
 export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxProps) {
-  const wsUrl = `${WS_BASE}/ws/chat/${wsRoomId}/`; //generated WebSocket URL for the chat room
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
   const { get, post } = useAPI();
+  const token = accessToken || localStorage.getItem("access_token");
+  const wsUrl = `${WS_BASE}/ws/chat/${wsRoomId}/?token=${token}`;
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [typingUser, setTypingUser] = useState<string | null>(null);
