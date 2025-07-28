@@ -108,8 +108,9 @@ class Booking(models.Model):
     last_updated = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        space_name = getattr(self.space, 'title', self.space.address if self.space else 'N/A Space')
-        return f"Booking for {self.space.title} by {self.user.email}"
+        space_address = self.space.address if self.space else 'N/A Space'
+        renter_email = self.renter.email if self.renter else 'N/A Renter'
+        return f"Booking for {space_address} by {renter_email}"
 
     class Meta:
         indexes = [
