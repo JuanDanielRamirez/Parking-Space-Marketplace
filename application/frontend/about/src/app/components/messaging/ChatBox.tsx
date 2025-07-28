@@ -1,8 +1,8 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { useAPI } from "../../context/useAPI";
+import { useAPI } from "../../context/useAPI"; // API connection for making requests
 import { useAuth } from "../../context/AuthContext";
-import { useWebSocket } from "../hooks/useWebSocket";
+import { useWebSocket } from "../hooks/useWebSocket"; // Custom hook for WebSocket connection
 import { Paperclip } from "lucide-react";
 
 interface Message {
@@ -23,10 +23,10 @@ interface ChatBoxProps {
 }
 
 const WS_BASE = process.env.NEXT_PUBLIC_WS_BASE_URL || "ws://52.52.40.129:8000";
-
+// Default WebSocket base URL
 
 export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxProps) {
-  const wsUrl = `${WS_BASE}/ws/chat/${wsRoomId}/`;
+  const wsUrl = `${WS_BASE}/ws/chat/${wsRoomId}/`; //generated WebSocket URL for the chat room
   const { user } = useAuth();
   const { get, post } = useAPI();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -38,8 +38,8 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    (async () => {
-      const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`);
+    (async () => { // API connection for fetching messages
+      const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`); 
       setMessages(res.data);
     })();
   }, [get, recipientId, bookingId]);
@@ -87,7 +87,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
       formData.append("content", input.trim());
       formData.append("file", file);
 
-      res = await post("/messages/", formData, {
+      res = await post("/messages/", formData, { // API connection for sending messages with file attachments
         headers: { "Content-Type": "multipart/form-data" },
       });
     } else {
@@ -96,7 +96,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
         booking: bookingId,
         content: input.trim(),
       };
-      res = await post("/messages/", messageData);
+      res = await post("/messages/", messageData); // API connection for sending text messages
     }
     wsSend({ ...res.data, sender_email: user?.email });
     setInput("");
@@ -150,8 +150,8 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
       </div>
       <form className="flex p-2 border-t bg-slate-50" onSubmit={handleSend}>
         <input
-          className="flex-1 px-3 py-2 rounded-xl border mr-2"
-          placeholder="Type your message..."
+          type="text"
+          className="w-full px-4 py-4 bg-slate-50/50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
           value={input}
           onChange={handleInput}
         />

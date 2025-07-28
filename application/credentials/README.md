@@ -48,75 +48,9 @@ This section explains how to securely log in to the EC2 instance where the appli
 
 Upon successful connection, your terminal prompt will change to something like `ubuntu@ip-172-31-25-40:~$` indicating you are now logged into the EC2 instance.
 
-## Running the Next.js Application on Your EC2 Instance (Production)
-
-1. **Install Dependencies**
-
-    bash
-
-    CopyEdit
-
-    `npm install`
-
-2. **Create a Production Build**  
-    While inside your application folder, run:
-
-    bash
-
-    CopyEdit
-
-    `npm run build`
-
-3. **Start the App in the Background (Production Mode)**  
-    Use `nohup` to run the server in the background and log output:
-
-    bash
-
-    CopyEdit
-
-    `nohup npm run start > output.log 2>&1 &`
-
-    * This will start the server in production mode and redirect all output to `output.log`.
-
-    * You can safely close your SSH session; the app will keep running.
-
-4. **Check If the Website Is Running**
-
-    * In your **local browser**, visit:
-
-        arduino
-
-        CopyEdit
-
-        `http://52.52.40.129:3000/about`
-
-    * The About page (or homepage) should load.
-
 5. **If a Next.js Server Is Already Running**
 
     * SSH into your EC2 instance.
-
-    * Find the running Next.js process:
-
-        bash
-
-        CopyEdit
-
-        `ps aux | grep next`
-
-    * Locate the correct **process ID (PID)** (look for the line with `npm run start` or `next start`).
-
-    * Stop the running server by replacing `<processID>` with the actual PID:
-
-        bash
-
-        CopyEdit
-
-        `kill -9 <processID>`
-
-6. **Notes**
-
-    * To stop the server in the future, repeat the above process (`ps aux | grep next`, then `kill -9`).
 
 ---
 
@@ -158,7 +92,7 @@ A dedicated application user (`special_usr`) has been created for secure access.
 
 ## Part 3: Running and Accessing the Next.js Site
 
-The Next.js application code is located on the EC2 instance. You can run it in development mode for easy testing.
+The Next.js application code is located on the EC2 instance.
 
 ### From the EC2 Instance and Local Browser
 
@@ -167,7 +101,7 @@ The Next.js application code is located on the EC2 instance. You can run it in d
 2. **Navigate to the Next.js project directory:**
 
     ```bash
-    cd ~/csc648-848-01-su25-T05/pplication/frontend/about/src/app/about/
+    cd ~/csc648-848-01-su25-T05/pplication/frontend/about/
     ```
 
 3. **Install/Verify Dependencies(optional):** While they should be installed, it's good practice to ensure they are up-to-date:
@@ -176,15 +110,39 @@ The Next.js application code is located on the EC2 instance. You can run it in d
     npm install
     ```
 
-4. **Run the Next.js development server:**
+4. **Run the Next.js server:**
 
-    ```bash
-    npm run dev
-    ```
+   ## Running the Next.js Application on Your EC2 Instance (Production)
+
+1. **Create a Production Build**  
+    While inside your application folder, run:
+
+    bash
+
+    CopyEdit
+
+    `npm run build`
+
+2. **Start the App in the Background (Production Mode)**  
+    Use `nohup` to run the server in the background and log output:
+
+    `nohup npm run start > output.log 2>&1 &`
+
+    * This will start the server in production mode and redirect all output to `output.log`.
+
+    * You can safely close your SSH session; the app will keep running.
+
+3. **Check If the Website Is Running**
+
+    * In your **local browser**, visit:
+
+        `http://52.52.40.129:3000/`
+
+    * The About page (or homepage) should load.
 
     This command will typically start the server on `http://localhost:3000` *on the EC2 instance*. You will see output indicating the server has started. The process will continue to run in your SSH session.
 
-5. **Access the Website from Your Local Browser:**
+4. **Access the Website from Your Local Browser:**
     * Open your web browser on your **local machine**.
     * In the address bar, type the **Public IP Address/DNS of your EC2 instance**, followed by the Next.js port (default 3000):
 
@@ -194,9 +152,19 @@ The Next.js application code is located on the EC2 instance. You can run it in d
 
     * The about page should now load in your browser.
 
-6. **To Stop the Next.js Server:**
-    * Go back to your SSH terminal where `npm run dev` is running.
-    * Press `Ctrl + C` to stop the process.
+5. * Find the running Next.js process:
+
+        `ps aux | grep next`
+
+    * Locate the correct **process ID (PID)** (look for the line with `npm run start` or `next start`).
+
+    * Stop the running server by replacing `<processID>` with the actual PID:
+
+        `kill -9 <processID>`
+
+6. **Notes**
+
+    * To stop the server in the future, repeat the above process (`ps aux | grep next`, then `kill -9`).
 
 ---
 

@@ -1,9 +1,9 @@
-//bookings/page.tsx
+//bookings/page.tsx this file handles the user's bookings, edits, payments, messages, and reviews
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useAuth } from "../context/AuthContext";
-import { useAPI } from "../context/useAPI";
+import { useAPI } from "../context/useAPI"; // API connection for making requests
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -45,12 +45,12 @@ export default function BookingsPage() {
   const [payLoadingId, setPayLoadingId] = useState<string | null>(null);
   const [paymentSuccess, setPaymentSuccess] = useState('');
 
-  useEffect(() => {
-    if (!isLoading && !user) router.push('/login');
+  useEffect(() => { // API connection for redirecting to login if user is not authenticated
+    if (!isLoading && !user) router.push('/login'); 
     async function fetchBookings() {
       setLoading(true);
       try {
-        const res = await api.get(`/bookings/`);
+        const res = await api.get(`/bookings/`); // Fetch bookings from API
         setBookings(res.data);
       } catch {
         setBookings([]);
@@ -64,7 +64,7 @@ export default function BookingsPage() {
   async function handleCancel(bookingId: string) {
     setCancelLoadingId(bookingId);
     try {
-      await api.delete(`/bookings/${bookingId}/`);
+      await api.delete(`/bookings/${bookingId}/`); // API connection for deleting a booking
       setBookings(b => b.filter(x => x.booking_id !== bookingId));
     } catch { alert('Failed to cancel booking.'); }
     setCancelLoadingId(null);
@@ -74,7 +74,7 @@ export default function BookingsPage() {
   async function handleReviewSubmit() {
     if (!reviewText) return setReviewError('Enter your review');
     try {
-      await api.post(`/reviews/`, {
+      await api.post(`/reviews/`, { // API connection for submitting a review
         booking: reviewTarget!.booking_id,
         user: user?.user_id,
         text: reviewText,
@@ -92,7 +92,7 @@ export default function BookingsPage() {
     setMessageTarget(b);
     setMessageLoading(true);
     try {
-      const res = await api.get(`/messages/?booking=${b.booking_id}`);
+      const res = await api.get(`/messages/?booking=${b.booking_id}`); // API connection for fetching messages
       setMessages(res.data);
     } catch { setMessages([]); }
     setMessageLoading(false);
@@ -101,13 +101,13 @@ export default function BookingsPage() {
     if (!newMessage.trim() || !messageTarget) return;
     setMessageLoading(true);
     try {
-      await api.post(`/messages/`, {
+      await api.post(`/messages/`, { // API connection for sending a message
         booking: messageTarget.booking_id,
         sender: user?.email,
         text: newMessage,
       });
       // Refresh messages
-      const res = await api.get(`/messages/?booking=${messageTarget.booking_id}`);
+      const res = await api.get(`/messages/?booking=${messageTarget.booking_id}`); // API connection for fetching messages
       setMessages(res.data);
       setNewMessage('');
     } catch {}
@@ -116,21 +116,27 @@ export default function BookingsPage() {
 
   // Payment
   async function handlePay(bookingId: string) {
-    setPayLoadingId(bookingId);
-    setPaymentSuccess('');
-    try {
-      await api.post(`/payments/`, {
-        booking: bookingId,
-        user: user?.user_id,
-      });
-      setPaymentSuccess('Payment successful!');
-      setBookings(bks => bks.map(b => b.booking_id === bookingId ? { ...b, payment_status: 'paid' } : b));
-    } catch {
-      setPaymentSuccess('Payment failed!');
-    }
+  console.log('handlePay called for bookingId:', bookingId); 
+  setPayLoadingId(bookingId);
+  setPaymentSuccess('');
+  try {
+    console.log('Attempting to post to /payments/ with bookingId:', bookingId); 
+    await api.post(`/payments/`, { 
+      booking: bookingId,
+      user: user?.user_id,
+    });
+    console.log('Payment API call successful!'); 
+    setPaymentSuccess('Payment successful!');
+    setBookings(bks => bks.map(b => b.booking_id === bookingId ? { ...b, payment_status: 'paid' } : b));
+  } catch (error) { 
+    console.error('Payment API call failed:', error); 
+    setPaymentSuccess('Payment failed!');
+  } finally {
+    console.log('handlePay finally block reached for bookingId:', bookingId);
     setTimeout(() => setPaymentSuccess(''), 1500);
-    setPayLoadingId(null);
+    setPayLoadingId(null); 
   }
+}
 
   const getStatusColor = (status: string) => {
     switch (status) {

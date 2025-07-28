@@ -7,6 +7,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { APIProvider } from "./context/useAPI";
 import FloatingChat from "./components/messaging/FloatingChat";
 import FloatingNotification from "./components/messaging/FloatingNotification";
+import QueryProvider from "./context/QueryProvider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -33,18 +34,19 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth">
       <body className={`${inter.variable} ${sfPro.variable} antialiased`}>
         <AuthProvider>
-          <APIProvider>
-            <Navigation />
+          <QueryProvider>
+            <APIProvider>
+              <Navigation />
 
             <main className="min-h-screen">{children}</main>
 
-            {/* Floating chat and notification buttons */}
+            {/* Floating chat and notification buttons TODO: Move chat widget to a more visible position */}
             <FloatingChat />  {/* <- This is always rendered, always visible */}
 
-            
             <FloatingNotification />
 
           </APIProvider>
+          </QueryProvider>
         </AuthProvider>
 
         <footer className="bg-gradient-to-r from-slate-50 via-white to-slate-50 border-t border-gray-200">
