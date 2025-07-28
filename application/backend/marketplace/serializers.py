@@ -157,7 +157,19 @@ class ReviewSerializer(serializers.ModelSerializer):
     )
     class Meta:
         model = Review
-        fields = '__all__'
+        fields = ('id', 'user', 'parking_space', 'rating', 'comment', 'created_at', 'updated_at')
+
+        def validate(self, data):
+            if not (1 <= data['rating'] <= 5):
+                raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
+            if not Booking.objects.filter(
+                user=data['user'],
+                parking_space=data['parking_space'],
+                status='confirmed'
+            ).exists():
+                raise serializers.ValidationError({"user": "You can only review parking spaces you have booked"})
+            return data
+
 
 class AdminActionSerializer(serializers.ModelSerializer):
     admin_email = serializers.ReadOnlyField(source='admin.email')
