@@ -1,5 +1,8 @@
 from django.db import models 
 from django.contrib.auth import authenticate
+#from rest_framework.authtoken.models import Token
+from rest_framework import viewsets
+from .models import User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAction, SupportTicket, ServiceRequest, Notification
 from rest_framework import status, permissions, viewsets, filters
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticatedOrReadOnly 
@@ -9,11 +12,15 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
+<<<<<<< HEAD
 from django.core.exceptions import PermissionDenied
 # from .utils.online import get_users_online_status, notify_user_ws
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 # from channels.layers import get_channel_layer
 # from asgiref.sync import async_to_sync
+=======
+from django.utils import timezone
+>>>>>>> El-Juliana
 
 
 
@@ -380,6 +387,9 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
     search_fields = ['service_type', 'notes', 'user__email']
     ordering_fields = ['created_at', 'status']
 
+class NotificationViewSet(viewsets.ModelViewSet):
+    queryset = Notification.objects.all()             #notifications/metadata Stella
+    serializer_class = NotificationSerializer
     def get_permissions(self):
         if self.action == 'create':
             self.permission_classes = [permissions.IsAuthenticated]
@@ -425,4 +435,23 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
         notification.is_read = True
         notification.save()
         serializer = self.get_serializer(notification)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['post'], permission_classes=[IsAdminUser])
+    def create_notification(self, request):
+        serializer = NotificationSerializer(data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            serializer.save(user=request.data.get('user'), sent_at=timezone.now())
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=True, methods=['patch'], permission_classes=[IsSelfOrAdmin])
+    def resolve_request(self, request, pk=None):
+        service_request = self.get_object()
+        serializer = ServiceRequestSerializer(service_request, data=request.data, partial = True)
+        if serializer.is_valid(raise_exception=True):
+            serializer.save(status='resolved', resolved_at=timezone.now())
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
         return Response(serializer.data)
