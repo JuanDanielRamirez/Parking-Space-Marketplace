@@ -1,8 +1,8 @@
-from turtle import write
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import serializers
 
-from application.backend.marketplace import admin
+from . import admin
+
 from .models import *
 
 class UserSerializer(serializers.ModelSerializer):
