@@ -89,7 +89,7 @@ class ParkingSpace(models.Model):
 
 class Booking(models.Model):
     booking_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    space = models.ForeignKey(ParkingSpace, on_delete=models.CASCADE, related_name='bookings')
+    space = models.ForeignKey(ParkingSpace, on_delete=models.CASCADE, related_name='parking_space', db_index=True)
     renter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bookings', db_index=True)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
@@ -108,8 +108,9 @@ class Booking(models.Model):
     last_updated = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        space_name = getattr(self.space, 'title', self.space.address if self.space else 'N/A Space')
-        return f"Booking for {self.space.title} by {self.user.email}"
+        space_address = self.space.address if self.space else 'N/A Space'
+        renter_email = self.renter.email if self.renter else 'N/A Renter'
+        return f"Booking for {space_address} by {renter_email}"
 
     class Meta:
         indexes = [
@@ -171,6 +172,7 @@ class Message(models.Model):
     is_support = models.BooleanField(default=False) 
     is_flagged = models.BooleanField(default=False)
     flagged_reason = models.CharField(max_length=100, blank=True, null=True)
+    is_admin = models.BooleanField(default=False)
 
     class Meta:
         indexes = [
@@ -201,7 +203,7 @@ class AdminAction(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='admin_actioned', null=True, blank=True)
     action_type = models.CharField(
         max_length=20,
-        choices=[('ban','Ban'),('warn','Warn'),('refund','Refund'),('edit','Edit'),('resolve_ticket','Resolve Ticket')],
+        choices=[('ban','Ban'),('warn','Warn'),('refund','Refund'),('edit','Edit'),('resolve_ticket','Resolve Ticket'),('other','Other')],
         db_index=True
     )
     reason = models.TextField()

@@ -28,3 +28,21 @@ services:
 
 volumes:
   redis_data:
+
+
+
+
+  # db:
+  #   image: postgres:16
+
+
+
+  #       - postgres_data:/var/lib/postgresql/data/
+  #   ports:
+  #     - "5432:5432"
+
+  # redis:
+  #   image: redis:7
+  #   restart: always
+  # postgres_data:
+  # static_volume:

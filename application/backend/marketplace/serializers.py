@@ -1,5 +1,8 @@
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import serializers
+
+from . import admin
+
 from .models import *
 
 class UserSerializer(serializers.ModelSerializer):
@@ -42,6 +45,65 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
         }
 
 
+class BookingSerializer(serializers.ModelSerializer):
+    renter = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), 
+        required=False
+    )
+    space = ParkingSpaceSerializer(read_only=True)  
+    user = UserSerializer(read_only=True)
+    payment_status = serializers.CharField(read_only=True) 
+
+    class Meta:
+        model = Booking
+        fields = [
+            'booking_id', 'space', 'user', 'start_time', 'end_time', 
+            'amount_total', 'status', 'payment_status', 'renter'
+        ]
+        read_only_fields = ('renter',)
+
+class MessageSerializer(serializers.ModelSerializer):
+    sender_email = serializers.ReadOnlyField(source='sender.email')
+    recipient_email = serializers.ReadOnlyField(source='recipient.email')
+    booking_id = serializers.ReadOnlyField(source='booking.booking_id')
+    file_url = serializers.SerializerMethodField()
+    
+    recipient = serializers.UUIDField(write_only=True)
+
+    def validate_recipient(self, value):
+        try:
+            user = User.objects.get(id=value)
+            return user
+        except User.DoesNotExist:
+            if str(value) == 'admin':
+                return admin.get_admin_user()
+        except User.DoesNotExist:
+            raise serializers.ValidationError("Admin user not found.")
+        raise serializers.ValidationError("Recipient user not found.")
+
+    def get_file_url(self, obj):
+        if obj.file and hasattr(obj.file, 'url'):
+            request = self.context.get("request")
+            url = obj.file.url
+            if request is not None:
+                return request.build_absolute_uri(url)
+            return url
+        return None
+
+    class Meta:
+        model = Message
+        fields = (
+            'message_id', 'sender', 'sender_email', 'recipient', 'recipient_email',
+            'booking', 'booking_id', 'content', 'sent_at', 'is_support',
+            'is_flagged', 'flagged_reason', 'file', 'file_url'
+        )
+        read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at', 'file_url')
+        extra_kwargs = {
+            'file': {'required': False, 'allow_null': True},
+            'booking': {'required': False, 'allow_null': True}
+            
+        }
+        
 class PaymentMethodSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentMethod
@@ -87,51 +149,6 @@ class PaymentSerializer(serializers.ModelSerializer):
 
         return super().create(validated_data)
 
-
-
-class BookingSerializer(serializers.ModelSerializer):
-    renter = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.all(), 
-        required=False
-    )
-    space = ParkingSpaceSerializer(read_only=True)  
-    user = UserSerializer(read_only=True)
-    payment_status = serializers.CharField(read_only=True) 
-
-    class Meta:
-        model = Booking
-        fields = [
-            'booking_id', 'space', 'user', 'start_time', 'end_time', 
-            'amount_total', 'status', 'payment_status'
-        ]
-        read_only_fields = ('renter',)
-
-class MessageSerializer(serializers.ModelSerializer):
-    sender_email = serializers.ReadOnlyField(source='sender.email')
-    recipient_email = serializers.ReadOnlyField(source='recipient.email')
-    booking_id = serializers.ReadOnlyField(source='booking.booking_id')
-    file_url = serializers.SerializerMethodField()
-
-    def get_file_url(self, obj):
-        if obj.file and hasattr(obj.file, 'url'):
-            request = self.context.get("request")
-            url = obj.file.url
-            if request is not None:
-                return request.build_absolute_uri(url)
-            return url
-        return None
-
-    class Meta:
-        model = Message
-        fields = (
-            'message_id', 'sender', 'sender_email', 'recipient', 'recipient_email',
-            'booking', 'booking_id', 'content', 'sent_at', 'is_support',
-            'is_flagged', 'flagged_reason', 'file', 'file_url'
-        )
-        read_only_fields = ('message_id', 'sender', 'sender_email', 'sent_at', 'file_url')
-        extra_kwargs = {
-            'file': {'required': False, 'allow_null': True},
-        }
                 
 class ReviewSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(
@@ -140,7 +157,19 @@ class ReviewSerializer(serializers.ModelSerializer):
     )
     class Meta:
         model = Review
-        fields = '__all__'
+        fields = ('id', 'user', 'parking_space', 'rating', 'comment', 'created_at', 'updated_at')
+
+        def validate(self, data):
+            if not (1 <= data['rating'] <= 5):
+                raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
+            if not Booking.objects.filter(
+                user=data['user'],
+                parking_space=data['parking_space'],
+                status='confirmed'
+            ).exists():
+                raise serializers.ValidationError({"user": "You can only review parking spaces you have booked"})
+            return data
+
 
 class AdminActionSerializer(serializers.ModelSerializer):
     admin_email = serializers.ReadOnlyField(source='admin.email')
