@@ -6,30 +6,36 @@ import json
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope["user"]
-        if user.is_anonymous:
-            await self.close()
-            return
-        
-        self.room_name = f"user_{user.user_id}"
-        self.room_group_name = f"chat_{self.room_name}"
+        room_param = self.scope["url_route"]["kwargs"].get("room_name")
 
-        await self.channel_layer.group_add(
-            self.room_group_name,
-            self.channel_name
-        )
-        await self.accept()
-                
+        if user.is_authenticated:
+            if user.role == "admin" and room_param:
+                self.room_name = room_param 
+            else:
+                self.room_name = str(user.user_id)
+            self.room_group_name = f"chat_{self.room_name}"
+
+            print(f"{user.email} connected to room: {self.room_group_name}")
+            await self.channel_layer.group_add(
+                self.room_group_name,
+                self.channel_name
+            )
+            await self.accept()
+        else:
+            print("Unauthenticated user tried to connect")
+            await self.close()
+                            
     async def disconnect(self, close_code):
         try:
             await self.channel_layer.group_discard(
-                getattr(self, "room_group_name", ""),
-                self.channel_name
+                    getattr(self, "room_group_name", ""),
+                    self.channel_name
             )
         except Exception as e:
             print("Disconnect error:", e)
-        # if self.user.is_authenticated:
-        #     set_user_offline(str(self.user.user_id))
-            
+            # if self.user.is_authenticated:
+            #     set_user_offline(str(self.user.user_id))
+                
     async def receive(self, text_data):
         print("Raw WebSocket message received:", text_data)
         try:
@@ -42,9 +48,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     {
                         "type": "user_typing",
                         "user_id": getattr(getattr(self.scope.get("user", {}), "user_id", None), "__str__", lambda: "anonymous")(),
-                        "username": getattr(self.scope.get("user", {}), "first_name", "guest"),
-                    },
-                )
+                            "username": getattr(self.scope.get("user", {}), "first_name", "guest"),
+                        },
+                    )
             else:
                 message = data.get("message", "")
                 await self.channel_layer.group_send(
