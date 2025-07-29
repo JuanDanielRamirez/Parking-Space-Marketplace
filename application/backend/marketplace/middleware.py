@@ -1,20 +1,17 @@
-# middleware.py
 from urllib.parse import parse_qs
 from channels.db import database_sync_to_async
-from rest_framework_simplejwt.tokens import UntypedToken
 from django.contrib.auth.models import AnonymousUser
-from rest_framework_simplejwt.authentication import JWTAuthentication
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
 
 @database_sync_to_async
 def get_user_from_token(token):
     try:
+        from rest_framework_simplejwt.tokens import UntypedToken
+        from rest_framework_simplejwt.authentication import JWTAuthentication
+
         validated_token = UntypedToken(token)
         user = JWTAuthentication().get_user(validated_token)
         return user
-    except:
+    except Exception:
         return AnonymousUser()
 
 class JWTAuthMiddleware:
@@ -35,3 +32,4 @@ class JWTAuthMiddlewareInstance:
         self.scope["user"] = await get_user_from_token(token)
         inner = self.inner(self.scope)
         return await inner(receive, send)
+
