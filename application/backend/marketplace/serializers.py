@@ -72,7 +72,7 @@ class MessageSerializer(serializers.ModelSerializer):
 
     def validate_recipient(self, value):
         try:
-            user = User.objects.get(id=value)
+            user = User.objects.get(user_id=value)
             return user
         except User.DoesNotExist:
             if str(value) == 'admin':
