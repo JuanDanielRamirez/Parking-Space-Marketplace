@@ -6,25 +6,22 @@ import json
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         user = self.scope["user"]
-        room_param = self.scope["url_route"]["kwargs"].get("room_name")
-
-        if user.is_authenticated:
-            if user.role == "admin" and room_param:
-                self.room_name = room_param 
-            else:
-                self.room_name = str(user.user_id)
-            self.room_group_name = f"chat_{self.room_name}"
-
-            print(f"{user.email} connected to room: {self.room_group_name}")
-            await self.channel_layer.group_add(
-                self.room_group_name,
-                self.channel_name
-            )
-            await self.accept()
-        else:
+        if user.is_anonymous:
             print("Unauthenticated user tried to connect")
             await self.close()
-                            
+        else:
+            self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
+            if user.is_superuser or self.room_name.endswith(str(user.user_id)):
+                self.room_group_name = f"chat_{self.room_name}"
+
+                await self.channel_layer.group_add(
+                    self.room_group_name,
+                    self.channel_name
+                )
+                await self.accept()
+            else:
+                await self.close()
+
     async def disconnect(self, close_code):
         try:
             await self.channel_layer.group_discard(

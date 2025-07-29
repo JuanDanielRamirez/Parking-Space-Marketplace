@@ -11,12 +11,12 @@ export function useWebSocket(url: string | undefined, onMessage: (data: any) => 
     if (!url) return;
 
     const token = accessToken || localStorage.getItem("access_token");
-    const wsUrl = new URL(url);
+    const socket = new WebSocket(`ws://<your-domain>/api/ws/chat/support-${room_Id}/?token=${accessToken}`);
     if (token) {
-      wsUrl.searchParams.append("token", token);
+      socket.url.searchParams.append("token", token);
     }
 
-    ws.current = new WebSocket(wsUrl.toString());
+    ws.current = socket;
     ws.current.onmessage = (evt) => {
       try {
         onMessage(JSON.parse(evt.data));
