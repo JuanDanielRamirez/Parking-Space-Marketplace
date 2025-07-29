@@ -127,6 +127,24 @@ export default function ListSpacePage() {
 
   const handleExplicitSubmit = async () => {
   if (currentStep !== 4 || isSubmitting) return;
+  if (formData.availability.monday.available === false && formData.availability.tuesday.available === false && 
+   formData.availability.wednesday.available === false && formData.availability.thursday.available === false && 
+   formData.availability.friday.available === false && formData.availability.saturday.available === false && 
+   formData.availability.sunday.available === false) {
+    alert('Please make at least one day available');
+    return;
+  }
+  if (formData.availability.monday.start == formData.availability.monday.end || 
+   formData.availability.tuesday.start == formData.availability.tuesday.end || 
+   formData.availability.wednesday.start == formData.availability.wednesday.end ||
+   formData.availability.thursday.start == formData.availability.thursday.end ||
+   formData.availability.friday.start == formData.availability.friday.end ||
+   formData.availability.saturday.start == formData.availability.saturday.end ||
+   formData.availability.sunday.start == formData.availability.sunday.end){
+    alert('Please input a proper time for your available days');
+    return;
+  }
+
   setIsSubmitting(true);
 
   try {
@@ -144,7 +162,7 @@ export default function ListSpacePage() {
         space_type: formData.spaceType
       },
       images: [],
-      status: 'pending',
+      status: 'active',
       rules: formData.rules,
       availability_schedule: formData.availability,
     };
@@ -166,9 +184,75 @@ export default function ListSpacePage() {
 
   const nextStep = () => {
     if (currentStep < 4) {
-      setCurrentStep(currentStep + 1);
+      let errorMessage: string = '\n';
+      if (currentStep === 1) {
+        let step1errors: string[] = ['', '', '', '', '', ''];
+        if (formData.title === '' || formData.title.length < 2 || !isNaN(Number(formData.title))) {
+          step1errors[0] = 'Invalid title'
+        }
+        if (formData.address === '' || formData.address.length < 2) {
+          step1errors[1] = 'Invalid address'
+        }
+        if (formData.city === '' || formData.city.length < 2) {
+          step1errors[2] = 'Invalid city'
+        }
+        if (formData.state === '' || formData.state.length > 2) {
+          step1errors[3] = 'Invalid state'
+        }
+        if (formData.zipCode === '' || formData.zipCode.length < 5 || isNaN(Number(formData.zipCode)) || formData.zipCode.startsWith('-')) {
+          step1errors[4] = 'Invalid zip code'
+        }
+        if (formData.price === '' || formData.price.startsWith('-')){
+          step1errors[5] = 'Invalid price'
+        }
+        for( const err of step1errors){
+          if (err !== ''){
+            errorMessage = errorMessage + err + '\n';
+          }
+        }
+        if (errorMessage !== '\n') {
+          alert(`Please fix the following issues: ${errorMessage}`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }else {
+          setCurrentStep(currentStep + 1);
       
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }else if (currentStep === 2) {
+        if (photos.length === 0) {
+          alert(`Please upload at least one photo`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }else {
+          setCurrentStep(currentStep + 1);
+      
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }else if (currentStep === 3) {
+        let step3errors: string[] = ['', '', ''];
+        if (formData.amenities.length === 0) {
+          step3errors[0] = 'Invalid amenities'
+        }
+        if (formData.rules === '') {
+          step3errors[1] = 'Invalid rules'
+
+        }
+        if (formData.description === '') {
+          step3errors[2] = 'Invalid description'
+        }
+        for( const err of step3errors){
+          if (err !== ''){
+            errorMessage = errorMessage + err + '\n';
+          }
+        }
+        if (errorMessage !== '\n') {
+          alert(`Please fix the following issues: ${errorMessage}`);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }else {
+          setCurrentStep(currentStep + 1);
+      
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
     }
   };
 
