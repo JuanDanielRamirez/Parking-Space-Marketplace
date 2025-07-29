@@ -2,6 +2,8 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from . import views
 from .views import MeView, LoginView, RegisterView, PaymentViewSet, UserViewSet, ParkingSpaceViewSet, BookingViewSet, ReviewViewSet, MessageViewSet #UserStatusView
+#from .serializers import PaymentMethodSerializer
+#from .models import PaymentMethod
  #Note: Litterally everything is tied to 'users' so 
  #there is no specific person assigned this to this endpoint.
 #If you see a broken componant associated with 'users' then just fix it.
@@ -26,7 +28,7 @@ urlpatterns = [
     path('login/', LoginView.as_view(), name='login'),
     path('me/', MeView.as_view(), name='me'),
     #path('users/status/', UserStatusView.as_view(), name='user-status'),
-    
+    #path('payment-methods/default/', default_payment_method, name='default-payment-method'),
 ]
 
 

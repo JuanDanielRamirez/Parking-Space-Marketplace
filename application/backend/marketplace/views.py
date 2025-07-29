@@ -114,6 +114,8 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             reason=request.data.get('reason', 'User flagged for review.')
         )
         return Response({"status": "user flagged for review"}, status=status.HTTP_200_OK)
+    
+
 
 
 class ParkingSpaceViewSet(viewsets.ModelViewSet):
@@ -179,6 +181,9 @@ class BookingViewSet(viewsets.ModelViewSet):
         serializer.save(renter=self.request.user)
 
 
+# ViewSet for user payment methods.
+# Automatically marks the first added card as default.
+# Future enhancement: allow user to set/unset default manually
 class PaymentMethodViewSet(viewsets.ModelViewSet):
     queryset = PaymentMethod.objects.all()
     serializer_class = PaymentMethodSerializer
@@ -193,7 +198,11 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
         return [permission() for permission in self.permission_classes]
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user) 
+        print(f"[DEBUG] Creating payment method for user: {self.request.user}")
+        if not PaymentMethod.objects.filter(user=self.request.user).exists():
+            serializer.save(user=self.request.user, is_default=True)
+        else:
+            serializer.save(user=self.request.user)
 
     def get_queryset(self):
         user = self.request.user
@@ -202,6 +211,25 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
         elif user.is_authenticated and user.role == 'admin':
             return PaymentMethod.objects.all()
         return PaymentMethod.objects.none()
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def mine(self, request):
+        """Returns the payment methods for the current user."""
+        methods = PaymentMethod.objects.filter(user=request.user)
+        serializer = self.get_serializer(methods, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def set_default(self, request, pk=None):
+        """Set this method as default for the current user."""
+        user = request.user
+        PaymentMethod.objects.filter(user=user).update(is_default=False)
+        updated = PaymentMethod.objects.filter(user=user, pk=pk).update(is_default=True)
+
+        if updated:
+            return Response({"message": "Default payment method set."})
+        else:
+            return Response({"error": "Payment method not found."}, status=404)
 
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()

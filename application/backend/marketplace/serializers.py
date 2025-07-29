@@ -109,6 +109,9 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
         model = PaymentMethod
         fields = ['id', 'user', 'card_brand', 'last4', 'expiry_month', 'expiry_year', 'is_default']
 
+    def create(self, validated_data):
+        print("[DEBUG] Creating payment method for:", validated_data.get("user", "Unknown User"))
+        return PaymentMethod.objects.create(**validated_data)
 
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:

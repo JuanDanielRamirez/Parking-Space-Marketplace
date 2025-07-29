@@ -14,6 +14,8 @@ class UserManager(BaseUserManager):
         user.set_password(password)
         user.save(using=self._db)
         return user
+        
+
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault('role', 'admin')
         extra_fields.setdefault('is_superuser', True)
@@ -130,6 +132,7 @@ class PaymentMethod(models.Model):
     is_default = models.BooleanField(default=False)
     token = models.CharField(max_length=255, blank=True, null=True)  
     created_at = models.DateTimeField(auto_now_add=True)
+    objects = models.Manager()
 
     class Meta:
         indexes = [
@@ -160,6 +163,23 @@ def update_booking_payment_status(sender, instance, created, **kwargs):
         if booking.payment_status != 'paid':
             booking.payment_status = 'paid'
             booking.save()
+    amount = models.DecimalField(max_digits=8, decimal_places=2)
+    status = models.CharField(
+        max_length=12,
+        choices=[('pending','Pending'),('succeeded','Succeeded'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
+        db_index=True
+    )
+    payment_method = models.ForeignKey(PaymentMethod, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    refunded_at = models.DateTimeField(blank=True, null=True)
+    transaction_ref = models.CharField(max_length=100, unique=True)
+    objects = models.Manager()
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['status']),
+            models.Index(fields=['user']),
+        ]
 
 class Message(models.Model):
     message_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
