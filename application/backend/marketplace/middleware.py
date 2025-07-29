@@ -1,6 +1,5 @@
 from urllib.parse import parse_qs
 from channels.db import database_sync_to_async
-from django.contrib.auth.models import AnonymousUser
 
 @database_sync_to_async
 def get_user_from_token(token):
@@ -12,6 +11,7 @@ def get_user_from_token(token):
         user = JWTAuthentication().get_user(validated_token)
         return user
     except Exception:
+        from django.contrib.auth.models import AnonymousUser
         return AnonymousUser()
 
 class JWTAuthMiddleware:
@@ -29,7 +29,10 @@ class JWTAuthMiddlewareInstance:
     async def __call__(self, receive, send):
         query_string = self.scope.get("query_string", b"").decode()
         token = parse_qs(query_string).get("token", [None])[0]
+
         self.scope["user"] = await get_user_from_token(token)
+
         inner = self.inner(self.scope)
         return await inner(receive, send)
+
 
