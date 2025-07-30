@@ -178,8 +178,14 @@ class BookingViewSet(viewsets.ModelViewSet):
         return Booking.objects.none()
     
     def perform_create(self, serializer):
-        serializer.save(renter=self.request.user)
-
+        space_id = self.request.data.get("space")
+        if not space_id:
+            raise ValidationError({"space": "This field is required."})
+        try:
+            space = ParkingSpace.objects.get(pk=space_id)
+        except ParkingSpace.DoesNotExist:
+            raise ValidationError({"space": "Invalid parking space."})
+        
 
 # ViewSet for user payment methods.
 # Automatically marks the first added card as default.
