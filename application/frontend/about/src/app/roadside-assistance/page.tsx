@@ -8,11 +8,17 @@ import { useRouter } from 'next/navigation';
 
 import Link from 'next/link';
 
-import api, { CreateServiceRequestData } from "../services/api";
+import { useAPI } from "../context/useAPI";
+
+
+import { CreateServiceRequestData } from "../services/api";
 
 export default function RoadsideAssistancePage() {
 
   const { user, isLoading } = useAuth();
+
+
+  const { post } = useAPI();
 
 
   const router = useRouter();
@@ -44,33 +50,7 @@ export default function RoadsideAssistancePage() {
   
   const [userBookings] = useState([
 
-    {
-      id: 1,
-
-      spaceName: "Secure Garage Downtown",
-
-       address: "456 Market St, San Francisco, CA",
-
-
-      date: "2025-01-15",
-
-       time: "2:00 PM - 6:00 PM",
-
-      status: "confirmed"
-    },
-    {
-      id: 2,
-
-      spaceName: "Covered Driveway",
-
-       address: "789 Mission St, San Francisco, CA",
-
-      date: "2025-01-20",
-
-       time: "9:00 AM - 5:00 PM",
-
-        status: "confirmed"
-    }
+    
   ]);
 
   const [selectedBooking, setSelectedBooking] = useState<string>('');
@@ -176,29 +156,32 @@ export default function RoadsideAssistancePage() {
       
       const serviceRequestData: CreateServiceRequestData = {
 
-        booking_id: selectedBooking || undefined,
-
-         service_type: formData.serviceType as 'roadside' | 'unlock' | 'other',
+        service_type: formData.serviceType as 'roadside' | 'unlock' | 'other',
 
 
-         location: formData.location,
-
+        location: formData.location,
 
         vehicle_info: formData.vehicleInfo,
         description: formData.description,
 
-         urgency: formData.urgency as 'low' | 'normal' | 'high',
+        urgency: formData.urgency as 'low' | 'normal' | 'high',
 
         contact_number: formData.contactNumber,
 
-         preferred_provider: formData.preferredProvider,
+        preferred_provider: formData.preferredProvider,
 
         notes: `Service requested via ParkSpace app. Preferred provider: ${formData.preferredProvider}`
-
       };
+      
+      
+      if (selectedBooking && selectedBooking.trim() !== '' && selectedBooking.length > 10) {
+
+        serviceRequestData.booking_id = selectedBooking;
+
+      }
 
       
-      const response = await api.serviceRequest.createServiceRequest(serviceRequestData);
+      const response = await post('/service-requests/', serviceRequestData);
 
       
       console.log('Service request created:', response);
@@ -275,6 +258,76 @@ export default function RoadsideAssistancePage() {
           </div>
 
           <div className="p-6 md:p-8">
+            
+            
+             {submissionStatus === 'success' && (
+
+              <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl">
+
+                 <div className="flex items-center">
+
+
+                   <div className="flex-shrink-0">
+
+                      <svg className="h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+
+                    </svg>
+
+                     </div>
+
+                  <div className="ml-3">
+
+                     <h3 className="text-sm font-medium text-green-800">✅ Service Request Submitted Successfully!</h3>
+
+                      <p className="text-sm text-green-700 mt-1">Redirecting you to view your request.</p>
+
+                  </div>
+
+
+                 </div>
+
+              </div>
+            )}
+            
+             {submissionStatus === 'error' && (
+
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl">
+
+                 <div className="flex items-center">
+
+
+                  <div className="flex-shrink-0">
+
+                     <svg className="h-5 w-5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+
+                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+
+                    </svg>
+
+                   </div>
+
+
+                  <div className="ml-3">
+
+
+                     <h3 className="text-sm font-medium text-red-800">❌ Submission Failed</h3>
+
+
+
+                    <p className="text-sm text-red-700 mt-1">Please check your connection and try again.</p>
+
+
+                  </div>
+
+                 </div>
+
+
+              </div>
+
+
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-8">
               

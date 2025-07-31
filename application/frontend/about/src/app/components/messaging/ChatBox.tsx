@@ -87,7 +87,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
       formData.append("content", input.trim());
       formData.append("file", file);
 
-      res = await post("/messages/", formData, { // API connection for sending messages with file attachments
+      res = await post("/messages/", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
     } else {
@@ -96,9 +96,13 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
         booking: bookingId,
         content: input.trim(),
       };
-      res = await post("/messages/", messageData); // API connection for sending text messages
+      res = await post("/messages/", messageData);
     }
-    wsSend({ ...res.data, sender_email: user?.email });
+
+    if (res && res.data && wsSend) {
+      wsSend({ ...res.data, sender_email: user?.email });
+    }
+    
     setInput("");
     setFile(null);
     setFilePreview(null);

@@ -10,11 +10,15 @@ import { useRouter } from 'next/navigation';
 
 import Link from 'next/link';
 
-import api, { ServiceRequest } from "../services/api";
+import { useAPI } from "../context/useAPI";
+
+
+import { ServiceRequest } from "../services/api";
 
 export default function ServiceRequestsPage() {
 
   const { user, isLoading } = useAuth();
+  const { get, patch } = useAPI();
   
    const router = useRouter();
   
@@ -34,9 +38,18 @@ export default function ServiceRequestsPage() {
        setError(null);
 
 
-      const requests = await api.serviceRequest.getServiceRequests();
+            const response = await get('/service-requests');
 
-       setServiceRequests(requests);
+      const requests = response.data;
+
+
+       console.log('Fetched service requests:', requests); 
+
+
+
+        setServiceRequests(requests);
+
+
 
     } catch (err) {
 
@@ -205,7 +218,7 @@ export default function ServiceRequestsPage() {
 
       try {
 
-        await api.serviceRequest.cancelServiceRequest(requestId);
+         await patch(`/service-requests/${requestId}/cancel`);
 
         
          await loadServiceRequests();

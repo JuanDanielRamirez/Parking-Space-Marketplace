@@ -44,11 +44,23 @@ export default function BookingPage() {
   try {
     const start_time = `${date}T${startTime}:00`; 
     const end_time = `${date}T${endTime}:00`;
-    const hours = (parseInt(endTime) - parseInt(startTime)) || 2;
+    
+    
+    const startDate = new Date(start_time);
+
+     const endDate = new Date(end_time);
+
+
+    const diffMs = endDate.getTime() - startDate.getTime();
+
+
+     const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
+    
     const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
 
-    await api.post('/bookings/', { // API connection for creating a booking
-      space: space.space_id,
+    await api.post('/bookings/', { 
+      
+      space_id: space.space_id,
       start_time,
       end_time,
       amount_total,
@@ -124,10 +136,20 @@ export default function BookingPage() {
                 <span className="text-lg">
                   $
                   {(() => {
-                    const hours = Math.max(
-                      (parseInt(endTime.split(":")[0]) - parseInt(startTime.split(":")[0])),
-                      1
-                    );
+                    const start_time = `${date}T${startTime}:00`;
+
+                     const end_time = `${date}T${endTime}:00`;
+
+
+                     const startDate = new Date(start_time);
+
+                    const endDate = new Date(end_time);
+
+                      const diffMs = endDate.getTime() - startDate.getTime();
+
+
+                    const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
+
                     return (Number(space.price_per_hour) * hours).toFixed(2);
                   })()}
                 </span>

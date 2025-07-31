@@ -11,7 +11,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
             await self.close()
         else:
             self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
-            if user.is_superuser or self.room_name.endswith(str(user.user_id)):
+            if user.is_superuser or str(user.user_id) in self.room_name:
                 self.room_group_name = f"chat_{self.room_name}"
 
                 await self.channel_layer.group_add(
@@ -52,7 +52,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 await self.channel_layer.group_send(
                     self.room_group_name,
                     {
-                        "type": "chat.message", 
+                        "type": "chat_message", 
                         "message": data,
                     },
                 )

@@ -1,7 +1,8 @@
 from urllib.parse import parse_qs
 from django.contrib.auth.models import AnonymousUser
 from channels.db import database_sync_to_async
-from rest_framework_simplejwt.tokens import AccessToken, InvalidToken
+from rest_framework_simplejwt.tokens import AccessToken
+from rest_framework_simplejwt.exceptions import InvalidToken
 from marketplace.models import User
 
 @database_sync_to_async
