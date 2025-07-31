@@ -337,6 +337,11 @@ class AdminActionViewSet(viewsets.ReadOnlyModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(admin=self.request.user)
+        
+    def get_queryset(self):
+        return super().get_queryset()
+
+
 
 
 class SupportTicketViewSet(viewsets.ModelViewSet):

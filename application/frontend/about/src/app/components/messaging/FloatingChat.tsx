@@ -42,6 +42,35 @@ if (chatMode === "support") {
   wsRoomId = safeRoomId("userchat", user.user_id, selectedUser);
 }
 
+
+   const handlingAdminAction = async () => {
+        try {
+          const res = await fetch("/api/admin-actions/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+            user_id: selectedUser,
+            action: "block_and_cancel",
+            reason: "Inappropriate messages"
+           }),
+    });
+
+    if (res.ok) {
+      alert("user is blocked and the reservation canceled.");
+    }
+     else {
+      alert(`Failed with status: ${res.status}`);
+    }
+  } 
+  catch (error) {
+    console.error("Error:", error);
+    alert("something went wrong.");
+  }
+};
+
+
 return (
     <>
       {/* Floating button */}
@@ -87,14 +116,28 @@ return (
               </select>
             </div>
           )}
-          <div className="flex-1 flex flex-col h-full">
-            <ChatBox
+      <div className="flex-1 flex flex-col h-full">
+        <div className="flex-1 flex flex-col h-full overflow-hidden">
+          {chatMode === "user" && (
+           <div className ="p-2 border-t bg-white">
+            <button
+            className="bg-red-600 text-white w-full p-2 rounded hover:bg-red-700"
+            onClick={handlingAdminAction}
+            >
+              Block and Report
+            </button>
+          </div>
+          )}
+          </div>
+          <ChatBox
               recipientId={recipientId}
               wsRoomId={wsRoomId}
             />
           </div>
-        </div>
+       </div>
+
       )}
+      
     </>
   );
 }
