@@ -1,5 +1,34 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
+
+export interface SupportTicket {
+
+  ticket_id: string;
+
+   user_email: string;
+
+
+    subject: string;
+
+  description: string;
+
+   status: 'open' | 'in_progress' | 'resolved' | 'closed';
+
+  created_at: string;
+   resolved_at?: string;
+}
+
+
+export interface CreateSupportTicketData {
+
+
+  subject: string;
+
+   description: string;
+
+
+}
+
 // service request connection
 export interface ServiceRequest {
 
@@ -55,7 +84,7 @@ const getAuthToken = (): string | null => {
 
    if (typeof window !== 'undefined') {
 
-    return localStorage.getItem('parkspace_token');
+    return localStorage.getItem('access_token');
 
   }
 
@@ -131,12 +160,36 @@ export const serviceRequestAPI = {
 
   
   createServiceRequest: async (data: CreateServiceRequestData): Promise<ServiceRequest> => {
+    
+    const backendData = {
+
+      service_type: data.service_type,
+
+       location: data.location,
+
+      vehicle_info: data.vehicle_info,
+
+        description: data.description,
+
+      urgency: data.urgency,
+
+      contact_number: data.contact_number,
+
+       preferred_provider: data.preferred_provider,
+
+      notes: data.notes || `Service requested via ParkSpace app. Preferred provider: ${data.preferred_provider}`,
+
+
+      ...(data.booking_id && { booking_id: data.booking_id })
+
+    };
 
     return apiCall<ServiceRequest>('/service-requests/', {
 
       method: 'POST',
 
-      body: JSON.stringify(data)
+
+       body: JSON.stringify(backendData)
 
     });
   },
@@ -174,6 +227,67 @@ export const serviceRequestAPI = {
     });
   }
 };
+
+export const supportTicketAPI = {
+
+
+   getSupportTickets: async (): Promise<SupportTicket[]> => {
+
+
+     return apiCall<SupportTicket[]>('/support-tickets/');
+
+  },
+
+  getSupportTicket: async (id: string): Promise<SupportTicket> => {
+
+
+     return apiCall<SupportTicket>(`/support-tickets/${id}/`);
+
+  },
+
+  createSupportTicket: async (data: CreateSupportTicketData): Promise<SupportTicket> => {
+
+    return apiCall<SupportTicket>('/support-tickets/', {
+
+       method: 'POST',
+
+        body: JSON.stringify(data)
+
+
+    });
+  },
+
+  updateSupportTicket: async (id: string, data: Partial<SupportTicket>): Promise<SupportTicket> => {
+
+      return apiCall<SupportTicket>(`/support-tickets/${id}/`, {
+
+      method: 'PATCH',
+
+
+       body: JSON.stringify(data)
+
+    });
+  },
+
+  resolveTicket: async (id: string): Promise<SupportTicket> => {
+
+    return apiCall<SupportTicket>(`/support-tickets/${id}/resolve_ticket/`, {
+
+      method: 'PATCH',
+      
+
+
+        body: JSON.stringify({ status: 'resolved' })
+
+    });
+
+
+  }
+
+};
+
+
+
 
 
 export const bookingAPI = {
@@ -347,6 +461,7 @@ export default {
 
   booking: bookingAPI,
 
+  supportTicket: supportTicketAPI,
 
   isDevelopmentMode,
 

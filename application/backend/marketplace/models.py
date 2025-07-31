@@ -113,6 +113,29 @@ class Booking(models.Model):
         space_address = self.space.address if self.space else 'N/A Space'
         renter_email = self.renter.email if self.renter else 'N/A Renter'
         return f"Booking for {space_address} by {renter_email}"
+    
+    @property
+
+    def duration_hours(self):
+
+
+        """Calculate the duration of the booking in hours"""
+
+
+        if self.start_time and self.end_time:
+            
+
+
+            from datetime import timedelta
+
+            duration = self.end_time - self.start_time
+
+
+            return max(1, round(duration.total_seconds() / 3600))
+
+
+            
+        return 0
 
     class Meta:
         indexes = [
@@ -247,9 +270,14 @@ class SupportTicket(models.Model):
 
 class ServiceRequest(models.Model):
     request_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, null=True, blank=True)
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    
+    
     service_type = models.CharField(
+
         max_length=10,
         choices=[('roadside','Roadside'),('unlock','Unlock'),('other','Other')],
         db_index=True
