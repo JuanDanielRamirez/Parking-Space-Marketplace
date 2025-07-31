@@ -255,9 +255,14 @@ class SupportTicket(models.Model):
 
 class ServiceRequest(models.Model):
     request_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, null=True, blank=True)
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    
+    
     service_type = models.CharField(
+
         max_length=10,
         choices=[('roadside','Roadside'),('unlock','Unlock'),('other','Other')],
         db_index=True

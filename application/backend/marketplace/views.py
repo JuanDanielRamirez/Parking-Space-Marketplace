@@ -399,6 +399,41 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
             return SupportTicket.objects.all()
         return SupportTicket.objects.none()
 
+    @action(detail=True, methods=['patch'], permission_classes=[IsSelfOrAdmin])
+
+
+    def resolve_ticket(self, request, pk=None):
+
+        support_ticket = self.get_object()
+
+        serializer = SupportTicketSerializer(support_ticket, data=request.data, partial=True)
+
+        if serializer.is_valid(raise_exception=True):
+
+            serializer.save(status='resolved', resolved_at=timezone.now())
+
+            
+            
+            AdminAction.objects.create(
+
+
+                admin=request.user,
+
+                user=support_ticket.user,
+
+
+                action_type='resolve_ticket',
+
+                reason=f"Support ticket '{support_ticket.subject}' resolved by {request.user.email}"
+
+
+            )
+            
+            return Response(serializer.data)
+
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 class ServiceRequestViewSet(viewsets.ModelViewSet):
     queryset = ServiceRequest.objects.all()
@@ -407,18 +442,80 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
     search_fields = ['service_type', 'notes', 'user__email']
     ordering_fields = ['created_at', 'status']
 
-class NotificationViewSet(viewsets.ModelViewSet):
-    queryset = Notification.objects.all()             #notifications/metadata Stella
-    serializer_class = NotificationSerializer
     def get_permissions(self):
         if self.action == 'create':
-            self.permission_classes = [permissions.IsAuthenticated]
+
+            self.permission_classes = [permissions.AllowAny]  
+
         elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
-            self.permission_classes = [IsSelfOrAdmin] 
+
+            self.permission_classes = [IsSelfOrAdmin]
+
         return [permission() for permission in self.permission_classes]
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user, status='pending') 
+        
+        validated_data = serializer.validated_data
+
+        location = validated_data.pop('location', '')
+
+        vehicle_info = validated_data.pop('vehicle_info', '')
+
+
+        description = validated_data.pop('description', '')
+
+        urgency = validated_data.pop('urgency', 'normal')
+
+        contact_number = validated_data.pop('contact_number', '')
+
+
+        preferred_provider = validated_data.pop('preferred_provider', '')
+
+
+        booking_id = validated_data.pop('booking_id', None)
+        
+        
+        booking = validated_data.get('booking')
+
+        if not booking and booking_id and self.request.user.is_authenticated:
+
+            try:
+                
+                booking = Booking.objects.get(booking_id=booking_id, renter=self.request.user)
+
+                if booking:
+
+
+                    validated_data['booking'] = booking
+
+            except Booking.DoesNotExist:
+
+                
+                pass
+
+            except Exception:
+
+
+                pass
+        
+        
+        
+        notes = f"Location: {location}\nVehicle: {vehicle_info}\nDescription: {description}\nUrgency: {urgency}\nContact: {contact_number}\nProvider: {preferred_provider}"
+        if validated_data.get('notes'):
+
+            notes += f"\nAdditional Notes: {validated_data.get('notes')}"
+        
+        
+        if self.request.user.is_authenticated:
+
+            serializer.save(user=self.request.user, status='pending', notes=notes)
+
+
+        else:
+
+            
+
+            serializer.save(user=None, status='pending', notes=notes)
 
     def get_queryset(self):
         user = self.request.user
@@ -427,6 +524,42 @@ class NotificationViewSet(viewsets.ModelViewSet):
         elif user.is_authenticated and user.role == 'admin':
             return ServiceRequest.objects.all()
         return ServiceRequest.objects.none()
+
+    @action(detail=True, methods=['patch'], permission_classes=[IsSelfOrAdmin])
+
+
+    def resolve_request(self, request, pk=None):
+
+        service_request = self.get_object()
+
+        serializer = ServiceRequestSerializer(service_request, data=request.data, partial=True)
+
+
+        if serializer.is_valid(raise_exception=True):
+
+            serializer.save(status='resolved', resolved_at=timezone.now())
+
+
+            
+            
+            AdminAction.objects.create(
+
+                admin=request.user,
+
+
+                user=service_request.user,
+
+                action_type='other',
+                
+                  
+                reason=f"Service request ({service_request.service_type}) resolved by {request.user.email}"
+            )
+            
+            return Response(serializer.data)
+
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
 
 
 class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
@@ -464,14 +597,3 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
             serializer.save(user=request.data.get('user'), sent_at=timezone.now())
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
-    @action(detail=True, methods=['patch'], permission_classes=[IsSelfOrAdmin])
-    def resolve_request(self, request, pk=None):
-        service_request = self.get_object()
-        serializer = ServiceRequestSerializer(service_request, data=request.data, partial = True)
-        if serializer.is_valid(raise_exception=True):
-            serializer.save(status='resolved', resolved_at=timezone.now())
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
-        return Response(serializer.data)

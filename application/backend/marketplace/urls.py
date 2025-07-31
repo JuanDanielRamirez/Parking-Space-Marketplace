@@ -18,8 +18,8 @@ router.register(r'payments', views.PaymentViewSet)  # nathan
 router.register(r'messages', views.MessageViewSet)  # stella
 router.register(r'reviews', views.ReviewViewSet) # el juliana
 router.register(r'admin-actions', views.AdminActionViewSet) # fatma
-router.register(r'support-tickets', views.SupportTicketViewSet) # krish
 router.register(r'service-requests', views.ServiceRequestViewSet) # krish
+router.register(r'support-tickets', views.SupportTicketViewSet) # krish
 router.register(r'notifications', views.NotificationViewSet)  # stella
 
 urlpatterns = [

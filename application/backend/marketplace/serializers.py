@@ -204,20 +204,94 @@ class SupportTicketSerializer(serializers.ModelSerializer):
         
 class ServiceRequestSerializer(serializers.ModelSerializer):
     user_email = serializers.ReadOnlyField(source='user.email')
-    booking_id = serializers.ReadOnlyField(source='booking.booking_id')
-    user = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.all(),
-        write_only=True
-    )
+
+
+    booking_id_display = serializers.ReadOnlyField(source='booking.booking_id')
+    
+    
+
+    booking_id = serializers.CharField(write_only=True, required=False)
+
+    location = serializers.CharField(write_only=True, required=False)
+
+    vehicle_info = serializers.CharField(write_only=True, required=False)
+    description = serializers.CharField(write_only=True, required=False)
+
+
+    urgency = serializers.CharField(write_only=True, required=False)
+
+    contact_number = serializers.CharField(write_only=True, required=False)
+
+
+    preferred_provider = serializers.CharField(write_only=True, required=False)
+
+    
+    def to_representation(self, instance):
+
+
+        data = super().to_representation(instance)
+        
+        
+        notes = instance.notes or ''
+
+
+        if notes:
+            
+
+            lines = notes.split('\n')
+            for line in lines:
+
+
+                if line.startswith('Location: '):
+
+                    data['location'] = line.replace('Location: ', '')
+
+                elif line.startswith('Vehicle: '):
+
+                    data['vehicle_info'] = line.replace('Vehicle: ', '')
+
+
+
+                elif line.startswith('Description: '):
+
+                    data['description'] = line.replace('Description: ', '')
+
+
+                elif line.startswith('Urgency: '):
+
+                    data['urgency'] = line.replace('Urgency: ', '')
+
+                elif line.startswith('Contact: '):
+
+
+                    data['contact_number'] = line.replace('Contact: ', '')
+                elif line.startswith('Provider: '):
+
+                    data['preferred_provider'] = line.replace('Provider: ', '')
+
+        
+        return data
     
     class Meta:
         model = ServiceRequest
-        fields = ('request_id', 'booking', 'booking_id', 'user', 'user_email',
-                  'service_type', 'status', 'created_at', 'resolved_at', 'notes')
-        read_only_fields = ('request_id', 'user', 'user_email', 'created_at', 'resolved_at')
+
+
+        fields = ('request_id', 'booking', 'booking_id_display', 'booking_id', 'user', 'user_email',
+        
+
+                  'service_type', 'status', 'created_at', 'resolved_at', 'notes',
+
+                  'location', 'vehicle_info', 'description', 'urgency', 'contact_number', 'preferred_provider')
+
+        read_only_fields = ('request_id', 'user', 'user_email', 'booking_id_display', 'created_at', 'resolved_at', 'status')
+
         extra_kwargs = {
-            'booking': {'write_only': True, 'required': True}, 
-            'status': {'read_only': True},
+
+
+
+            'booking': {'write_only': True, 'required': False, 'allow_null': True}, 
+
+
         }
         
 class NotificationSerializer(serializers.ModelSerializer):
