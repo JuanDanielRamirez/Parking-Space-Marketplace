@@ -41,3 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 .vscode/
+
+application/frontend/about/src/app/fancyEnglish/
+
+application/frontend/about/src/app/[locale]
+
+application/frontend/about/middleware.ts
