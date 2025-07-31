@@ -50,15 +50,57 @@ class BookingSerializer(serializers.ModelSerializer):
         queryset=User.objects.all(), 
         required=False
     )
-    space = ParkingSpaceSerializer(read_only=True)  
+    space = ParkingSpaceSerializer(read_only=True)
+    
+
+    space_id = serializers.UUIDField(write_only=True, required=False)
+
+    
     user = UserSerializer(read_only=True)
-    payment_status = serializers.CharField(read_only=True) 
+
+
+    payment_status = serializers.CharField(read_only=True)
+
+    duration_hours = serializers.ReadOnlyField() 
+
+
+    def validate(self, data):
+
+        start_time = data.get('start_time')
+
+
+        end_time = data.get('end_time')
+        
+        if start_time and end_time:
+
+
+            if start_time >= end_time:
+
+
+                raise serializers.ValidationError("End time must be after start time.")
+
+            
+            
+            from datetime import timedelta
+
+
+            if end_time - start_time < timedelta(hours=1):
+
+
+
+                raise serializers.ValidationError("Booking must be at least 1 hour long.")
+        
+        return data
 
     class Meta:
         model = Booking
         fields = [
-            'booking_id', 'space', 'user', 'start_time', 'end_time', 
-            'amount_total', 'status', 'payment_status', 'renter'
+
+            'booking_id', 'space', 'space_id', 'user', 'start_time', 'end_time',
+            
+
+
+            'amount_total', 'status', 'payment_status', 'renter', 'duration_hours'
         ]
         read_only_fields = ('renter',)
 

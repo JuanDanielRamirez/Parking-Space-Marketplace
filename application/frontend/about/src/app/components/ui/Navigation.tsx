@@ -99,6 +99,9 @@ export default function Navigation() {
         'list': '/list', 'list space': '/list', 'list my space': '/list',
         'about': '/about',
         'login': '/login', 'signup': '/signup', 'sign up': '/signup',
+        
+
+        'bookings': '/bookings', 'my bookings': '/bookings', 'booking': '/bookings',
 
         'map': '/map', 'find parking': '/map', 'parking': '/map',
 

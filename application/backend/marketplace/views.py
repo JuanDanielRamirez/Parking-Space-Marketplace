@@ -178,7 +178,30 @@ class BookingViewSet(viewsets.ModelViewSet):
         return Booking.objects.none()
     
     def perform_create(self, serializer):
-        serializer.save(renter=self.request.user)
+
+        
+        space_id = serializer.validated_data.get('space_id')
+        
+        if space_id:
+
+
+            try:
+
+                space = ParkingSpace.objects.get(space_id=space_id)
+                
+                serializer.save(renter=self.request.user, space=space)
+
+
+            except ParkingSpace.DoesNotExist:
+
+
+                raise serializers.ValidationError("Parking space not found.")
+        else:
+
+
+            raise serializers.ValidationError("space_id is required.")
+
+
 
 
 # ViewSet for user payment methods.
