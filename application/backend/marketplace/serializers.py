@@ -46,64 +46,19 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
 
 
 class BookingSerializer(serializers.ModelSerializer):
-    renter = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.all(), 
-        required=False
-    )
+    renter = UserSerializer(read_only=True)
+    owner = serializers.PrimaryKeyRelatedField(read_only=True, source='space.owner')
     space = ParkingSpaceSerializer(read_only=True)
-    
-
-    space_id = serializers.UUIDField(write_only=True, required=False)
-
-    
-    user = UserSerializer(read_only=True)
-
-
-    payment_status = serializers.CharField(read_only=True)
-
-    duration_hours = serializers.ReadOnlyField() 
-
-
-    def validate(self, data):
-
-        start_time = data.get('start_time')
-
-
-        end_time = data.get('end_time')
-        
-        if start_time and end_time:
-
-
-            if start_time >= end_time:
-
-
-                raise serializers.ValidationError("End time must be after start time.")
-
-            
-            
-            from datetime import timedelta
-
-
-            if end_time - start_time < timedelta(hours=1):
-
-
-
-                raise serializers.ValidationError("Booking must be at least 1 hour long.")
-        
-        return data
+    payment_status = serializers.CharField(read_only=True) 
 
     class Meta:
         model = Booking
         fields = [
-
-            'booking_id', 'space', 'space_id', 'user', 'start_time', 'end_time',
-            
-
-
-            'amount_total', 'status', 'payment_status', 'renter', 'duration_hours'
+            'booking_id', 'renter', 'space', 'start_time', 'end_time',
+            'amount_total', 'status', 'payment_status', 'owner',
         ]
-        read_only_fields = ('renter',)
-
+        read_only_fields = ('renter', 'owner')
+        
 class MessageSerializer(serializers.ModelSerializer):
     sender_email = serializers.ReadOnlyField(source='sender.email')
     recipient_email = serializers.ReadOnlyField(source='recipient.email')
@@ -118,10 +73,11 @@ class MessageSerializer(serializers.ModelSerializer):
             return user
         except User.DoesNotExist:
             if str(value) == 'admin':
-                return admin.get_admin_user()
-        except User.DoesNotExist:
-            raise serializers.ValidationError("Admin user not found.")
-        raise serializers.ValidationError("Recipient user not found.")
+                admin_user = admin.get_admin_user()
+                if admin_user:
+                    return admin_user
+                raise serializers.ValidationError("Admin user not found.")
+            raise serializers.ValidationError("Recipient user not found.")
 
     def get_file_url(self, obj):
         if obj.file and hasattr(obj.file, 'url'):
@@ -149,7 +105,7 @@ class MessageSerializer(serializers.ModelSerializer):
 class PaymentMethodSerializer(serializers.ModelSerializer):
     class Meta:
         model = PaymentMethod
-        fields = ['id', 'user', 'card_brand', 'last4', 'expiry_month', 'expiry_year', 'is_default']
+        fields = ['payment_method_id', 'user', 'card_brand', 'last4', 'expiry_month', 'expiry_year', 'is_default']
 
     def create(self, validated_data):
         print("[DEBUG] Creating payment method for:", validated_data.get("user", "Unknown User"))
@@ -198,22 +154,26 @@ class PaymentSerializer(serializers.ModelSerializer):
 class ReviewSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
-        write_only=True
+        write_only=True,
+        default=serializers.CurrentUserDefault() 
     )
     class Meta:
         model = Review
-        fields = ('id', 'user', 'parking_space', 'rating', 'comment', 'created_at', 'updated_at')
+        fields = ('review_id', 'user', 'parking_space', 'rating', 'comment', 'created_at', 'updated_at')
 
-        def validate(self, data):
-            if not (1 <= data['rating'] <= 5):
-                raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
-            if not Booking.objects.filter(
-                user=data['user'],
-                parking_space=data['parking_space'],
-                status='confirmed'
-            ).exists():
-                raise serializers.ValidationError({"user": "You can only review parking spaces you have booked"})
-            return data
+    def validate(self, data):
+        if not (1 <= data['rating'] <= 5):
+            raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
+        
+        requesting_user = data['user']
+
+        if not Booking.objects.filter(
+            renter=requesting_user, 
+            space=data['parking_space'],
+            status='completed'
+        ).exists():
+            raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
+        return data
 
 
 class AdminActionSerializer(serializers.ModelSerializer):
@@ -246,94 +206,20 @@ class SupportTicketSerializer(serializers.ModelSerializer):
         
 class ServiceRequestSerializer(serializers.ModelSerializer):
     user_email = serializers.ReadOnlyField(source='user.email')
-
-
-    booking_id_display = serializers.ReadOnlyField(source='booking.booking_id')
-    
-    
-
-    booking_id = serializers.CharField(write_only=True, required=False)
-
-    location = serializers.CharField(write_only=True, required=False)
-
-    vehicle_info = serializers.CharField(write_only=True, required=False)
-    description = serializers.CharField(write_only=True, required=False)
-
-
-    urgency = serializers.CharField(write_only=True, required=False)
-
-    contact_number = serializers.CharField(write_only=True, required=False)
-
-
-    preferred_provider = serializers.CharField(write_only=True, required=False)
-
-    
-    def to_representation(self, instance):
-
-
-        data = super().to_representation(instance)
-        
-        
-        notes = instance.notes or ''
-
-
-        if notes:
-            
-
-            lines = notes.split('\n')
-            for line in lines:
-
-
-                if line.startswith('Location: '):
-
-                    data['location'] = line.replace('Location: ', '')
-
-                elif line.startswith('Vehicle: '):
-
-                    data['vehicle_info'] = line.replace('Vehicle: ', '')
-
-
-
-                elif line.startswith('Description: '):
-
-                    data['description'] = line.replace('Description: ', '')
-
-
-                elif line.startswith('Urgency: '):
-
-                    data['urgency'] = line.replace('Urgency: ', '')
-
-                elif line.startswith('Contact: '):
-
-
-                    data['contact_number'] = line.replace('Contact: ', '')
-                elif line.startswith('Provider: '):
-
-                    data['preferred_provider'] = line.replace('Provider: ', '')
-
-        
-        return data
+    booking_id = serializers.ReadOnlyField(source='booking.booking_id')
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        write_only=True
+    )
     
     class Meta:
         model = ServiceRequest
-
-
-        fields = ('request_id', 'booking', 'booking_id_display', 'booking_id', 'user', 'user_email',
-        
-
-                  'service_type', 'status', 'created_at', 'resolved_at', 'notes',
-
-                  'location', 'vehicle_info', 'description', 'urgency', 'contact_number', 'preferred_provider')
-
-        read_only_fields = ('request_id', 'user', 'user_email', 'booking_id_display', 'created_at', 'resolved_at', 'status')
-
+        fields = ('request_id', 'booking', 'booking_id', 'user', 'user_email',
+                  'service_type', 'status', 'created_at', 'resolved_at', 'notes')
+        read_only_fields = ('request_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-
-
-
-            'booking': {'write_only': True, 'required': False, 'allow_null': True}, 
-
-
+            'booking': {'write_only': True, 'required': True}, 
+            'status': {'read_only': True},
         }
         
 class NotificationSerializer(serializers.ModelSerializer):
@@ -347,6 +233,3 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = ('notification_id', 'user', 'user_email', 'type', 'content', 'is_read', 'sent_at')
         read_only_fields = ('notification_id', 'user', 'user_email', 'sent_at', 'is_read')
-        # extra_kwargs = {
-        #     'user': {'write_only': True, 'required': False},
-        # }

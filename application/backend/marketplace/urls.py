@@ -10,17 +10,17 @@ from .views import MeView, LoginView, RegisterView, PaymentViewSet, UserViewSet,
 # You will learn how to use websockets to be able to
 #work on messages, notifications, and service requests.
 router = DefaultRouter()
-router.register(r'users', views.UserViewSet) #everyone
-router.register(r'spaces', views.ParkingSpaceViewSet) #juan
-router.register(r'bookings', views.BookingViewSet) # juan
-router.register(r'payment-methods', views.PaymentMethodViewSet) # nathan
+router.register(r'users', views.UserViewSet) #everyone  DONE-ISH
+router.register(r'spaces', views.ParkingSpaceViewSet) #juan  DONE
+router.register(r'bookings', views.BookingViewSet) # juan DONE
+router.register(r'payment-methods', views.PaymentMethodViewSet) # nathan  DONE
 router.register(r'payments', views.PaymentViewSet)  # nathan
 router.register(r'messages', views.MessageViewSet)  # stella
 router.register(r'reviews', views.ReviewViewSet) # el juliana
 router.register(r'admin-actions', views.AdminActionViewSet) # fatma
-router.register(r'service-requests', views.ServiceRequestViewSet) # krish
-router.register(r'support-tickets', views.SupportTicketViewSet) # krish
-router.register(r'notifications', views.NotificationViewSet)  # stella
+router.register(r'support-tickets', views.SupportTicketViewSet) # krish   DONE
+router.register(r'service-requests', views.ServiceRequestViewSet) # krish  DONE
+router.register(r'notifications', views.NotificationViewSet)  # stella DONE
 
 urlpatterns = [
     path('', include(router.urls)),

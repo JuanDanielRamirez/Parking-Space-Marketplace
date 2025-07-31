@@ -65,6 +65,7 @@ export default function BookingPage() {
       end_time,
       amount_total,
       status: 'active',
+      renter: user?.user_id, 
     });
 
     router.push('/bookings'); // API connection for redirecting to bookings page after successful booking
