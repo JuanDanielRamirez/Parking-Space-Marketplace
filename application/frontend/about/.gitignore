@@ -42,7 +42,6 @@ next-env.d.ts
 
 .vscode/
 
-/fancyEnglish/
 
 # locale/layout.tsx
 
