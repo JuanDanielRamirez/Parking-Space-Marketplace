@@ -54,7 +54,7 @@ export default function BookingPage() {
     const diffMs = endDate.getTime() - startDate.getTime();
 
 
-     const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60))); 
+     const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
     
     const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
 
