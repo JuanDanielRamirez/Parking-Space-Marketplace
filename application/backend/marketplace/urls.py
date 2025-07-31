@@ -12,41 +12,25 @@ from .views import (MeView, LoginView, RegisterView, UserViewSet, ParkingSpaceVi
 #If you see a broken componant associated with 'users' then just fix it.
 # You will learn how to use websockets to be able to
 #work on messages, notifications, and service requests.
-# router = DefaultRouter()
-# router.register(r'users', views.UserViewSet) #everyone  DONE-ISH
-# router.register(r'spaces', views.ParkingSpaceViewSet) #juan  DONE
-# router.register(r'bookings', views.BookingViewSet) # juan DONE
-# router.register(r'payment-methods', views.PaymentMethodViewSet) # nathan  DONE
-# router.register(r'payments', views.PaymentViewSet)  # nathan
-# router.register(r'messages', views.MessageViewSet)  # stella
-# router.register(r'reviews', views.ReviewViewSet) # el juliana
-# router.register(r'admin-actions', views.AdminActionViewSet) # fatma
-# router.register(r'support-tickets', views.SupportTicketViewSet) # krish   DONE
-# router.register(r'service-requests', views.ServiceRequestViewSet) # krish  DONE
-# router.register(r'notifications', views.NotificationViewSet)  # stella DONE
-
 router = DefaultRouter()
-router.register(r'users', UserViewSet)
-router.register(r'spaces', ParkingSpaceViewSet)
-router.register(r'bookings', BookingViewSet)
-router.register(r'payment-methods', PaymentMethodViewSet)
-router.register(r'payments', PaymentViewSet)
-router.register(r'messages', MessageViewSet)
-router.register(r'reviews', ReviewViewSet)
-router.register(r'admin-actions', AdminActionViewSet)
-router.register(r'support-tickets', SupportTicketViewSet)
-router.register(r'service-requests', ServiceRequestViewSet)
-router.register(r'notifications', NotificationViewSet)
+router.register(r'users', UserViewSet) #everyone  DONE-ISH
+router.register(r'spaces', ParkingSpaceViewSet) #juan  DONE
+router.register(r'bookings', BookingViewSet) # juan DONE
+router.register(r'payment-methods', PaymentMethodViewSet) # nathan  DONE
+router.register(r'payments', PaymentViewSet)  # nathan
+router.register(r'messages', MessageViewSet)  # stella DONE-ISH
+# the messages are late and out of order but, hey, at least they are there.
+router.register(r'reviews', ReviewViewSet) # el juliana
+router.register(r'admin-actions', AdminActionViewSet) # fatma
+router.register(r'support-tickets', SupportTicketViewSet) # krish   DONE
+router.register(r'service-requests', ServiceRequestViewSet) # krish  DONE
+router.register(r'notifications', NotificationViewSet)  # stella DONE
 
 urlpatterns = [
-    path('api/', include(router.urls)),
     path('', include(router.urls)),
     path('register/', RegisterView.as_view(), name='register'),
     path('login/', LoginView.as_view(), name='login'),
     path('me/', MeView.as_view(), name='me'),
-    # path('api/', include(router.urls)),
-    #path('users/status/', UserStatusView.as_view(), name='user-status'),
-    #path('payment-methods/default/', default_payment_method, name='default-payment-method'),
 ]
 
 
