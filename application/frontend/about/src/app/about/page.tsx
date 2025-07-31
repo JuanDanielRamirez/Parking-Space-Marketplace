@@ -13,42 +13,42 @@ const team: TeamMember[] = [
     name: 'Stella Parker',
     roles: ['Team Lead', 'Backend Lead', 'GitHub Master'],
     email: 'sparker11@sfsu.edu',
-    image: 'public/team/myface.jpg',
+    image: '/team/myface.jpg',
     bio: 'CS Undergraduate at SFSU'
   },
   {
     name: 'El Julianna Embalzado',
     roles: ['Software Architect'],
     email: 'eembalzado@mail.sfsu.edu',
-    image: 'public/team/EL.JPG',
+    image: '/team/EL.JPG',
     bio: 'An aspiring software architect and a senior at SFSU pursuing a degree in Computer Science.'
   },
   {
     name: 'Nathaniel Moreno',
     roles: ['Database Administrator'],
     email: 'nmoreno@sfsu.edu',
-    image: 'public/team/Team_PIC_NM.png',
+    image: '/team/Team_PIC_NM.png',
     bio: 'I am a student attending SFSU, very interested in programming and passionate about the studies of it as well!'
   },
   {
     name: 'Krishna Shenoy',
     roles: ['Technical Writer'],
     email: '920875953@sfsu.edu',
-    image: 'public/team/IMG_0440.jpg',
+    image: '/team/IMG_0440.jpg',
     bio: 'Krishna Shenoy is a Senior at San Francisco State University majoring in Computer Science'
   },
   {
     name: 'Juan Daniel Ramirez',
     roles: ['Frontend Lead'],
     email: 'jramirez9@sfsu.edu',
-    image: 'public/team/photo.png',
+    image: '/team/photo.png',
     bio: 'Juan Ramirez is a Senior in San Francisco University, who majors in Computer Science. He also has a minor in Video Game Studies'
   },
   {
     name: 'Fatma Almosawi',
     roles: ['Scrum Master'],
     email: 'falmosawi@sfsu.edu',
-    image: 'public/team/fatma.png',
+    image: '/team/fatma.png',
     bio: 'Fatma is a senior studying Computer SFSU with an interest in software engineering.'
   }
 ]

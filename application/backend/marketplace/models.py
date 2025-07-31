@@ -113,6 +113,29 @@ class Booking(models.Model):
         space_address = self.space.address if self.space else 'N/A Space'
         renter_email = self.renter.email if self.renter else 'N/A Renter'
         return f"Booking for {space_address} by {renter_email}"
+    
+    @property
+
+    def duration_hours(self):
+
+
+        """Calculate the duration of the booking in hours"""
+
+
+        if self.start_time and self.end_time:
+            
+
+
+            from datetime import timedelta
+
+            duration = self.end_time - self.start_time
+
+
+            return max(1, round(duration.total_seconds() / 3600))
+
+
+            
+        return 0
 
     class Meta:
         indexes = [
@@ -144,9 +167,18 @@ class Payment(models.Model):
     payment_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='booking_payment')
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    payment_date = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, default='completed') 
+    amount = models.DecimalField(max_digits=8, decimal_places=2)
+    status = models.CharField(
+        max_length=12,
+        choices=[('pending','Pending'),('succeeded','Succeeded'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
+        db_index=True,
+        default='pending'
+    )
+    payment_method = models.ForeignKey('PaymentMethod', on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    refunded_at = models.DateTimeField(blank=True, null=True)
+    transaction_ref = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    objects = models.Manager()
 
     def __str__(self):
         return f"Payment for Booking {self.booking.booking_id} by {self.user.email}"
@@ -158,28 +190,11 @@ class Payment(models.Model):
 
 @receiver(post_save, sender=Payment)
 def update_booking_payment_status(sender, instance, created, **kwargs):
-    if created and instance.status == 'completed':
+    if created and instance.status == 'succeeded':
         booking = instance.booking
         if booking.payment_status != 'paid':
             booking.payment_status = 'paid'
             booking.save()
-    amount = models.DecimalField(max_digits=8, decimal_places=2)
-    status = models.CharField(
-        max_length=12,
-        choices=[('pending','Pending'),('succeeded','Succeeded'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
-        db_index=True
-    )
-    payment_method = models.ForeignKey(PaymentMethod, on_delete=models.CASCADE)
-    created_at = models.DateTimeField(auto_now_add=True)
-    refunded_at = models.DateTimeField(blank=True, null=True)
-    transaction_ref = models.CharField(max_length=100, unique=True)
-    objects = models.Manager()
-
-    class Meta:
-        indexes = [
-            models.Index(fields=['status']),
-            models.Index(fields=['user']),
-        ]
 
 class Message(models.Model):
     message_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -255,9 +270,14 @@ class SupportTicket(models.Model):
 
 class ServiceRequest(models.Model):
     request_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, null=True, blank=True)
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    
+    
     service_type = models.CharField(
+
         max_length=10,
         choices=[('roadside','Roadside'),('unlock','Unlock'),('other','Other')],
         db_index=True

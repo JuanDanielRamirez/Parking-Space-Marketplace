@@ -1,3 +1,5 @@
+// TODO: "View Details", "Contact Owner", "Leave Review" and "Pay" buttons
+
 //bookings/page.tsx this file handles the user's bookings, edits, payments, messages, and reviews
 'use client';
 
