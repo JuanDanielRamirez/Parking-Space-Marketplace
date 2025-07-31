@@ -1,8 +1,7 @@
-'use client';
+"use client";
 
-import { Suspense } from 'react';
-import MapContent from './MapContent'; 
-
+import { Suspense } from "react";
+import MapContent from "./MapContent";
 
 const LoadingFallback = () => {
   return (
@@ -12,7 +11,7 @@ const LoadingFallback = () => {
   );
 };
 
-export default function MapPage() { 
+export default function MapPage() {
   return (
     <Suspense fallback={<LoadingFallback />}>
       <MapContent />

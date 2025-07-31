@@ -1,10 +1,17 @@
 "use client";
 
-import React, {createContext, useContext, useEffect, useState, useCallback,} from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://52.52.40.129:8000/api";
+const API =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://52.52.40.129:8000/api";
 
 export type User = {
   user_id: string;
@@ -117,10 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.push("/");
       return null;
     } catch (err: any) {
-      return (
-        err?.response?.data?.detail ||
-        "Login failed"
-      );
+      return err?.response?.data?.detail || "Login failed";
     } finally {
       setIsLoading(false);
     }

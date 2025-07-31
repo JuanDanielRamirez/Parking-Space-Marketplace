@@ -13,8 +13,8 @@ export default function FloatingNotification() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  useNotificationWS(user?.user_id ?? "", notif => {
-    setNotifications(prev => [notif, ...prev]);
+  useNotificationWS(user?.user_id ?? "", (notif) => {
+    setNotifications((prev) => [notif, ...prev]);
   });
 
   useEffect(() => {
@@ -38,13 +38,12 @@ export default function FloatingNotification() {
   const markRead = async (notification_id: string) => {
     try {
       await post(`/notifications/${notification_id}/mark_read/`); // API connection for marking a notification as read
-      setNotifications(prev =>
-        prev.map(n =>
-          n.notification_id === notification_id ? { ...n, is_read: true } : n
-        )
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.notification_id === notification_id ? { ...n, is_read: true } : n,
+        ),
       );
-    } catch (e) {
-    }
+    } catch (e) {}
   };
 
   return (
@@ -55,7 +54,7 @@ export default function FloatingNotification() {
         className="bg-white shadow-lg rounded-full p-3 border hover:bg-blue-50 transition"
       >
         <BellIcon className="w-6 h-6 text-blue-600" />
-        {notifications.some(n => !n.is_read) && (
+        {notifications.some((n) => !n.is_read) && (
           <span className="absolute -top-1 -right-1 bg-red-500 rounded-full w-3 h-3 border-2 border-white"></span>
         )}
       </button>
@@ -71,20 +70,26 @@ export default function FloatingNotification() {
           {loading ? (
             <div className="text-center text-slate-400 py-8">Loading...</div>
           ) : notifications.length === 0 ? (
-            <div className="text-center text-slate-400 py-8">No notifications.</div>
+            <div className="text-center text-slate-400 py-8">
+              No notifications.
+            </div>
           ) : (
             <ul className="divide-y">
               {notifications.map((notif) => (
                 <li
                   key={notif.notification_id}
-                  onClick={() => !notif.is_read && markRead(notif.notification_id)}
+                  onClick={() =>
+                    !notif.is_read && markRead(notif.notification_id)
+                  }
                   className={`py-3 px-2 rounded-lg cursor-pointer transition ${
                     notif.is_read
                       ? "bg-slate-50"
                       : "bg-blue-50/40 font-semibold hover:bg-blue-100"
                   }`}
                 >
-                  <div className="text-xs text-slate-400 mb-1">{new Date(notif.sent_at).toLocaleString()}</div>
+                  <div className="text-xs text-slate-400 mb-1">
+                    {new Date(notif.sent_at).toLocaleString()}
+                  </div>
                   <div className="text-slate-700">{notif.content}</div>
                   <div className="text-xs text-blue-400">{notif.type}</div>
                   {!notif.is_read && (

@@ -169,7 +169,7 @@ The Next.js application code is located on the EC2 instance.
     * In the address bar, type the **Public IP Address/DNS of your EC2 instance**, followed by the Next.js port (default 3000):
 
         ```
-        http://52.52.40.129:3000/about
+        http://52.52.40.129:3000/
         ```
 
     * The about page should now load in your browser.
