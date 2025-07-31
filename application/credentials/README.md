@@ -28,9 +28,9 @@ This document provides instructions for accessing the CSC 648.848.05 project ins
 
 ## Prerequisites for Access
 
-* **An SSH Client:**
-  * **Linux/macOS:** Built-in `ssh` command in your terminal.
-  * **Windows:** Git Bash (recommended), Windows Subsystem for Linux (WSL), or the built-in OpenSSH client in PowerShell/CMD.
+- **An SSH Client:**
+  - **Linux/macOS:** Built-in `ssh` command in your terminal.
+  - **Windows:** Git Bash (recommended), Windows Subsystem for Linux (WSL), or the built-in OpenSSH client in PowerShell/CMD.
 
 ---
 
@@ -42,9 +42,9 @@ This section explains how to securely log in to the EC2 instance where the appli
 
 ### EC2 Instance Details
 
-* **Public IP Address/DNS:** `[EC2 Instance's Current Public IP/DNS, ec2-52-52-40-129.us-west-1.compute.amazonaws.com]`
-  * *(Note: This might change if the instance is stopped and restarted.)*
-* **Username:** `ubuntu` (default for Ubuntu AMIs)
+- **Public IP Address/DNS:** `[EC2 Instance's Current Public IP/DNS, ec2-52-52-40-129.us-west-1.compute.amazonaws.com]`
+  - *(Note: This might change if the instance is stopped and restarted.)*
+- **Username:** `ubuntu` (default for Ubuntu AMIs)
 
 ### Professor's Steps
 
@@ -72,7 +72,7 @@ Upon successful connection, your terminal prompt will change to something like `
 
 5. **If a Next.js Server Is Already Running**
 
-    * SSH into your EC2 instance.
+    - SSH into your EC2 instance.
 
 ---
 
@@ -82,11 +82,11 @@ A dedicated application user (`special_usr`) has been created for secure access.
 
 ### Database Details
 
-* **RDS Endpoint:** `database-1.cdkeii4im82t.us-west-1.rds.amazonaws.com`
-* **Port:** `5432`
-* **Application Database Name:** `fuck_amazon`
-* **Application Database User:** `special_usr`
-* **Application Database User Password:** `i_fucking_hate_amzn`
+- **RDS Endpoint:** `database-1.cdkeii4im82t.us-west-1.rds.amazonaws.com`
+- **Port:** `5432`
+- **Application Database Name:** `fuck_amazon`
+- **Application Database User:** `special_usr`
+- **Application Database User Password:** `i_fucking_hate_amzn`
 
 ### Steps (from the EC2 Instance)
 
@@ -150,43 +150,43 @@ The Next.js application code is located on the EC2 instance.
 
     `nohup npm run start > output.log 2>&1 &`
 
-    * This will start the server in production mode and redirect all output to `output.log`.
+    - This will start the server in production mode and redirect all output to `output.log`.
 
-    * You can safely close your SSH session; the app will keep running.
+    - You can safely close your SSH session; the app will keep running.
 
 3. **Check If the Website Is Running**
 
-    * In your **local browser**, visit:
+    - In your **local browser**, visit:
 
         `http://52.52.40.129:3000/`
 
-    * The About page (or homepage) should load.
+    - The About page (or homepage) should load.
 
     This command will typically start the server on `http://localhost:3000` *on the EC2 instance*. You will see output indicating the server has started. The process will continue to run in your SSH session.
 
 4. **Access the Website from Your Local Browser:**
-    * Open your web browser on your **local machine**.
-    * In the address bar, type the **Public IP Address/DNS of your EC2 instance**, followed by the Next.js port (default 3000):
+    - Open your web browser on your **local machine**.
+    - In the address bar, type the **Public IP Address/DNS of your EC2 instance**, followed by the Next.js port (default 3000):
 
         ```
         http://52.52.40.129:3000/
         ```
 
-    * The about page should now load in your browser.
+    - The about page should now load in your browser.
 
-5. * Find the running Next.js process:
+5. - Find the running Next.js process:
 
         `ps aux | grep next`
 
-    * Locate the correct **process ID (PID)** (look for the line with `npm run start` or `next start`).
+    - Locate the correct **process ID (PID)** (look for the line with `npm run start` or `next start`).
 
-    * Stop the running server by replacing `<processID>` with the actual PID:
+    - Stop the running server by replacing `<processID>` with the actual PID:
 
         `kill -9 <processID>`
 
 6. **Notes**
 
-    * To stop the server in the future, repeat the above process (`ps aux | grep next`, then `kill -9`).
+    - To stop the server in the future, repeat the above process (`ps aux | grep next`, then `kill -9`).
 
 ---
 
