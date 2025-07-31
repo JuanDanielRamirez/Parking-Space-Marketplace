@@ -44,5 +44,9 @@ next-env.d.ts
 
 /fancyEnglish/
 
-/[locale]/layout.tsx
+# locale/layout.tsx
+
 middleware.ts
+
+src/app/fancyEnglish/
+src/app/[locale]/
