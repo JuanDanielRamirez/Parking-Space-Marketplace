@@ -1,6 +1,5 @@
 from django.db import models 
 from django.contrib.auth import authenticate
-#from rest_framework.authtoken.models import Token
 from rest_framework import viewsets
 from .models import User, ParkingSpace, Booking, PaymentMethod, Payment, Message, Review, AdminAction, SupportTicket, ServiceRequest, Notification
 from rest_framework import status, permissions, viewsets, filters
@@ -12,14 +11,9 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotAuthenticated
-<<<<<<< HEAD
 from django.core.exceptions import PermissionDenied
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-# from channels.layers import get_channel_layer
-# from asgiref.sync import async_to_sync
-=======
 from django.utils import timezone
->>>>>>> El-Juliana
 
 
 
@@ -117,7 +111,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             reason=request.data.get('reason', 'User flagged for review.')
         )
         return Response({"status": "user flagged for review"}, status=status.HTTP_200_OK)
-
+    
 
 class ParkingSpaceViewSet(viewsets.ModelViewSet):
     queryset = ParkingSpace.objects.all() 
@@ -168,19 +162,25 @@ class BookingViewSet(viewsets.ModelViewSet):
         if not user.is_authenticated:
             raise NotAuthenticated("Authentication required.")
         
-        queryset = Booking.objects.select_related('space', 'renter', 'payment')
+        queryset = Booking.objects.select_related('space', 'renter', 'space__owner')
 
-        if user.role =='renter':
+        if user.role == 'renter':
             return queryset.filter(renter=user)
-        elif user.role =='owner':
-            return queryset.filter(space__owner=user).prefetch_related('space__owner')
-        elif user.role=='admin':
+        elif user.role == 'owner':
+            return queryset.filter(space__owner=user)
+        elif user.role == 'admin':
             return queryset.all()
         return Booking.objects.none()
     
     def perform_create(self, serializer):
-        serializer.save(renter=self.request.user)
-
+        space_id = self.request.data.get("space")
+        if not space_id:
+            raise ValidationError({"space": "This field is required."})
+        try:
+            space = ParkingSpace.objects.get(pk=space_id)
+        except ParkingSpace.DoesNotExist:
+            raise ValidationError({"space": "Invalid parking space."})
+        
 
 class PaymentMethodViewSet(viewsets.ModelViewSet):
     queryset = PaymentMethod.objects.all()
@@ -196,7 +196,11 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
         return [permission() for permission in self.permission_classes]
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user) 
+        print(f"[DEBUG] Creating payment method for user: {self.request.user}")
+        if not PaymentMethod.objects.filter(user=self.request.user).exists():
+            serializer.save(user=self.request.user, is_default=True)
+        else:
+            serializer.save(user=self.request.user)
 
     def get_queryset(self):
         user = self.request.user
@@ -205,6 +209,25 @@ class PaymentMethodViewSet(viewsets.ModelViewSet):
         elif user.is_authenticated and user.role == 'admin':
             return PaymentMethod.objects.all()
         return PaymentMethod.objects.none()
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def mine(self, request):
+        """Returns the payment methods for the current user."""
+        methods = PaymentMethod.objects.filter(user=request.user)
+        serializer = self.get_serializer(methods, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def set_default(self, request, pk=None):
+        """Set this method as default for the current user."""
+        user = request.user
+        PaymentMethod.objects.filter(user=user).update(is_default=False)
+        updated = PaymentMethod.objects.filter(user=user, pk=pk).update(is_default=True)
+
+        if updated:
+            return Response({"message": "Default payment method set."})
+        else:
+            return Response({"error": "Payment method not found."}, status=404)
 
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
@@ -305,14 +328,6 @@ class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
-
-    def get_queryset(self):
-        space_id = self.request.query_params.get('parking_space')
-        if space_id:
-            return Review.objects.filter(space_id=space_id)
-        return super().get_queryset()
-    def perform_create(self, serializer):
-        serializer.save(reviewer=self.request.user)
     filter_backends = [filters.OrderingFilter]
     ordering_fields = ['created_at', 'rating']
 
@@ -322,7 +337,7 @@ class ReviewViewSet(viewsets.ModelViewSet):
         elif self.action == 'create':
             self.permission_classes = [permissions.IsAuthenticated]
         elif self.action in ['update', 'partial_update', 'destroy']:
-            self.permission_classes = [IsSelfOrAdmin] 
+            self.permission_classes = [IsSelfOrAdmin]
         return [permission() for permission in self.permission_classes]
 
     def perform_create(self, serializer):
@@ -347,6 +362,11 @@ class AdminActionViewSet(viewsets.ReadOnlyModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(admin=self.request.user)
+        
+    def get_queryset(self):
+        return super().get_queryset()
+
+
 
 
 class SupportTicketViewSet(viewsets.ModelViewSet):
@@ -381,26 +401,24 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
     search_fields = ['service_type', 'notes', 'user__email']
     ordering_fields = ['created_at', 'status']
-
-class NotificationViewSet(viewsets.ModelViewSet):
-    queryset = Notification.objects.all()             #notifications/metadata Stella
-    serializer_class = NotificationSerializer
+    
     def get_permissions(self):
         if self.action == 'create':
             self.permission_classes = [permissions.IsAuthenticated]
         elif self.action in ['list', 'retrieve', 'update', 'partial_update', 'destroy']:
-            self.permission_classes = [IsSelfOrAdmin] 
+            self.permission_classes = [IsSelfOrAdmin]
         return [permission() for permission in self.permission_classes]
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user, status='pending') 
+        serializer.save(user=self.request.user, status='pending')
 
     def get_queryset(self):
         user = self.request.user
-        if user.is_authenticated and user.role in ['renter', 'owner']:
-            return ServiceRequest.objects.filter(user=user)
-        elif user.is_authenticated and user.role == 'admin':
-            return ServiceRequest.objects.all()
+        if user.is_authenticated:
+            if user.role in ['renter', 'owner']:
+                return ServiceRequest.objects.filter(user=user)
+            elif user.role == 'admin':
+                return ServiceRequest.objects.all()
         return ServiceRequest.objects.none()
 
 
