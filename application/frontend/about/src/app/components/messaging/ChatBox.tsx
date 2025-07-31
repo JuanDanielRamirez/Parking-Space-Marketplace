@@ -36,7 +36,8 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   const [file, setFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
+  
+//add another useeffect
   useEffect(() => {
     const fetchMessages = async () => {
       try {
