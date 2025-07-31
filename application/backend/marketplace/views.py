@@ -113,8 +113,6 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         return Response({"status": "user flagged for review"}, status=status.HTTP_200_OK)
     
 
-
-
 class ParkingSpaceViewSet(viewsets.ModelViewSet):
     queryset = ParkingSpace.objects.all() 
     serializer_class = ParkingSpaceSerializer
