@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useAPI } from "../../context/useAPI"; // API connection for making requests
-import { useAuth,  } from "../../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 import { useWebSocket } from "../hooks/useWebSocket"; // Custom hook for WebSocket connection
 import { Paperclip } from "lucide-react";
 
@@ -24,7 +24,11 @@ interface ChatBoxProps {
 
 const WS_BASE = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/^http/, "ws");
 
-export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxProps) {
+export default function ChatBox({
+  recipientId,
+  bookingId,
+  wsRoomId,
+}: ChatBoxProps) {
   const { user, accessToken } = useAuth();
   const { get, post } = useAPI();
   const token = accessToken || localStorage.getItem("access_token");
@@ -36,12 +40,14 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   const [file, setFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  
-//add another useeffect
+
+  //add another useeffect
   useEffect(() => {
     const fetchMessages = async () => {
       try {
-        const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`); 
+        const res = await get(
+          `/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`,
+        );
         if (res && res.data) {
           setMessages(res.data);
         }
@@ -49,7 +55,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
         console.error("Failed to fetch messages:", error);
       }
     };
-    
+
     // Call the async function
     fetchMessages();
   }, [get, recipientId, bookingId]);
@@ -61,16 +67,13 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
         if (typingTimeout.current) clearTimeout(typingTimeout.current);
         typingTimeout.current = setTimeout(() => setTypingUser(null), 2000);
       } else if (msg.message_id) {
-        setMessages(prev => [...prev, msg]);
+        setMessages((prev) => [...prev, msg]);
       }
     },
-    [user?.user_id]
+    [user?.user_id],
   );
 
-  const wsSend = useWebSocket(
-    wsUrl,
-    handleWebSocketMessage
-  );
+  const wsSend = useWebSocket(wsUrl, handleWebSocketMessage);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -83,7 +86,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
     }
     if (file.type.startsWith("image/")) {
       const reader = new FileReader();
-      reader.onload = e => setFilePreview(e.target?.result as string);
+      reader.onload = (e) => setFilePreview(e.target?.result as string);
       reader.readAsDataURL(file);
     } else {
       setFilePreview(null);
@@ -117,7 +120,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
     if (res && res.data && wsSend) {
       wsSend({ ...res.data, sender_email: user?.email });
     }
-    
+
     setInput("");
     setFile(null);
     setFilePreview(null);
@@ -139,9 +142,10 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
           >
             <div
               className={`px-4 py-2 rounded-xl shadow
-                ${msg.sender === user?.user_id
-                  ? "bg-blue-500 text-white"
-                  : "bg-slate-200 text-slate-900"
+                ${
+                  msg.sender === user?.user_id
+                    ? "bg-blue-500 text-white"
+                    : "bg-slate-200 text-slate-900"
                 }
               `}
             >
@@ -157,13 +161,18 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
                 </a>
               )}
               <div className="text-xs mt-1 text-right text-slate-500">
-                {new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {new Date(msg.sent_at).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
               </div>
             </div>
           </div>
         ))}
         {typingUser && (
-          <div className="italic text-sm text-slate-400 px-2 py-1">{typingUser} is typing…</div>
+          <div className="italic text-sm text-slate-400 px-2 py-1">
+            {typingUser} is typing…
+          </div>
         )}
         <div ref={messagesEndRef} />
       </div>
@@ -180,7 +189,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
           <input
             type="file"
             className="hidden"
-            onChange={e => setFile(e.target.files?.[0] || null)}
+            onChange={(e) => setFile(e.target.files?.[0] || null)}
           />
         </label>
         <button
@@ -192,14 +201,16 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
       </form>
       {filePreview && (
         <div className="p-2">
-          <img src={filePreview} alt="Preview" className="max-w-xs max-h-40 rounded shadow" />
+          <img
+            src={filePreview}
+            alt="Preview"
+            className="max-w-xs max-h-40 rounded shadow"
+          />
         </div>
       )}
     </div>
   );
 }
-
-
 
 // "use client";
 // import React, { useEffect, useState, useRef } from "react";
@@ -244,7 +255,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
 //     // Define a standard async function inside the effect
 //     const fetchMessages = async () => {
 //       try {
-//         const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`); 
+//         const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`);
 //         if (res && res.data) {
 //           setMessages(res.data);
 //         }
@@ -252,7 +263,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
 //         console.error("Failed to fetch messages:", error);
 //       }
 //     };
-    
+
 //     // Call the async function
 //     fetchMessages();
 //   }, [get, recipientId, bookingId]);
@@ -315,7 +326,7 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
 //     if (res && res.data && wsSend) {
 //       wsSend({ ...res.data, sender_email: user?.email });
 //     }
-    
+
 //     setInput("");
 //     setFile(null);
 //     setFilePreview(null);

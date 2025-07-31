@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAPI } from "../context/useAPI";
 
 interface SupportTicket {
@@ -11,7 +11,7 @@ interface SupportTicket {
   user_email: string;
   subject: string;
   description: string;
-  status: 'open' | 'in_progress' | 'resolved' | 'closed';
+  status: "open" | "in_progress" | "resolved" | "closed";
   created_at: string;
   resolved_at?: string;
 }
@@ -25,22 +25,22 @@ export default function SupportTicketsPage() {
   const { user, isLoading } = useAuth();
   const { get, post } = useAPI();
   const router = useRouter();
-  
+
   const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
   const [isLoadingTickets, setIsLoadingTickets] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    subject: '',
-    description: ''
+    subject: "",
+    description: "",
   });
 
   useEffect(() => {
     if (!isLoading && !user) {
-      router.push('/login');
+      router.push("/login");
       return;
     }
-    
+
     if (user) {
       loadSupportTickets();
     }
@@ -49,10 +49,10 @@ export default function SupportTicketsPage() {
   const loadSupportTickets = async () => {
     try {
       setIsLoadingTickets(true);
-      const tickets = await get('/support-tickets/');
+      const tickets = await get("/support-tickets/");
       setSupportTickets(tickets.data);
     } catch (error) {
-      console.error('Error loading support tickets:', error);
+      console.error("Error loading support tickets:", error);
     } finally {
       setIsLoadingTickets(false);
     }
@@ -65,18 +65,17 @@ export default function SupportTicketsPage() {
     try {
       const ticketData: CreateSupportTicketData = {
         subject: formData.subject,
-        description: formData.description
+        description: formData.description,
       };
 
-      await post('/support-tickets/', ticketData);
-      
+      await post("/support-tickets/", ticketData);
+
       // Reset form and reload tickets
-      setFormData({ subject: '', description: '' });
+      setFormData({ subject: "", description: "" });
       setShowCreateForm(false);
       await loadSupportTickets();
-      
     } catch (error) {
-      console.error('Error creating support ticket:', error);
+      console.error("Error creating support ticket:", error);
     } finally {
       setIsSubmitting(false);
     }
@@ -84,21 +83,26 @@ export default function SupportTicketsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'open': return 'bg-blue-100 text-blue-800';
-      case 'in_progress': return 'bg-yellow-100 text-yellow-800';
-      case 'resolved': return 'bg-green-100 text-green-800';
-      case 'closed': return 'bg-gray-100 text-gray-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case "open":
+        return "bg-blue-100 text-blue-800";
+      case "in_progress":
+        return "bg-yellow-100 text-yellow-800";
+      case "resolved":
+        return "bg-green-100 text-green-800";
+      case "closed":
+        return "bg-gray-100 text-gray-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -138,7 +142,7 @@ export default function SupportTicketsPage() {
             onClick={() => setShowCreateForm(!showCreateForm)}
             className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
           >
-            {showCreateForm ? 'Cancel' : 'Create New Ticket'}
+            {showCreateForm ? "Cancel" : "Create New Ticket"}
           </button>
         </div>
 
@@ -153,10 +157,13 @@ export default function SupportTicketsPage() {
                 Describe your issue and we'll help you resolve it
               </p>
             </div>
-            
+
             <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-6">
               <div>
-                <label htmlFor="subject" className="block text-sm font-medium text-slate-700 mb-2">
+                <label
+                  htmlFor="subject"
+                  className="block text-sm font-medium text-slate-700 mb-2"
+                >
                   Subject *
                 </label>
                 <input
@@ -164,14 +171,19 @@ export default function SupportTicketsPage() {
                   id="subject"
                   required
                   value={formData.subject}
-                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, subject: e.target.value })
+                  }
                   className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                   placeholder="Brief description of your issue"
                 />
               </div>
 
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-slate-700 mb-2">
+                <label
+                  htmlFor="description"
+                  className="block text-sm font-medium text-slate-700 mb-2"
+                >
                   Description *
                 </label>
                 <textarea
@@ -179,7 +191,9 @@ export default function SupportTicketsPage() {
                   required
                   rows={4}
                   value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
                   className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-none"
                   placeholder="Please provide detailed information about your issue..."
                 />
@@ -198,7 +212,7 @@ export default function SupportTicketsPage() {
                   disabled={isSubmitting}
                   className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isSubmitting ? 'Creating...' : 'Create Ticket'}
+                  {isSubmitting ? "Creating..." : "Create Ticket"}
                 </button>
               </div>
             </form>
@@ -229,8 +243,12 @@ export default function SupportTicketsPage() {
                 <div className="w-16 h-16 bg-gradient-to-br from-slate-200 to-slate-300 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <span className="text-2xl">🎫</span>
                 </div>
-                <h3 className="text-lg font-semibold text-slate-900 mb-2">No support tickets yet</h3>
-                <p className="text-slate-600 mb-6">Create your first support ticket to get help with any issues</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">
+                  No support tickets yet
+                </h3>
+                <p className="text-slate-600 mb-6">
+                  Create your first support ticket to get help with any issues
+                </p>
                 <button
                   onClick={() => setShowCreateForm(true)}
                   className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
@@ -254,11 +272,13 @@ export default function SupportTicketsPage() {
                           {ticket.description}
                         </p>
                       </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(ticket.status)}`}>
-                        {ticket.status.replace('_', ' ').toUpperCase()}
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(ticket.status)}`}
+                      >
+                        {ticket.status.replace("_", " ").toUpperCase()}
                       </span>
                     </div>
-                    
+
                     <div className="flex items-center justify-between text-sm text-slate-500">
                       <span>Created: {formatDate(ticket.created_at)}</span>
                       {ticket.resolved_at && (
@@ -274,4 +294,4 @@ export default function SupportTicketsPage() {
       </div>
     </div>
   );
-} 
+}

@@ -3,6 +3,7 @@
 This milestone **includes three checkpoints**:
 
 ## Table of Contents
+
 - **Checkpoint 1:** Technical Documentation
   - [Collaborative Approach](#head1)
   - [Technical Documentation](#head2)
@@ -24,6 +25,7 @@ throughout all checkpoints in this milestone.
 ##  Checkpoint #1: Technical Documentation (4 points)
 
 **Objective:**
+
   - To make a final commitment for functions to be delivered (e.g., list of Priority 1 and Priority 2 functions) and which will be used in grading
   - To check that all required non-functional specs are satisfied or on track
   - To practice formal usability testing plan development
@@ -69,6 +71,7 @@ To effectively create and complete the M4 document, I recommend the following co
 In the document for Milestone 3 version 1 (`M4v1.pdf`), you must include **all** the following sections in the exact order listed below. Each section of this document should start on a new page within the same PDF file:
 
 #### 1) Title Page: MUST include:
+
    - “SW Engineering CSC648-848-05 Fall 2024”
    - Project/application title and name (use the name chosen for your application)
    - Team number
@@ -92,6 +95,7 @@ In the document for Milestone 3 version 1 (`M4v1.pdf`), you must include **all**
      - This history table should be sorted in descending order, with the newest version at the top.
 
 #### 2) Table of Contents
+
    - The Table of Contents should serve as a navigational guide for your document.
    - Each entry in the Table of Contents must be a link that directs to the corresponding section within the document.
    - Additionally, ensure that each entry includes the correct page number where the section can be found.
@@ -99,6 +103,7 @@ In the document for Milestone 3 version 1 (`M4v1.pdf`), you must include **all**
      The format should be clear and organized, providing a seamless experience for anyone reviewing the document.
 
 #### 3) Product Summary
+
 - **Product Name**
 - **Final P1 and P2 Functional Requirements:** Provide an itemized list of all major committed functions
 (FINAL P1 and P2 functions or services) that will be delivered and tested. This is your final functional commitment—failure to deliver these will affect your grade.
@@ -107,6 +112,7 @@ In the document for Milestone 3 version 1 (`M4v1.pdf`), you must include **all**
 - **Deployment URL:** Include the URL where your product can be accessed. The same url that is in your main README file
 
 #### 4) Usability Test Plan
+
 - **Test Functions:** Select FIVE major functions (excluding login or registration) from your superior features for usability testing.
 - **Test Components:**
   - **Test Objectives:** Briefly describe what is being tested and why (0.5 page).
@@ -118,6 +124,7 @@ In the document for Milestone 3 version 1 (`M4v1.pdf`), you must include **all**
 **Note:** Ensure that tests are performed by people not familiar with the project or who are part of your target audience.
 
 #### 5) QA Test Plan
+
 - **Test Plan:** Select FIVE non-functional requirements (each from a different category) and write a QA test plan for each, including:
   - Test Objectives
   - HW and SW Setup (including URL)
@@ -128,25 +135,30 @@ In the document for Milestone 3 version 1 (`M4v1.pdf`), you must include **all**
 - **Testing Execution:** Perform the tests across all supported browser versions and record the results.
 
 #### 8) Localization Testing
+
 - **Localization Plan:** Describe your plan for testing the application in different languages or regions.
 - **Test Cases:** Provide test cases for verifying that all elements (text, UI, etc.) are properly localized.
 - **Results:** Record and analyze the results of localization tests, noting any issues found.
 
 #### 6) Code Review
+
 - **Coding Standards:** Detail the team's coding best practices.
 - **GitHub Code Review:** Include screenshots of your internal (done within the team) code review process, showing pull requests and comments.
 - **External Code Review:** Perform a code review for another team, via email, and attach screenshots of the collaboration.
 
 #### 7) Self-Check on Security Practices
+
 - **Major Assets:** List the major assets you are protecting.
 - **Password Encryption:** Confirm and describe the process of encrypting passwords in the database, with screenshots.
 - **Input Validation:** List validated inputs and provide examples of validation code, including search bar input.
 
 #### 8) Self-Check: Adherence to Non-Functional Specs
+
 - **Status Update:** Copy all original non-functional specs from M1V2 and mark each as DONE, ON TRACK, or ISSUE, with explanations if there are problems.
 
 
 ##### 9) List of Team Contributions:
+
 - **Part #1 (Must be completed by team lead Only):**
   - Provide a detailed list of contributions made by each team member for both Checkpoint #1 and Checkpoint #2 of this milestone
   - Assign a contribution score to each member, using a scale from 1 to 10 (1 = no contribution, 10 = maximum contribution).
@@ -264,6 +276,7 @@ in your default branch (Master or Main branch)**
 ## Checkpoint #2: Beta Prototype (BP)
 
 ### <a id="head6"></a> Objectives
+
 - **Implementation:** Ensure that at least 85% of your functional (P1 only) and non-functional requirements are fully implemented.
 - **Feature Testing:** Focus on fully implementing your unique/special/superior feature as described in your M4 documentation.
 - **Offline Testing:** Prepare for offline testing and grading, ensuring the prototype is stable and meets the project’s objectives.
@@ -312,6 +325,7 @@ in your default branch (Master or Main branch)**
 #### <a id="head10"></a> Demo Presentation Guidelines
 
 **Important:**
+
 - The entire team will present in front of the class on May 08, starting at 4:00 PM. Please designate a main speaker
   (preferably the team lead) and another team member to handle the demo.
 - The presentation is graded (3 points) based on all aspects of the application as defined below.
@@ -323,6 +337,7 @@ in your default branch (Master or Main branch)**
 - Public communication is crucial in software development. In the industry, you will frequently give demo presentations.
 
 **Presentation Tips:**
+
 - Test the demo on a neutral laptop.
 - Speak clearly and confidently.
 - Engage the audience; make the demo fun.

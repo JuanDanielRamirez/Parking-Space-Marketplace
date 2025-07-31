@@ -26,7 +26,9 @@ export default function NotificationPanel() {
             className={`p-3 rounded-xl border ${notif.is_read ? "bg-slate-100" : "bg-yellow-100 border-yellow-400"}`}
           >
             <div className="text-slate-900">{notif.content}</div>
-            <div className="text-xs text-slate-500">{new Date(notif.sent_at).toLocaleString()}</div>
+            <div className="text-xs text-slate-500">
+              {new Date(notif.sent_at).toLocaleString()}
+            </div>
           </li>
         ))}
       </ul>

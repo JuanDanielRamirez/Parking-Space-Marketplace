@@ -1,7 +1,7 @@
-'use client';
+"use client";
 // This file handles the booking process for a specific parking space
 import { useState, useEffect } from "react";
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams } from "next/navigation";
 import { useAPI } from "../../context/useAPI"; // API connection for making requests
 import { useAuth } from "../../context/AuthContext";
 
@@ -15,16 +15,16 @@ export default function BookingPage() {
   const [space, setSpace] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [showConfirmation, setShowConfirmation] = useState(false); // State to control sidebar popup
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split("T")[0];
   const [date, setDate] = useState(today);
-  const [startTime, setStartTime] = useState('10:00');
-  const [endTime, setEndTime] = useState('12:00');
+  const [startTime, setStartTime] = useState("10:00");
+  const [endTime, setEndTime] = useState("12:00");
 
   useEffect(() => {
-    if (!isLoading && !user) router.push('/login'); // Redirect to login if user is not authenticated
+    if (!isLoading && !user) router.push("/login"); // Redirect to login if user is not authenticated
     async function fetchSpace() {
       setLoading(true);
       try {
@@ -40,37 +40,34 @@ export default function BookingPage() {
 
   async function handleBook() {
     setSubmitting(true);
-    setError('');
+    setError("");
     try {
-      const start_time = `${date}T${startTime}:00`; 
+      const start_time = `${date}T${startTime}:00`;
       const end_time = `${date}T${endTime}:00`;
-      
-    
-    const startDate = new Date(start_time);
 
-     const endDate = new Date(end_time);
+      const startDate = new Date(start_time);
 
+      const endDate = new Date(end_time);
 
-    const diffMs = endDate.getTime() - startDate.getTime();
+      const diffMs = endDate.getTime() - startDate.getTime();
 
+      const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
 
-     const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
-    
       const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
 
-      const bookingRes = await api.post('/bookings/', { 
-      
+      const bookingRes = await api.post("/bookings/", {
         space_id: space.space_id,
         start_time,
         end_time,
         amount_total,
-        status: 'active',
-      renter: user?.user_id, 
+        status: "active",
+        renter: user?.user_id,
       });
 
       const bookingId = bookingRes.data?.booking_id;
 
-      await api.post('/payments/', { // API connection for creating a payment
+      await api.post("/payments/", {
+        // API connection for creating a payment
         booking: bookingId,
       });
 
@@ -78,15 +75,25 @@ export default function BookingPage() {
     } catch (e: any) {
       setError(
         e?.response?.data?.detail ||
-        JSON.stringify(e?.response?.data) ||
-        "Booking failed."
+          JSON.stringify(e?.response?.data) ||
+          "Booking failed.",
       );
     }
     setSubmitting(false);
   }
 
-  if (loading || isLoading) return <div className="min-h-screen flex items-center justify-center">Loading booking info...</div>;
-  if (!space) return <div className="min-h-screen flex items-center justify-center">{error || "No space found."}</div>;
+  if (loading || isLoading)
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Loading booking info...
+      </div>
+    );
+  if (!space)
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        {error || "No space found."}
+      </div>
+    );
   if (!user) return null;
 
   return (
@@ -102,66 +109,82 @@ export default function BookingPage() {
           </span>
         </div>
         <div className="glass bg-white/80 rounded-2xl shadow-xl border border-slate-200 p-8 space-y-6">
-          <form onSubmit={e => { e.preventDefault(); handleBook(); }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleBook();
+            }}
+          >
             <div className="mb-5">
-              <label className="block font-medium mb-2 text-slate-800">Date</label>
+              <label className="block font-medium mb-2 text-slate-800">
+                Date
+              </label>
               <input
                 type="date"
                 className="w-full px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 value={date}
                 min={today}
-                onChange={e => setDate(e.target.value)}
+                onChange={(e) => setDate(e.target.value)}
                 required
               />
             </div>
             <div className="mb-5 flex gap-4">
               <div className="flex-1">
-                <label className="block font-medium mb-2 text-slate-800">Start Time</label>
+                <label className="block font-medium mb-2 text-slate-800">
+                  Start Time
+                </label>
                 <input
                   type="time"
                   className="w-full px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   value={startTime}
-                  onChange={e => setStartTime(e.target.value)}
+                  onChange={(e) => setStartTime(e.target.value)}
                   required
                 />
               </div>
               <div className="flex-1">
-                <label className="block font-medium mb-2 text-slate-800">End Time</label>
+                <label className="block font-medium mb-2 text-slate-800">
+                  End Time
+                </label>
                 <input
                   type="time"
                   className="w-full px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   value={endTime}
-                  onChange={e => setEndTime(e.target.value)}
+                  onChange={(e) => setEndTime(e.target.value)}
                   required
                 />
               </div>
             </div>
             <div className="mb-6">
               <div className="font-semibold text-slate-700">
-                Total:{' '}
+                Total:{" "}
                 <span className="text-lg">
                   $
                   {(() => {
                     const start_time = `${date}T${startTime}:00`;
 
-                     const end_time = `${date}T${endTime}:00`;
+                    const end_time = `${date}T${endTime}:00`;
 
-
-                     const startDate = new Date(start_time);
+                    const startDate = new Date(start_time);
 
                     const endDate = new Date(end_time);
 
-                      const diffMs = endDate.getTime() - startDate.getTime();
+                    const diffMs = endDate.getTime() - startDate.getTime();
 
-
-                    const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
+                    const hours = Math.max(
+                      1,
+                      Math.round(diffMs / (1000 * 60 * 60)),
+                    );
 
                     return (Number(space.price_per_hour) * hours).toFixed(2);
                   })()}
                 </span>
               </div>
             </div>
-            {error && <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl p-3 mb-3">{error}</div>}
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-600 rounded-xl p-3 mb-3">
+                {error}
+              </div>
+            )}
             <button
               type="submit"
               disabled={submitting}
@@ -173,7 +196,7 @@ export default function BookingPage() {
                   Booking...
                 </div>
               ) : (
-                'Confirm Booking'
+                "Confirm Booking"
               )}
             </button>
           </form>
@@ -184,12 +207,16 @@ export default function BookingPage() {
       {showConfirmation && (
         <div className="fixed right-0 top-0 h-full w-80 bg-white border-l border-green-300 shadow-2xl animate-slide-in z-50 p-6 flex flex-col justify-between">
           <div>
-            <h2 className="text-xl font-bold text-green-700 mb-2">Booking Confirmed!</h2>
-            <p className="text-slate-700 mb-6">Your booking and payment have been successfully processed.</p>
+            <h2 className="text-xl font-bold text-green-700 mb-2">
+              Booking Confirmed!
+            </h2>
+            <p className="text-slate-700 mb-6">
+              Your booking and payment have been successfully processed.
+            </p>
           </div>
           <div className="space-y-3">
             <button
-              onClick={() => router.push('/bookings')}
+              onClick={() => router.push("/bookings")}
               className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-xl transition"
             >
               View Bookings

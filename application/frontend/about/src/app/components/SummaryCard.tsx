@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface SummaryCardProps {
   title: string;
@@ -15,4 +15,3 @@ const SummaryCard: React.FC<SummaryCardProps> = ({ title, value }) => {
 };
 
 export default SummaryCard;
-

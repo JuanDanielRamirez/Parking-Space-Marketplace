@@ -1,8 +1,11 @@
-'use strict';
-// useWebSocket.tsx 
+"use strict";
+// useWebSocket.tsx
 import { useEffect, useRef } from "react";
 
-export function useWebSocket(url: string | undefined, onMessage: (data: any) => void) {
+export function useWebSocket(
+  url: string | undefined,
+  onMessage: (data: any) => void,
+) {
   const ws = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -14,7 +17,7 @@ export function useWebSocket(url: string | undefined, onMessage: (data: any) => 
     ws.current.onmessage = (evt) => {
       try {
         onMessage(JSON.parse(evt.data));
-       } catch (err) {
+      } catch (err) {
         console.error("WebSocket message parse error:", err);
       }
     };
@@ -28,7 +31,7 @@ export function useWebSocket(url: string | undefined, onMessage: (data: any) => 
     };
 
     return () => ws.current?.close();
-  }, [url, onMessage]); 
+  }, [url, onMessage]);
 
   const send = (msg: any) => {
     if (ws.current && ws.current.readyState === WebSocket.OPEN) {

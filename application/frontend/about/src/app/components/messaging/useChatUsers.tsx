@@ -14,7 +14,7 @@ export function useChatUsers() {
     if (!user) return;
     setLoading(true);
     get("/users/") // API connection for fetching all users
-      .then(res => {
+      .then((res) => {
         setUsers(res.data.filter((u: any) => u.user_id !== user.user_id));
       })
       .finally(() => setLoading(false));
