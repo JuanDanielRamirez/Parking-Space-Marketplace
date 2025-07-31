@@ -1,4 +1,3 @@
-// booking/[space_id]/page.tsx
 'use client';
 // This file handles the booking process for a specific parking space
 import { useState, useEffect } from "react";
@@ -17,6 +16,7 @@ export default function BookingPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showConfirmation, setShowConfirmation] = useState(false); // State to control sidebar popup
 
   const today = new Date().toISOString().split('T')[0];
   const [date, setDate] = useState(today);
@@ -39,39 +39,58 @@ export default function BookingPage() {
   }, [spaceId, user, isLoading, router, api]);
 
   async function handleBook() {
-  setSubmitting(true);
-  setError('');
-  try {
-    const start_time = `${date}T${startTime}:00`; 
-    const end_time = `${date}T${endTime}:00`;
-    const hours = (parseInt(endTime) - parseInt(startTime)) || 2;
-    const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
+    setSubmitting(true);
+    setError('');
+    try {
+      const start_time = `${date}T${startTime}:00`; 
+      const end_time = `${date}T${endTime}:00`;
+      
+    
+    const startDate = new Date(start_time);
 
-    await api.post('/bookings/', { // API connection for creating a booking
-      space: space.space_id,
-      start_time,
-      end_time,
-      amount_total,
-      status: 'active',
-    });
+     const endDate = new Date(end_time);
 
-    router.push('/bookings'); // API connection for redirecting to bookings page after successful booking
-  } catch (e: any) {
-    setError(
-      e?.response?.data?.detail ||
-      JSON.stringify(e?.response?.data) ||
-      "Booking failed."
-    );
+
+    const diffMs = endDate.getTime() - startDate.getTime();
+
+
+     const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
+    
+      const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
+
+      const bookingRes = await api.post('/bookings/', { 
+      
+        space_id: space.space_id,
+        start_time,
+        end_time,
+        amount_total,
+        status: 'active',
+      renter: user?.user_id, 
+      });
+
+      const bookingId = bookingRes.data?.booking_id;
+
+      await api.post('/payments/', { // API connection for creating a payment
+        booking: bookingId,
+      });
+
+      setShowConfirmation(true); // Show confirmation popup
+    } catch (e: any) {
+      setError(
+        e?.response?.data?.detail ||
+        JSON.stringify(e?.response?.data) ||
+        "Booking failed."
+      );
+    }
+    setSubmitting(false);
   }
-  setSubmitting(false);
-}
 
   if (loading || isLoading) return <div className="min-h-screen flex items-center justify-center">Loading booking info...</div>;
   if (!space) return <div className="min-h-screen flex items-center justify-center">{error || "No space found."}</div>;
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-16">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-16 relative">
       <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
         <div className="mb-10 text-center">
           <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 bg-clip-text text-transparent mb-3">
@@ -123,10 +142,20 @@ export default function BookingPage() {
                 <span className="text-lg">
                   $
                   {(() => {
-                    const hours = Math.max(
-                      (parseInt(endTime.split(":")[0]) - parseInt(startTime.split(":")[0])),
-                      1
-                    );
+                    const start_time = `${date}T${startTime}:00`;
+
+                     const end_time = `${date}T${endTime}:00`;
+
+
+                     const startDate = new Date(start_time);
+
+                    const endDate = new Date(end_time);
+
+                      const diffMs = endDate.getTime() - startDate.getTime();
+
+
+                    const hours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
+
                     return (Number(space.price_per_hour) * hours).toFixed(2);
                   })()}
                 </span>
@@ -149,7 +178,31 @@ export default function BookingPage() {
             </button>
           </form>
         </div>
-        </div>
       </div>
-    );
-  }
+
+      {/* Booking Confirmation Sidebar */}
+      {showConfirmation && (
+        <div className="fixed right-0 top-0 h-full w-80 bg-white border-l border-green-300 shadow-2xl animate-slide-in z-50 p-6 flex flex-col justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-green-700 mb-2">Booking Confirmed!</h2>
+            <p className="text-slate-700 mb-6">Your booking and payment have been successfully processed.</p>
+          </div>
+          <div className="space-y-3">
+            <button
+              onClick={() => router.push('/bookings')}
+              className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-xl transition"
+            >
+              View Bookings
+            </button>
+            <button
+              onClick={() => setShowConfirmation(false)}
+              className="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-3 px-4 rounded-xl transition"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

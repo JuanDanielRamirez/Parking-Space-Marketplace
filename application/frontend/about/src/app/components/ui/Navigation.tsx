@@ -36,6 +36,9 @@ export default function Navigation() {
 
     { text: 'Roadside Assistance', type: 'page', icon: '🚗', route: '/roadside-assistance' },
     { text: 'Service Requests', type: 'page', icon: '🔧', route: '/service-requests' },
+
+    { text: 'Support Tickets', type: 'page', icon: '🎫', route: '/support-tickets' },
+
     { text: 'About', type: 'page', icon: 'ℹ️', route: '/about' },
 
 
@@ -96,13 +99,22 @@ export default function Navigation() {
         'list': '/list', 'list space': '/list', 'list my space': '/list',
         'about': '/about',
         'login': '/login', 'signup': '/signup', 'sign up': '/signup',
+        
+
+        'bookings': '/bookings', 'my bookings': '/bookings', 'booking': '/bookings',
 
         'map': '/map', 'find parking': '/map', 'parking': '/map',
 
          'roadside': '/roadside-assistance', 'roadside service': '/roadside-assistance', 'assistance': '/roadside-assistance',
 
 
-        'service requests': '/service-requests', 'requests': '/service-requests'
+        'service requests': '/service-requests', 'requests': '/service-requests',
+
+
+
+        'support tickets': '/support-tickets', 'tickets': '/support-tickets', 'support': '/support-tickets',
+
+
       };
 
       if (pageRoutes[query]) {
@@ -401,6 +413,40 @@ export default function Navigation() {
                  Roadside Service
 
               </Link>
+
+
+              <Link
+
+                href="/service-requests"
+
+                 className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
+                 
+
+                onClick={() => setIsMenuOpen(false)}
+
+              >
+                 Service Requests
+
+
+              </Link>
+
+
+               <Link
+
+                href="/support-tickets"
+
+
+                 className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"
+
+                  onClick={() => setIsMenuOpen(false)}
+
+              >
+
+                Support Tickets
+
+
+              </Link>
+
                <Link
                 href="/about"
                 className="block px-4 py-3 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all font-medium"

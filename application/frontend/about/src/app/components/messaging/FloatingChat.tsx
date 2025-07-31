@@ -1,4 +1,5 @@
-//FloatingChat.tsx this file is used to display a floating chat interface in the application
+//FloatingChat.tsx 
+
 "use client";
 import React, { useState, useEffect } from "react";
 import { MessageCircle, X, User2, Headset } from "lucide-react";

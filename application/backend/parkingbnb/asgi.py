@@ -8,55 +8,25 @@ https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
 """
 
 import os
-from django.core.asgi import get_asgi_application # type: ignore
-from channels.routing import ProtocolTypeRouter, URLRouter # type: ignore
-from channels.auth import AuthMiddlewareStack # type: ignore
-
-import marketplace.messaging.chat.routing
-
-import marketplace.messaging.notifications.routing
-
+import django
+#from channels.routing import get_asgi_application
+from django.core.asgi import get_asgi_application
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "parkingbnb.settings")
+django.setup() 
+
+from marketplace.middleware import JWTAuthMiddleware 
+from channels.routing import ProtocolTypeRouter, URLRouter
+from marketplace.messaging.chat.routing import websocket_urlpatterns as chat_ws_patterns
+from marketplace.messaging.notifications.routing import websocket_urlpatterns as notifications_ws_patterns
+
+combined_patterns = chat_ws_patterns + notifications_ws_patterns
 
 application = ProtocolTypeRouter({
     "http": get_asgi_application(),
-    "websocket": AuthMiddlewareStack(
+    "websocket": JWTAuthMiddleware(
         URLRouter(
-            marketplace.messaging.chat.routing.websocket_urlpatterns +
-            marketplace.messaging.notifications.routing.websocket_urlpatterns
+            combined_patterns
         )
     ),
 })
 
-
-
-# import os
-# import django
-# from channels.routing import ProtocolTypeRouter, URLRouter
-
-# from django.core.asgi import get_asgi_application
-# from channels.auth import AuthMiddlewareStack
-# import notifications.routing
-
-# os.environ.setdefault("DJANGO_SETTINGS_MODULE", "parkingbnb.settings")
-# django.setup()
-
-# application = ProtocolTypeRouter({
-#     "http": get_asgi_application(),
-#     "websocket": AuthMiddlewareStack(
-#         URLRouter(
-#             notifications.routing.websocket_urlpatterns
-#         )
-#     ),
-# })
-
-
-#original
-
-# import os
-
-# from django.core.asgi import get_asgi_application
-
-# os.environ.setdefault("DJANGO_SETTINGS_MODULE", "parkingbnb.settings")
-
-# application = get_asgi_application()

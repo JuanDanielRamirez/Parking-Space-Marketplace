@@ -1,6 +1,28 @@
 # Credentials Folder
 
-# Tutorial: Accessing Your Project on AWS
+## Security Guidelines
+
+- **Private Keys:** All private keys (e.g., `Team5Key.pem`) are stored securely in the `/pem` directory and are not committed to version control.
+- **Database Credentials:** Database usernames and passwords are stored in environment variables and are not exposed in the codebase.
+- **Access Control:** Only authorized team members have access to the AWS EC2 instance and RDS database. Credentials are rotated if a member leaves the team.
+- **Sensitive Information:** All sensitive information (keys, passwords) is shared securely and never posted in public channels or repositories.
+
+## Contact Information
+
+## Team
+
+| Student | Full Name             | SFSU Email             | GitHub Username      | Discord Username      | Role(s)                      |
+|:-------:|:---------------------:|:----------------------:|:--------------------:|:---------------------:|:-----------------------------:|
+|    #1   | Stella Parker         | <sparker11@sfsu.edu>     | @whoIsStella         | latchkeykid           | Team-lead / Backend-Lead/GitHub Master/Scrum Master |
+|    #3   | Nathaniel Moreno      | <nmoreno@sfsu.edu>       | @NateM03             | ba_daniels            | Database Administrator        |
+|    #4   | Fatma Almosawi        | <falmosawi@sfsu.edu>     | @fatma-al            | fatma.almosawi        | Scrum Master                  |
+|    #5   | Krishna Shenoy        | <920875953@sfsu.edu>     | @krishs44            | krishnashenoy_71520   | Technical Writer              |
+|    #6   | Juan Daniel Ramirez   | <jramirez9@sfsu.edu>     | @JuanDanielRamirez   | juanramirez_05991     | Frontend Lead                 |
+|    #7   | Julianna Embalzado    | <eembalzado@mail.sfsu.edu> | julianna-embalzado | jejemon6201           | Software Architect            |
+
+---
+
+## Tutorial: Accessing Your Project on AWS
 
 This document provides instructions for accessing the CSC 648.848.05 project instance, PostgreSQL database, and Next.js application running on Amazon Web Services (AWS).
 

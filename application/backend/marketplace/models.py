@@ -14,6 +14,8 @@ class UserManager(BaseUserManager):
         user.set_password(password)
         user.save(using=self._db)
         return user
+        
+
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault('role', 'admin')
         extra_fields.setdefault('is_superuser', True)
@@ -89,21 +91,55 @@ class ParkingSpace(models.Model):
 
 class Booking(models.Model):
     booking_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    space = models.ForeignKey('Space', on_delete=models.CASCADE, related_name='bookings')
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='bookings')
+    space = models.ForeignKey(ParkingSpace, on_delete=models.CASCADE, related_name='parking_space', db_index=True)
+    renter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bookings', db_index=True)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
-    amount_total = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=20, default='pending')  
+    # amount_total = models.DecimalField(max_digits=10, decimal_places=2)
+    # status = models.CharField(max_length=20, default='pending')
+    status = models.CharField(
+        max_length=12,
+        choices=[('active', 'Active'), ('pending','Pending'),('confirmed','Confirmed'),('canceled','Canceled'),('completed','Completed'),('no-show','No Show')],
+        db_index=True
+    )
+    amount_total = models.DecimalField(max_digits=8, decimal_places=2)
+    payment = models.ForeignKey('payment', on_delete=models.SET_NULL, null=True, blank=True, related_name='bookings')
+    cancellation_reason = models.CharField(max_length=255, blank=True, null=True)  
     payment_status = models.CharField(max_length=20, default='unpaid')
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True) 
+    last_updated = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Booking for {self.space.title} by {self.user.email}"
+        space_address = self.space.address if self.space else 'N/A Space'
+        renter_email = self.renter.email if self.renter else 'N/A Renter'
+        return f"Booking for {space_address} by {renter_email}"
+    
+    @property
+
+    def duration_hours(self):
+
+
+        """Calculate the duration of the booking in hours"""
+
+
+        if self.start_time and self.end_time:
+            
+
+
+            from datetime import timedelta
+
+            duration = self.end_time - self.start_time
+
+
+            return max(1, round(duration.total_seconds() / 3600))
+
+
+            
+        return 0
 
     class Meta:
         indexes = [
             models.Index(fields=['status']),
-            models.Index(fields=['created_at']),
             models.Index(fields=['renter']),
             models.Index(fields=['space']),
         ]
@@ -119,6 +155,7 @@ class PaymentMethod(models.Model):
     is_default = models.BooleanField(default=False)
     token = models.CharField(max_length=255, blank=True, null=True)  
     created_at = models.DateTimeField(auto_now_add=True)
+    objects = models.Manager()
 
     class Meta:
         indexes = [
@@ -128,11 +165,20 @@ class PaymentMethod(models.Model):
 
 class Payment(models.Model):
     payment_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='payment')
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    payment_date = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, default='completed') 
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='booking_payment')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    amount = models.DecimalField(max_digits=8, decimal_places=2)
+    status = models.CharField(
+        max_length=12,
+        choices=[('pending','Pending'),('succeeded','Succeeded'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
+        db_index=True,
+        default='pending'
+    )
+    payment_method = models.ForeignKey('PaymentMethod', on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    refunded_at = models.DateTimeField(blank=True, null=True)
+    transaction_ref = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    objects = models.Manager()
 
     def __str__(self):
         return f"Payment for Booking {self.booking.booking_id} by {self.user.email}"
@@ -144,11 +190,7 @@ class Payment(models.Model):
 
 @receiver(post_save, sender=Payment)
 def update_booking_payment_status(sender, instance, created, **kwargs):
-    """
-    A signal to automatically update the booking's payment_status to 'paid'
-    once a successful payment is created.
-    """
-    if created and instance.status == 'completed':
+    if created and instance.status == 'succeeded':
         booking = instance.booking
         if booking.payment_status != 'paid':
             booking.payment_status = 'paid'
@@ -165,6 +207,7 @@ class Message(models.Model):
     is_support = models.BooleanField(default=False) 
     is_flagged = models.BooleanField(default=False)
     flagged_reason = models.CharField(max_length=100, blank=True, null=True)
+    is_admin = models.BooleanField(default=False)
 
     class Meta:
         indexes = [
@@ -195,7 +238,7 @@ class AdminAction(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='admin_actioned', null=True, blank=True)
     action_type = models.CharField(
         max_length=20,
-        choices=[('ban','Ban'),('warn','Warn'),('refund','Refund'),('edit','Edit'),('resolve_ticket','Resolve Ticket')],
+        choices=[('ban','Ban'),('warn','Warn'),('refund','Refund'),('edit','Edit'),('resolve_ticket','Resolve Ticket'),('other','Other')],
         db_index=True
     )
     reason = models.TextField()
@@ -227,9 +270,14 @@ class SupportTicket(models.Model):
 
 class ServiceRequest(models.Model):
     request_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, null=True, blank=True)
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    
+    
     service_type = models.CharField(
+
         max_length=10,
         choices=[('roadside','Roadside'),('unlock','Unlock'),('other','Other')],
         db_index=True
