@@ -42,8 +42,7 @@ next-env.d.ts
 
 .vscode/
 
-application/frontend/about/src/app/fancyEnglish/
+/fancyEnglish/
 
-application/frontend/about/src/app/[locale]
-
-application/frontend/about/middleware.ts
+/[locale]/layout.tsx
+middleware.ts
