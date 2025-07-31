@@ -4,8 +4,7 @@ import React, {createContext, useContext, useEffect, useState, useCallback,} fro
 import axios from "axios";
 import { useRouter } from "next/navigation";
 
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://52.52.40.129:8000/api";
 
 export type User = {
   user_id: string;
@@ -55,83 +54,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const USER_KEY = "user_data";
 
   useEffect(() => {
+    const storedAccess = localStorage.getItem(ACCESS_TOKEN_KEY);
+    const storedRefresh = localStorage.getItem(REFRESH_TOKEN_KEY);
+    const storedUser = localStorage.getItem(USER_KEY);
 
-
-     if (typeof window !== 'undefined') {
-
-      const storedAccess = localStorage.getItem(ACCESS_TOKEN_KEY);
-
-       const storedRefresh = localStorage.getItem(REFRESH_TOKEN_KEY);
-
-
-      const storedUser = localStorage.getItem(USER_KEY);
-
-      if (storedAccess && storedRefresh && storedUser) {
-
-
-        setUserState(JSON.parse(storedUser));
-
-
-         setAccessTokenState(storedAccess);
-
-          setRefreshTokenState(storedRefresh);
-
-      } else {
-
-
-        setUserState(null);
-
-         setAccessTokenState(null);
-
-
-        setRefreshTokenState(null);
-
-      }
-
+    if (storedAccess && storedRefresh && storedUser) {
+      setUserState(JSON.parse(storedUser));
+      setAccessTokenState(storedAccess);
+      setRefreshTokenState(storedRefresh);
+    } else {
+      setUserState(null);
+      setAccessTokenState(null);
+      setRefreshTokenState(null);
     }
     setIsLoading(false);
   }, []);
 
   const setAccessToken = useCallback((token: string | null) => {
     setAccessTokenState(token);
-
-    if (typeof window !== 'undefined') {
-
-
-
-      if (token) localStorage.setItem(ACCESS_TOKEN_KEY, token);
-
-
-       else localStorage.removeItem(ACCESS_TOKEN_KEY);
-
-    }
-    
+    if (token) localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    else localStorage.removeItem(ACCESS_TOKEN_KEY);
   }, []);
 
   const setRefreshToken = useCallback((token: string | null) => {
     setRefreshTokenState(token);
-
-    if (typeof window !== 'undefined') {
-
-
-       if (token) localStorage.setItem(REFRESH_TOKEN_KEY, token);
-
-        else localStorage.removeItem(REFRESH_TOKEN_KEY);
-
-    }
+    if (token) localStorage.setItem(REFRESH_TOKEN_KEY, token);
+    else localStorage.removeItem(REFRESH_TOKEN_KEY);
   }, []);
 
   const setUserContext = useCallback((u: User | null) => {
     setUserState(u);
-
-      if (typeof window !== 'undefined') {
-
-
-       if (u) localStorage.setItem(USER_KEY, JSON.stringify(u));
-
-
-        else localStorage.removeItem(USER_KEY);
-    }
+    if (u) localStorage.setItem(USER_KEY, JSON.stringify(u));
+    else localStorage.removeItem(USER_KEY);
   }, []);
 
   const signup: AuthContextType["signup"] = async (data) => {
@@ -173,19 +127,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = useCallback(() => {
-
-
-    if (typeof window !== 'undefined') {
-
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
-
-       localStorage.removeItem(REFRESH_TOKEN_KEY);
-
-
-        localStorage.removeItem(USER_KEY);
-
-    }
-
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
     setUserState(null);
     setAccessTokenState(null);
     setRefreshTokenState(null);

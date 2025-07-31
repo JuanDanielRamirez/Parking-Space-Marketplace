@@ -66,7 +66,6 @@ export default function BookingPage() {
         amount_total,
         status: 'active',
       renter: user?.user_id, 
-        renter: user?.user_id, 
       });
 
       const bookingId = bookingRes.data?.booking_id;

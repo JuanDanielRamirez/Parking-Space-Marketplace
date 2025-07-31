@@ -38,10 +38,20 @@ export default function ChatBox({ recipientId, bookingId, wsRoomId }: ChatBoxPro
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    (async () => { // API connection for fetching messages
-      const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`); 
-      setMessages(res.data);
-    })();
+    // Define a standard async function inside the effect
+    const fetchMessages = async () => {
+      try {
+        const res = await get(`/messages/?recipient=${recipientId}${bookingId ? `&booking=${bookingId}` : ""}`); 
+        if (res && res.data) {
+          setMessages(res.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch messages:", error);
+      }
+    };
+    
+    // Call the async function
+    fetchMessages();
   }, [get, recipientId, bookingId]);
 
   const wsSend = useWebSocket(
