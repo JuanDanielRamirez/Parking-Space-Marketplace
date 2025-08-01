@@ -97,7 +97,7 @@ npm run dev
 ## Configuration
 
 - Environment variables are stored in the `.env` file in the backend directory.
-- Frontend configuration can be found in `application/frontend/next.config.js`.
+- Frontend configuration can be found in `application/frontend/about/.env.local`.
 
 ---
 
@@ -108,14 +108,14 @@ Parking-Space-Marketplace/
 ├── application/
 │   ├── backend/
 │   │   ├── manage.py
-│   │   ├── requirements.txt
+│   │   ├── docer_composr.yml
 │   │   ├── Dockerfile
 │   │   └── ...
 │   └── frontend/
 │       ├── package.json
-│       ├── next.config.js
+│       ├── .env.local
 │       └── ...
-├── docker-compose.yml
+|
 └── README.md
 ```
 
@@ -123,13 +123,7 @@ Parking-Space-Marketplace/
 
 ## Contributing
 
-We welcome contributions from everyone! Please read our [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
-
----
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+We welcome contributions from everyone!
 
 ---
 
