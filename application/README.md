@@ -58,15 +58,6 @@ The project is built with a Next.js frontend and a Django backend, using Postgre
 - Docker & Docker Compose
 - PostgreSQL
 
-### Backend Setup
-
-Build the Docker container:
-
-`sudo docker compose build --no-cache`
-
-Start the backend services:
-
-`sudo docker compose up -d`
 
 ### Frontend Setup
 
