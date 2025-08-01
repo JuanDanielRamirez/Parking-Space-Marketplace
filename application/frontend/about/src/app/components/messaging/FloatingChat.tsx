@@ -1,5 +1,5 @@
 //FloatingChat.tsx
-
+//FIX FLOATING CHAT POSITION
 "use client";
 import React, { useState, useEffect } from "react";
 import { MessageCircle, X, User2, Headset } from "lucide-react";

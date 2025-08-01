@@ -1,4 +1,4 @@
-"use client";
+"use client"; //FIX MESSAGE ORDER
 //useChatUsers.tsx this file is used to fetch and manage chat users in the application
 import { useEffect, useState } from "react";
 import { useAPI } from "../../context/useAPI"; // API connection for making requests

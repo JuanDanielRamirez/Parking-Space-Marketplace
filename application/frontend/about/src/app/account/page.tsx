@@ -1,6 +1,6 @@
 //account/page.tsx owner or renter account page
 "use client";
-
+//FIX SAVE PAYMENT METHOD
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useAPI } from "../context/useAPI"; // API connection for making requests
@@ -19,7 +19,7 @@ export default function AccountPage() {
     ccv: "",
     name: "",
   });
-  const [paymentMessage, setPaymentMessage] = useState("");
+  const [paymentMessage, setPaymentMessage] = useState(""); //FIX SAVE PAYMENT METHOD
 
   // Backend-fetched state
   const [bookings, setBookings] = useState([]);
