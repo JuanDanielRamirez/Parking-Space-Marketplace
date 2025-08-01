@@ -62,7 +62,7 @@ The project is built with a Next.js frontend and a Django backend, using Postgre
 ### Frontend Setup
 
 ```bash
-cd application/frontend
+cd application/frontend/about
 npm install
 ```
 
@@ -74,8 +74,10 @@ cd application/backend
 docker compose up -d
 
 # In a new terminal, start the frontend development server
-cd application/frontend
-npm run dev
+cd application/frontend/about
+npm run build
+
+npm run start
 ```
 
 ---
