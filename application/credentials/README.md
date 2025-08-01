@@ -7,72 +7,99 @@
 - **Access Control:** Only authorized team members have access to the AWS EC2 instance and RDS database. Credentials are rotated if a member leaves the team.
 - **Sensitive Information:** All sensitive information (keys, passwords) is shared securely and never posted in public channels or repositories.
 
-## Contact Information
+---
 
-## Team
+## Team Contact Information
 
-| Student | Full Name             | SFSU Email             | GitHub Username      | Discord Username      | Role(s)                      |
-|:-------:|:---------------------:|:----------------------:|:--------------------:|:---------------------:|:-----------------------------:|
-|    #1   | Stella Parker         | <sparker11@sfsu.edu>     | @whoIsStella         | latchkeykid           | Team-lead / Backend-Lead/GitHub Master/Scrum Master |
-|    #3   | Nathaniel Moreno      | <nmoreno@sfsu.edu>       | @NateM03             | ba_daniels            | Database Administrator        |
-|    #4   | Fatma Almosawi        | <falmosawi@sfsu.edu>     | @fatma-al            | fatma.almosawi        | Scrum Master                  |
-|    #5   | Krishna Shenoy        | <920875953@sfsu.edu>     | @krishs44            | krishnashenoy_71520   | Technical Writer              |
-|    #6   | Juan Daniel Ramirez   | <jramirez9@sfsu.edu>     | @JuanDanielRamirez   | juanramirez_05991     | Frontend Lead                 |
-|    #7   | Julianna Embalzado    | <eembalzado@mail.sfsu.edu> | julianna-embalzado | jejemon6201           | Software Architect            |
+| Student | Full Name             | SFSU Email                | GitHub Username      | Discord Username      | Role(s)                      |
+|:-------:|:---------------------:|:-------------------------:|:--------------------:|:---------------------:|:-----------------------------:|
+|    #1   | Stella Parker         | <sparker11@sfsu.edu>        | @whoIsStella         | latchkeykid           | Team-lead / Backend-Lead / GitHub Master / Scrum Master |
+|    #3   | Nathaniel Moreno      | <nmoreno@sfsu.edu>          | @NateM03             | ba_daniels            | Database Administrator        |
+|    #4   | Fatma Almosawi        | <falmosawi@sfsu.edu>        | @fatma-al            | fatma.almosawi        | Scrum Master                  |
+|    #5   | Krishna Shenoy        | <920875953@sfsu.edu>        | @krishs44            | krishnashenoy_71520   | Technical Writer              |
+|    #6   | Juan Daniel Ramirez   | <jramirez9@sfsu.edu>        | @JuanDanielRamirez   | juanramirez_05991     | Frontend Lead                 |
+|    #7   | Julianna Embalzado    | <eembalzado@mail.sfsu.edu>  | julianna-embalzado   | jejemon6201           | Software Architect            |
 
 ---
 
 ## Tutorial: Accessing Your Project on AWS
 
-This document provides instructions for accessing the CSC 648.848.05 project instance, PostgreSQL database, and Next.js application running on Amazon Web Services (AWS).
+This document provides instructions for accessing the EC2 instance, PostgreSQL RDS database, and Django+Next.js application running on Amazon Web Services (AWS).
 
-## Prerequisites for Access
+## Prerequisites
 
-- **An SSH Client:**
+- **SSH Client:**  
   - **Linux/macOS:** Built-in `ssh` command in your terminal.
-  - **Windows:** Git Bash (recommended), Windows Subsystem for Linux (WSL), or the built-in OpenSSH client in PowerShell/CMD.
+  - **Windows:** Git Bash (recommended), Windows Subsystem for Linux (WSL), or PowerShell with OpenSSH.
 
 ---
 
 ## Part 1: SSH Access to the EC2 Instance
 
-This section explains how to securely log in to the EC2 instance where the application code resides.
-
-###
-
 ### EC2 Instance Details
 
-- **Public IP Address/DNS:** `[EC2 Instance's Current Public IP/DNS, ec2-52-52-40-129.us-west-1.compute.amazonaws.com]`
-  - *(Note: This might change if the instance is stopped and restarted.)*
+- **Public IP/DNS:** `ec2-52-52-40-129.us-west-1.compute.amazonaws.com` (replace with current if changed)
 - **Username:** `ubuntu` (default for Ubuntu AMIs)
 
-### Professor's Steps
+### Steps
 
-1. **Downlod the file inside of the folder /pem named 'Team5Key.pem'**
-2. **Open your terminal** (Git Bash, WSL, or native SSH client).
-3. **Make sure your private key has correct permissions:**
+1. **Download the private key**  
+   - Find `Team5Key.pem` in the `/pem` directory.
 
-    ```bash
-    chmod 400 Team5Key.pem
-    ```
+2. **Set permissions on the key**  
 
-    *(This is crucial for security and SSH to accept the key.)*
-4. **Execute the SSH command:**
+   `chmod 400 Team5Key.pem`
 
-<details>
-  <summary>Click to reveal the spoiler!</summary>
-     ```bash
-    ssh -i "Team5Key.pem" ubuntu@ec2-52-52-40-129.us-west-1.compute.amazonaws.com
-    ```
-</details>
+   *(This is crucial for security and SSH to accept the key.)*
+3. **Connect to the instance**  
+   - Execute the SSH command:
 
-5. **First-time connection:** You may be asked to confirm the authenticity of the host. Type `yes` and press Enter.
+    `ssh -i "Team5Key.pem" ubuntu@ec2-52-52-40-129.us-west-1.compute.amazonaws.com`
+
+4. **First-time connection:** You may be asked to confirm the authenticity of the host. Type `yes` and press Enter.
 
 Upon successful connection, your terminal prompt will change to something like `ubuntu@ip-172-31-25-40:~$` indicating you are now logged into the EC2 instance.
 
-5. **If a Next.js Server Is Already Running**
+---
 
-    - SSH into your EC2 instance.
+## Part 1.5: Starting the Backend Docker Containers
+
+Once you are connected to the EC2 instance, it's a good idea to check for any existing backend processes and clear out old containers before starting fresh.
+
+1. **Check for existing backend processes (optional):**
+
+    `ps aux | grep python`
+
+    `ps aux | grep daphne`
+
+    `ps aux | grep manage`
+
+    `ps aux | grep redis`
+
+   - If you see any stuck or duplicate processes, you can stop them using:
+
+    `kill -9 <processID>`
+
+2. **Navigate to the backend directory:**
+
+    `cd ~/has_docker/application/backend`
+
+3. **Stop and remove any existing containers, volumes, and orphans:**
+
+    `sudo docker compose down --volumes --remove-orphans`
+
+4. **Rebuild the containers without using cache:**
+
+    `sudo docker compose build --no-cache`
+
+5. **Start the backend services:**
+
+    `sudo docker compose up -d`
+
+   - This command will start the backend server, PostgreSQL database, and Redis in detached mode.
+   - You can check running containers with:
+
+    `sudo docker ps -a`
 
 ---
 
@@ -93,9 +120,7 @@ A dedicated application user (`special_usr`) has been created for secure access.
 1. **Make sure you are SSH'd into the EC2 instance** (as per Part 1).
 2. **Use the `psql` command to connect:**
 
-    ```bash
-    psql -h database-1.cdkeii4im82t.us-west-1.rds.amazonaws.com -p 5432 -U special_usr -d fuck_amazon
-    ```
+    `psql -h database-1.cdkeii4im82t.us-west-1.rds.amazonaws.com -p 5432 -U special_usr -d fuck_amazon`
 
 3. **Enter the password when prompted:**
     Ex.
@@ -104,9 +129,7 @@ A dedicated application user (`special_usr`) has been created for secure access.
     Type `i_fucking_hate_amzn` and press Enter. Characters will not appear.
 4. **Verification:** Upon successful connection, the prompt will change to `fuck_amazon=>`. You can run a simple query to test:
 
-    ```sql
-    SELECT NOW();
-    ```
+    `SELECT * FROM marketplace_user LIMIT 5;`
 
     To exit the `psql` prompt, type `\q` and press Enter or use control-D.
 
@@ -122,15 +145,11 @@ The Next.js application code is located on the EC2 instance.
 
 2. **Navigate to the Next.js project directory:**
 
-    ```bash
-    cd ~/csc648-848-01-su25-T05/pplication/frontend/about/
-    ```
+    `cd ~/has_docker/application/frontend/about`
 
 3. **Install/Verify Dependencies(optional):** While they should be installed, it's good practice to ensure they are up-to-date:
 
-    ```bash
-    npm install
-    ```
+    `npm install`
 
 4. **Run the Next.js server:**
 
@@ -138,10 +157,6 @@ The Next.js application code is located on the EC2 instance.
 
 1. **Create a Production Build**  
     While inside your application folder, run:
-
-    bash
-
-    CopyEdit
 
     `npm run build`
 
