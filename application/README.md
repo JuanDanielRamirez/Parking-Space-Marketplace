@@ -61,13 +61,7 @@ The project is built with a Next.js frontend and a Django backend, using Postgre
 ### Backend Setup
 
 ```bash
-cd application/backend
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-# or use poetry
-poetry install
-```
+*See the Credentials README*
 
 ### Frontend Setup
 
@@ -76,26 +70,12 @@ cd application/frontend
 npm install
 ```
 
-### Database Setup
-
-```bash
-# Create a .env file in the backend directory based on .env.example
-cp .env.example .env
-
-# Update the .env file with your PostgreSQL credentials
-
-# Run the following commands to set up the database
-docker-compose up -d db
-docker-compose exec web python manage.py migrate
-docker-compose exec web python manage.py loaddata initial_data
-```
-
 ### Running the Application
 
 ```bash
 # Start the backend server
 cd application/backend
-docker-compose up
+docker compose up -d
 
 # In a new terminal, start the frontend development server
 cd application/frontend
