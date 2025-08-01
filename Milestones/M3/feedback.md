@@ -29,9 +29,11 @@ Stay sharp for the next milestone, you’ve got this!
 ## Checkpoint 1
 
 ### Data Definitions
+
 - What happened to your data definitions? They’ve been replaced with only attributes. While it’s fine to begin introducing attributes at this stage, you need to maintain consistency with previous milestones. Removing definitions without explanation is not acceptable.
 
 ### Team Contributions
+
 - This section is missing. As stated in the class policies and syllabus, this results in a 20% deduction from your milestone grade.
 
 ---
@@ -54,4 +56,3 @@ Stay sharp for the next milestone, you’ve got this!
 
   - **Credentials Folder:**
     - Missing **Security Guidelines** and **Contact Information**—both are essential for the CTO review.
-
