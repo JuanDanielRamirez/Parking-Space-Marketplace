@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata } from "next"; //FIX NOTIFICATION WIDGET SO TIT IS VISIBLE
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -37,10 +37,10 @@ export default function RootLayout({
         <AuthProvider>
           <QueryProvider>
             <APIProvider>
-              <Navigation />
+              <Navigation />  
               <main className="min-h-screen">{children}</main>
               {/* Floating chat and notification buttons TODO: Move chat widget to a more visible position */}
-              <FloatingChat />{" "}
+              <FloatingChat />  {/*FIXME: This is always rendered, always visible */}
               {/* <- This is always rendered, always visible */}
               <FloatingNotification />
             </APIProvider>

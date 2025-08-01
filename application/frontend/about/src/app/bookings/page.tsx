@@ -1,5 +1,5 @@
 //bookings/page.tsx this file handles the user's bookings, edits, payments, messages, and reviews
-"use client";
+"use client"; //FIX REVIEWS BEFORE TUESDAY!!!!!
 
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -26,7 +26,7 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Review
+  // Review   FIX REVIEW SUBMISSION
   const [reviewTarget, setReviewTarget] = useState<Booking | null>(null);
   const [reviewText, setReviewText] = useState("");
   const [reviewError, setReviewError] = useState("");
