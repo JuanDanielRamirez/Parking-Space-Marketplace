@@ -56,12 +56,11 @@ export default function BookingPage() {
       const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
 
       const bookingRes = await api.post("/bookings/", {
-        space_id: space.space_id,
+        space: spaceId,
         start_time,
         end_time,
         amount_total,
         status: "active",
-        renter: user?.user_id,
       });
 
       const bookingId = bookingRes.data?.booking_id;
