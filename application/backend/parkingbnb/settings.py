@@ -84,13 +84,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://52.52.40.129:3000",
 ]
 
-# # Add this setting instead
-# CORS_ALLOWED_ORIGIN_REGEXES = [
-#     r"^http://localhost:\d+$",
-#     r"^http://127\.0\.0\.1:\d+$",
-#     r"^http://52\.52\.40\.129:\d+$",
-# ]
-
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
