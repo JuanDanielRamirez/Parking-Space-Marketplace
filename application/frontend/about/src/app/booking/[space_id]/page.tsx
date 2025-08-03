@@ -70,7 +70,7 @@ export default function BookingPage() {
       //   booking: bookingId,
       // });
 
-      setShowConfirmation(true); // Show confirmation popup
+      setShowConfirmation(true); 
     } catch (e: any) {
       setError(
         e?.response?.data?.detail ||
