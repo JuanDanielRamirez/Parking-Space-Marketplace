@@ -214,7 +214,7 @@ import React, { useContext, createContext, useMemo, useRef } from "react";
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
 import { useAuth } from "./AuthContext";
 
-interface APIContextType {
+export interface APIContextType {
   api: AxiosInstance;
   get: <T = any>(
     url: string,
@@ -251,7 +251,6 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://52.52.40.129:8000/api";
   const axiosInstanceRef = useRef<AxiosInstance | null>(null);
 
-  // Create a single, stable Axios instance using a ref
   if (!axiosInstanceRef.current) {
     const instance = axios.create({
       baseURL,
@@ -275,7 +274,6 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
       async (error) => {
         const originalRequest = error.config;
 
-        // Prevent retry loops for the refresh endpoint itself
         if (
           originalRequest.url &&
           originalRequest.url.includes("/token/refresh/")
@@ -293,9 +291,7 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
           const newAccess = await authRefreshAccessToken();
 
           if (newAccess) {
-            // Update the header for the retried request
             originalRequest.headers.Authorization = `Bearer ${newAccess}`;
-            // Also update the default header for all future requests on this instance
             instance.defaults.headers.common["Authorization"] =
               `Bearer ${newAccess}`;
             return instance(originalRequest);
@@ -312,7 +308,6 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
 
   const api = axiosInstanceRef.current;
 
-  // The value provided to the context is now stable
   const value: APIContextType = useMemo(
     () => ({
       api: api!,
