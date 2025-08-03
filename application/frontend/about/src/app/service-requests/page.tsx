@@ -1,43 +1,58 @@
-"use client";
+"use client"; 
 
 import { useState, useEffect } from "react";
-
-import { useAuth } from "../context/AuthContext";
-
-import { useRouter } from "next/navigation";
-
+import { useAuth} from "../context/AuthContext";
+import { useAPI } from "../context/useAPI"; // API connection for making requests
+import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 
-import { useAPI } from "../context/useAPI";
-
-import { ServiceRequest } from "../services/api";
+type ServiceRequest = {
+  request_id: string;
+  booking?: string;
+  created_at: Date | null;
+  resolved_at: Date | null;
+  service_type: string;
+  status: string;
+  // amount_total: number;
+  // payment_status?: string;
+};
 
 export default function ServiceRequestsPage() {
-  const { user, isLoading } = useAuth();
-  const { get, patch } = useAPI();
-
   const router = useRouter();
-
+  const api = useAPI();
+  const { user, isLoading } = useAuth();
+  const { request_id } = useParams();
+  const requestId = request_id;
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
+  const []
+  const [loading, setLoading] = useState(true);
 
-  const [isLoadingRequests, setIsLoadingRequests] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [spaceId, setSpaceId] = useState<any>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const loadServiceRequests = async () => {
-    try {
-      setIsLoadingRequests(true);
+useEffect(() => {
+    // API connection for redirecting to login if user is not authenticated
+    if (!isLoading && !user) router.push("/login");
+    async function fetchServiceRequests() {
+      setLoading(true);
+      try {
+        const res = await api.get(`/service-requests/`); // Fetch service requests from API
+        setServiceRequests(res.data);
+      } catch {
+        setServiceRequests([]);
+      }
+      setLoading(false);
+    }
+    if (user) fetchServiceRequests();
+  }, [user, isLoading, router, api]);
 
-      setError(null);
 
-      const response = await get("/service-requests");
-
-      const requests = response.data;
-
-      console.log("Fetched service requests:", requests);
-
-      setServiceRequests(requests);
-    } catch (err) {
-      console.error("Error loading service requests:", err);
+const fetchUserListings = async (api: {
+  get: <T>(url: string) => Promise<{ data: T }>;
+}) => {
+  const response = await api.get<Listing[]>(`/spaces/`); // API connection for fetching all listings
+  return response.data;
+};
 
       setError("Failed to load service requests");
     } finally {

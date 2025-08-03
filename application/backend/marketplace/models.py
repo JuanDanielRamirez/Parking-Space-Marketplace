@@ -290,6 +290,7 @@ class ServiceRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     resolved_at = models.DateTimeField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
+    
 
     class Meta:
         indexes = [

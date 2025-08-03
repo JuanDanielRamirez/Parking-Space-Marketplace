@@ -58,7 +58,6 @@ export default function AccountPage() {
 
   // Fetch backend data line 58 - 71, api calls for bookings, spaces, and payment methods
   useEffect(() => {
-    // line 63 is conditional, if the use
     if (!isLoading && user) {
       setLoadingBackend(true);
       Promise.all([

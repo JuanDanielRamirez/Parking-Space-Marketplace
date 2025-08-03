@@ -65,10 +65,10 @@ export default function BookingPage() {
 
       const bookingId = bookingRes.data?.booking_id;
 
-      await api.post("/payments/", {
-        // API connection for creating a payment
-        booking: bookingId,
-      });
+      // await api.post("/payments/", {
+      //   // API connection for creating a payment
+      //   booking: bookingId,
+      // });
 
       setShowConfirmation(true); // Show confirmation popup
     } catch (e: any) {
@@ -210,7 +210,8 @@ export default function BookingPage() {
               Booking Confirmed!
             </h2>
             <p className="text-slate-700 mb-6">
-              Your booking and payment have been successfully processed.
+              Your booking has been created! You can add a payment method and
+              complete payment from your bookings page.
             </p>
           </div>
           <div className="space-y-3">
