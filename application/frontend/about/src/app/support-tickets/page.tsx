@@ -70,7 +70,6 @@ export default function SupportTicketsPage() {
 
       await post("/support-tickets/", ticketData);
 
-      // Reset form and reload tickets
       setFormData({ subject: "", description: "" });
       setShowCreateForm(false);
       await loadSupportTickets();

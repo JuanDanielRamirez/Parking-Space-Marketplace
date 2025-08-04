@@ -84,13 +84,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://52.52.40.129:3000",
 ]
 
-# # Add this setting instead
-# CORS_ALLOWED_ORIGIN_REGEXES = [
-#     r"^http://localhost:\d+$",
-#     r"^http://127\.0\.0\.1:\d+$",
-#     r"^http://52\.52\.40\.129:\d+$",
-# ]
-
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
@@ -129,7 +122,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en-us, en-gb, en-ca, en-au, en-nz, sp-en, fr-fr, de-de, it-it, pt-br, ru-ru, zh-cn, ja-jp, ko-kr, sp-es, ar-sa, hi-in, bn-bd, ur-pk, tr-tr, vi-vn, th-th, id-id, ms-my, fil-ph"
 
 TIME_ZONE = "UTC"
 
@@ -208,7 +201,7 @@ REST_FRAMEWORK = {
 
 SIMPLE_JWT = {
     'USER_ID_FIELD': 'user_id', 
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'ROTATE_REFRESH_TOKENS': False,
     'BLACKLIST_AFTER_ROTATION': False,

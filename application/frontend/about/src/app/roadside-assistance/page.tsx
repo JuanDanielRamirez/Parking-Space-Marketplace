@@ -9,12 +9,14 @@ import Link from "next/link";
 
 import { useAPI } from "../context/useAPI";
 
-import { CreateServiceRequestData } from "../services/api";
+import { ServiceRequest } from "../service-requests/page";
+
+// import { CreateServiceRequestData } from "../services/api";
 
 export default function RoadsideAssistancePage() {
   const { user, isLoading } = useAuth();
 
-  const { post } = useAPI();
+  const { post, api } = useAPI();
 
   const router = useRouter();
 
@@ -40,7 +42,7 @@ export default function RoadsideAssistancePage() {
     "idle" | "success" | "error"
   >("idle");
 
-  const [userBookings] = useState([]);
+  const [userBookings, setUserBookings] = useState<any[]>([]);
 
   const [selectedBooking, setSelectedBooking] = useState<string>("");
 
@@ -49,6 +51,14 @@ export default function RoadsideAssistancePage() {
       router.push("/login");
     }
   }, [user, isLoading, router]);
+
+  useEffect(() => {
+    if (!isLoading && user) {
+      api.get(`/bookings/?renter=${user.user_id}`).then((res) => {
+        setUserBookings(res.data);
+      });
+    }
+  }, [user, isLoading, api]);
 
   if (isLoading) {
     return (
@@ -134,7 +144,7 @@ export default function RoadsideAssistancePage() {
     setSubmissionStatus("idle");
 
     try {
-      const serviceRequestData: CreateServiceRequestData = {
+      const serviceRequestData: ServiceRequest = {
         service_type: formData.serviceType as "roadside" | "unlock" | "other",
 
         location: formData.location,
@@ -144,11 +154,14 @@ export default function RoadsideAssistancePage() {
 
         urgency: formData.urgency as "low" | "normal" | "high",
 
-        contact_number: formData.contactNumber,
-
+        // contactNumber: formData.contactNumber, // Removed because not in ServiceRequest type
         preferred_provider: formData.preferredProvider,
 
         notes: `Service requested via ParkSpace app. Preferred provider: ${formData.preferredProvider}`,
+        request_id: "",
+        created_at: "",
+        resolved_at: null,
+        status: ""
       };
 
       if (
@@ -156,7 +169,7 @@ export default function RoadsideAssistancePage() {
         selectedBooking.trim() !== "" &&
         selectedBooking.length > 10
       ) {
-        serviceRequestData.booking_id = selectedBooking;
+        serviceRequestData.booking = selectedBooking;
       }
 
       const response = await post("/service-requests/", serviceRequestData);
@@ -378,8 +391,8 @@ export default function RoadsideAssistancePage() {
                   <option value="">Select a booking (optional)</option>
 
                   {userBookings.map((booking) => (
-                    <option key={booking.id} value={booking.id.toString()}>
-                      {booking.spaceName} - {booking.date} at {booking.time}
+                    <option key={booking.booking_id} value={booking.booking_id}>
+                      {booking.space?.name || booking.spaceName || "Parking Space"} - {booking.start_time?.slice(0,10)}
                     </option>
                   ))}
                 </select>

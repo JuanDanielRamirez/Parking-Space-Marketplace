@@ -31,6 +31,7 @@ export default function BookingsPage() {
   const [reviewText, setReviewText] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [reviewSuccess, setReviewSuccess] = useState("");
+  const [rating, setRating] = useState(5);
 
   // Cancel
   const [cancelLoadingId, setCancelLoadingId] = useState<string | null>(null);
@@ -76,12 +77,19 @@ export default function BookingsPage() {
   // Submit review
   async function handleReviewSubmit() {
     if (!reviewText) return setReviewError("Enter your review");
+    const targetType = "space";
+    const targetId = reviewTarget?.space?.space_id;
+
+    if (!targetId) return setReviewError("No parking space found for review.");
+
     try {
       await api.post(`/reviews/`, {
-        // API connection for submitting a review
         booking: reviewTarget!.booking_id,
-        user: user?.user_id,
-        text: reviewText,
+        author: user?.user_id,
+        target_type: targetType,
+        target_id: targetId,
+        rating: rating,
+        comment: reviewText,
       });
       setReviewSuccess("Review submitted!");
       setTimeout(() => {
@@ -143,7 +151,16 @@ export default function BookingsPage() {
       setPaymentSuccess("Payment successful!");
       setBookings((bks) =>
         bks.map((b) =>
-          b.booking_id === bookingId ? { ...b, payment_status: "paid" } : b,
+          b.booking_id === bookingId
+            ? {
+                ...b,
+                payment_status: "paid",
+                status:
+                  new Date() < new Date(b.end_time)
+                    ? "active"
+                    : "completed",
+              }
+            : b,
         ),
       );
     } catch (error) {
@@ -246,8 +263,7 @@ export default function BookingsPage() {
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking.status)}`}
                     >
-                      {booking.status.charAt(0).toUpperCase() +
-                        booking.status.slice(1)}
+                      {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
                     </span>
                   </div>
                 </div>
@@ -296,7 +312,7 @@ export default function BookingsPage() {
                   <button className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition">
                     View Details
                   </button>
-                  {booking.status === "pending" && (
+                  {booking.status === "completed" && (     //add other statuses later!
                     <button
                       className="px-4 py-2 border border-red-200 text-red-600 rounded-xl hover:bg-red-50 transition"
                       disabled={cancelLoadingId === booking.booking_id}
@@ -335,6 +351,22 @@ export default function BookingsPage() {
                       placeholder="Your review..."
                       rows={3}
                     />
+                    <div className="mb-2">
+                      <label className="font-medium text-slate-700 mr-2">
+                        Rating:
+                      </label>
+                      <select
+                        value={rating}
+                        onChange={(e) => setRating(Number(e.target.value))}
+                        className="border rounded px-2 py-1"
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <option key={n} value={n}>
+                            {n} Star{n > 1 ? "s" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                     {reviewError && (
                       <div className="text-red-600 text-sm mb-2">
                         {reviewError}
@@ -380,7 +412,9 @@ export default function BookingsPage() {
                         messages.map((m) => (
                           <div
                             key={m.id}
-                            className={`text-sm mb-1 ${m.sender === user?.email ? "text-right" : "text-left"}`}
+                            className={`text-sm mb-1 ${
+                              m.sender === user?.email ? "text-right" : "text-left"
+                            }`}
                           >
                             <span className="block font-bold">
                               {m.sender === user?.email ? "You" : m.sender}

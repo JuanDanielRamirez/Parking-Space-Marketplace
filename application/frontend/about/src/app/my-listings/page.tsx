@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-interface Listing {
+export interface Listing {
   space_id: string;
   owner_email?: string;
   owner_id?: string;

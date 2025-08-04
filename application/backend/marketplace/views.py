@@ -180,6 +180,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             space = ParkingSpace.objects.get(pk=space_id)
         except ParkingSpace.DoesNotExist:
             raise ValidationError({"space": "Invalid parking space."})
+        serializer.save(space=space, renter=self.request.user)
         
 
 class PaymentMethodViewSet(viewsets.ModelViewSet):

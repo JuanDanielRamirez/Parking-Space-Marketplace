@@ -48,7 +48,9 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
 class BookingSerializer(serializers.ModelSerializer):
     renter = UserSerializer(read_only=True)
     owner = serializers.PrimaryKeyRelatedField(read_only=True, source='space.owner')
-    space = ParkingSpaceSerializer(read_only=True)
+    space = serializers.PrimaryKeyRelatedField(
+        queryset=ParkingSpace.objects.all()
+    )
     payment_status = serializers.CharField(read_only=True) 
 
     class Meta:
@@ -112,14 +114,6 @@ class PaymentMethodSerializer(serializers.ModelSerializer):
         return PaymentMethod.objects.create(**validated_data)
 
 class PaymentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Payment
-        fields = '__all__'
-        read_only_fields = [
-            'payment_id', 'user', 'amount', 'payment_date', 
-            'status', 'transaction_ref', 'payment_method'
-        ]
-
     def create(self, validated_data):
         booking = validated_data.get('booking')
         requesting_user = self.context['request'].user
@@ -148,32 +142,55 @@ class PaymentSerializer(serializers.ModelSerializer):
         
         validated_data['transaction_ref'] = f"txn_{booking.booking_id}"
 
-        return super().create(validated_data)
-
+        payment = super().create(validated_data)
+        if payment.status == 'succeeded':
+            booking = payment.booking
+            booking.status = 'completed'
+            booking.payment_status = 'paid'
+            booking.save()
+        return payment
                 
+    class Meta:
+        model = Payment
+        fields = [
+            'payment_id', 'booking', 'user', 'amount', 'status',
+            'payment_method', 'created_at', 'refunded_at', 'transaction_ref'
+        ]
+        read_only_fields = ('payment_id', 'user', 'created_at', 'refunded_at', 'transaction_ref', 'amount')
+        
 class ReviewSerializer(serializers.ModelSerializer):
-    user = serializers.PrimaryKeyRelatedField(
+    author = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
-        write_only=True,
-        default=serializers.CurrentUserDefault() 
+        default=serializers.CurrentUserDefault(),
+        write_only=True
     )
     class Meta:
         model = Review
-        fields = ('review_id', 'user', 'parking_space', 'rating', 'comment', 'created_at', 'updated_at')
+        fields = (
+            'review_id', 'author', 'booking', 'target_type', 'target_id',
+            'rating', 'comment', 'created_at', 'is_visible'
+        )
+        read_only_fields = ('review_id', 'created_at', 'is_visible')
 
     def validate(self, data):
         if not (1 <= data['rating'] <= 5):
             raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
         
-        requesting_user = data['user']
-
-        if not Booking.objects.filter(
-            renter=requesting_user, 
-            space=data['parking_space'],
-            status='completed'
-        ).exists():
-            raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
+        requesting_user = data['author']
+        
+        
+        booking = data.get('booking')
+        if not booking or booking.renter != requesting_user or booking.status != 'completed':
+            raise serializers.ValidationError({"author": "You can only review parking spaces for completed bookings you made."})
         return data
+
+        # if not Booking.objects.filter(
+        #     renter=requesting_user, 
+        #     space=data['parking_space'],
+        #     status='completed'
+        # ).exists():
+        #     raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
+        # return data
 
 
 class AdminActionSerializer(serializers.ModelSerializer):

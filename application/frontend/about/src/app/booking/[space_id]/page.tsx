@@ -56,22 +56,21 @@ export default function BookingPage() {
       const amount_total = (Number(space.price_per_hour) * hours).toFixed(2);
 
       const bookingRes = await api.post("/bookings/", {
-        space_id: space.space_id,
+        space: spaceId,
         start_time,
         end_time,
         amount_total,
         status: "active",
-        renter: user?.user_id,
       });
 
       const bookingId = bookingRes.data?.booking_id;
 
-      await api.post("/payments/", {
-        // API connection for creating a payment
-        booking: bookingId,
-      });
+      // await api.post("/payments/", {
+      //   // API connection for creating a payment
+      //   booking: bookingId,
+      // });
 
-      setShowConfirmation(true); // Show confirmation popup
+      setShowConfirmation(true); 
     } catch (e: any) {
       setError(
         e?.response?.data?.detail ||
@@ -211,7 +210,8 @@ export default function BookingPage() {
               Booking Confirmed!
             </h2>
             <p className="text-slate-700 mb-6">
-              Your booking and payment have been successfully processed.
+              Your booking has been created! You can add a payment method and
+              complete payment from your bookings page.
             </p>
           </div>
           <div className="space-y-3">

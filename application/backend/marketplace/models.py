@@ -91,7 +91,7 @@ class ParkingSpace(models.Model):
 
 class Booking(models.Model):
     booking_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    space = models.ForeignKey(ParkingSpace, on_delete=models.CASCADE, related_name='parking_space', db_index=True)
+    space = models.ForeignKey(ParkingSpace, on_delete=models.CASCADE, related_name='bookings', db_index=True)
     renter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bookings', db_index=True)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
@@ -290,6 +290,7 @@ class ServiceRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     resolved_at = models.DateTimeField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
+    
 
     class Meta:
         indexes = [

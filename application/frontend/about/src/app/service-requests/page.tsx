@@ -1,65 +1,73 @@
-"use client";
+"use client"; 
 
 import { useState, useEffect } from "react";
-
-import { useAuth } from "../context/AuthContext";
-
-import { useRouter } from "next/navigation";
-
+import { useAuth} from "../context/AuthContext";
+import { useAPI, APIContextType } from "../context/useAPI"; // API connection for making requests
+import { useRouter, useParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { Listing } from "../my-listings/page";
 import Link from "next/link";
 
-import { useAPI } from "../context/useAPI";
-
-import { ServiceRequest } from "../services/api";
+export type ServiceRequest = {
+  request_id: string;
+  booking?: string;
+  created_at: string;
+  resolved_at: string | null;
+  service_type: string;
+  status: string;
+  location?: string;
+  vehicle_info?: string;
+  preferred_provider?: string;
+  description?: string;
+  urgency?: string;
+  notes?: string;
+};
 
 export default function ServiceRequestsPage() {
-  const { user, isLoading } = useAuth();
-  const { get, patch } = useAPI();
-
   const router = useRouter();
-
+  const api = useAPI();
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const { request_id } = useParams();
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
-
-  const [isLoadingRequests, setIsLoadingRequests] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadServiceRequests = async () => {
-    try {
-      setIsLoadingRequests(true);
-
-      setError(null);
-
-      const response = await get("/service-requests");
-
-      const requests = response.data;
-
-      console.log("Fetched service requests:", requests);
-
-      setServiceRequests(requests);
-    } catch (err) {
-      console.error("Error loading service requests:", err);
-
-      setError("Failed to load service requests");
-    } finally {
-      setIsLoadingRequests(false);
-    }
-  };
+  const [loading, setLoading] = useState(true);
+  const [spaceId, setSpaceId] = useState<any>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [filter, setFilter] = useState<string>("all");
 
   useEffect(() => {
-    if (user) {
-      loadServiceRequests();
+    if (!isAuthLoading && !user) router.push("/login");
+    async function fetchServiceRequests() {
+      setLoading(true);
+      try {
+        const res = await api.get(`/service-requests/`); // Fetch service requests from API
+        setServiceRequests(res.data);
+      } catch {
+        setServiceRequests([]);
+      }
+      setLoading(false);
     }
-  }, [user]);
+    if (user) fetchServiceRequests();
+  }, [user, isAuthLoading, router, api]);
 
-  const [filter, setFilter] = useState("all");
+  const {
+    data: listings,
+    isLoading: isLoadingListings,
+    error,
+    // refetch,
+  } = useQuery<Listing[], Error>({
+    queryKey: ["myListings", user?.user_id],
+    queryFn: () => fetchUserListings(api),
+    enabled: !!user && (user.role === "owner" || user.role === "admin"),
+    retry: 1,
+  });
 
   useEffect(() => {
-    if (!isLoading && !user) {
-      router.push("/login");
+    if (!isAuthLoading && !user) {
+      router.push("/login"); // API connection for redirecting to login if not authenticated
     }
-  }, [user, isLoading, router]);
+  }, [user, isAuthLoading, router]);
 
-  if (isLoading || isLoadingRequests) {
+  if (isAuthLoading || (isLoadingListings && !listings)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex items-center justify-center">
         <div className="text-center">
@@ -145,7 +153,6 @@ export default function ServiceRequestsPage() {
         return "text-slate-600";
     }
   };
-
   const filteredRequests = serviceRequests.filter((request) => {
     if (filter === "all") return true;
 
@@ -169,13 +176,12 @@ export default function ServiceRequestsPage() {
   const handleCall = (phone: string) => {
     window.location.href = `tel:${phone}`;
   };
-
   const handleCancelRequest = async (requestId: string) => {
     if (confirm("Are you sure you want to cancel this service request?")) {
       try {
         await patch(`/service-requests/${requestId}/cancel`);
 
-        await loadServiceRequests();
+        setServiceRequests([]);
       } catch (err) {
         console.error("Error canceling request:", err);
 
@@ -281,36 +287,7 @@ export default function ServiceRequestsPage() {
 
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-6 mb-8">
-            <div className="flex items-center">
-              <svg
-                className="w-6 h-6 text-red-600 mr-3"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-
-              <div>
-                <h3 className="text-red-800 font-semibold">
-                  Error Loading Service Requests
-                </h3>
-
-                <p className="text-red-600">{error}</p>
-              </div>
-
-              <button
-                onClick={loadServiceRequests}
-                className="ml-auto px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-              >
-                Retry
-              </button>
-            </div>
+            {error.message}
           </div>
         )}
 
@@ -625,4 +602,11 @@ export default function ServiceRequestsPage() {
       </div>
     </div>
   );
+function fetchUserListings(api: APIContextType): Listing[] | Promise<Listing[]> {
+  throw new Error("Function not implemented.");
+}
+
+function patch(arg0: string) {
+  throw new Error("Function not implemented.");
+}
 }
