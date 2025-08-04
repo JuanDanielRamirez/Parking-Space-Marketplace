@@ -249,7 +249,7 @@ export const APIProvider = ({ children }: { children: React.ReactNode }) => {
 
   const baseURL =
   
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://52.52.40.129:8000/api";
     
   const axiosInstanceRef = useRef<AxiosInstance | null>(null);
 
