@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Listing } from "../my-listings/page";
 import Link from "next/link";
 
-type ServiceRequest = {
+export type ServiceRequest = {
   request_id: string;
   booking?: string;
   created_at: string;
