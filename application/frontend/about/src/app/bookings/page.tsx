@@ -151,7 +151,16 @@ export default function BookingsPage() {
       setPaymentSuccess("Payment successful!");
       setBookings((bks) =>
         bks.map((b) =>
-          b.booking_id === bookingId ? { ...b, payment_status: "paid" } : b,
+          b.booking_id === bookingId
+            ? {
+                ...b,
+                payment_status: "paid",
+                status:
+                  new Date() < new Date(b.end_time)
+                    ? "active"
+                    : "completed",
+              }
+            : b,
         ),
       );
     } catch (error) {
@@ -254,8 +263,7 @@ export default function BookingsPage() {
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking.status)}`}
                     >
-                      {booking.status.charAt(0).toUpperCase() +
-                        booking.status.slice(1)}
+                      {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
                     </span>
                   </div>
                 </div>

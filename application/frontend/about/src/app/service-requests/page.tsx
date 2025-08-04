@@ -181,7 +181,6 @@ export default function ServiceRequestsPage() {
       try {
         await patch(`/service-requests/${requestId}/cancel`);
 
-        // Refresh service requests after cancellation
         setServiceRequests([]);
       } catch (err) {
         console.error("Error canceling request:", err);
