@@ -1,6 +1,7 @@
 //bookings/page.tsx this file handles the user's bookings, edits, payments, messages, and reviews
 "use client"; //FIX REVIEWS BEFORE TUESDAY!!!!!
 
+import { toast } from "react-toastify"; 
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useAPI } from "../context/useAPI"; // API connection for making requests
@@ -75,31 +76,48 @@ export default function BookingsPage() {
   }
 
   // Submit review
-  async function handleReviewSubmit() {
-    if (!reviewText) return setReviewError("Enter your review");
-    const targetType = "space";
-    const targetId = reviewTarget?.space?.space_id;
-
-    if (!targetId) return setReviewError("No parking space found for review.");
-
-    try {
-      await api.post(`/reviews/`, {
-        booking: reviewTarget!.booking_id,
-        author: user?.user_id,
-        target_type: targetType,
-        target_id: targetId,
-        rating: rating,
-        comment: reviewText,
-      });
-      setReviewSuccess("Review submitted!");
-      setTimeout(() => {
-        setReviewSuccess("");
-        setReviewTarget(null);
-      }, 1200);
-    } catch {
-      setReviewError("Failed to submit review.");
+  const handleReviewSubmit = async (bookingId: string) => {
+    if (!reviewText) {
+      toast.error("Enter your review");
+      return;
     }
-  }
+      //find booking
+      const booking = bookings.find((b: Booking) => b.booking_id === String(bookingId));
+      if (!booking) {
+        toast.error("Booking not found.");
+        return;
+      }
+
+      //get space id and author id
+      const targetId = booking.space?.id;
+      const authorId = user?.user_id;
+      const targetType = "space";
+
+      if (!targetId || !authorId) {
+        toast.error("Missing space or user info.");
+        return;
+      }
+
+      try {
+        await api.post("/reviews/", {
+          booking: bookingId,
+          author: authorId,
+          target_type: targetType,
+          target_id: targetId,
+          rating,
+          comment: reviewText,
+        });
+
+       toast.success("Review submitted successfully!");
+       setReviewTarget(null);
+       setReviewText("");
+       setRating(0);
+      } catch (error) {
+        console.error("Review error:", error);
+        toast.error("Failed to submit review");
+      }
+    };
+  
 
   // Fetch messages for a booking
   async function openMessages(b: Booking) {
@@ -386,7 +404,7 @@ export default function BookingsPage() {
                       </button>
                       <button
                         className="px-4 py-2 rounded-xl bg-blue-600 text-white"
-                        onClick={handleReviewSubmit}
+                        onClick={() => handleReviewSubmit(booking.booking_id)}
                       >
                         Submit Review
                       </button>
