@@ -178,9 +178,13 @@ export default function RoadsideAssistancePage() {
 
       setSubmissionStatus("success");
 
+      
       setTimeout(() => {
         router.push("/service-requests");
-      }, 2000);
+
+      }, 3000);
+
+      
     } catch (error) {
       console.error("Error submitting service request:", error);
 

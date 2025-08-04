@@ -11,7 +11,8 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 
 const API =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://52.52.40.129:8000/api";
+
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
 
 export type User = {
   user_id: string;
@@ -161,23 +162,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshToken, logout, setAccessToken]);
 //line 164 - 180 was added to handle inactivity timeout. coment out if not needed
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    const resetTimer = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        logout();
-      }, 15 * 60 * 1000); // 15 minutes
-    };
-    window.addEventListener("mousemove", resetTimer);
-    window.addEventListener("keydown", resetTimer);
-    resetTimer();
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("mousemove", resetTimer);
-      window.removeEventListener("keydown", resetTimer);
-    };
-  }, []);
+  // Temporarily disabled inactivity timeout for testing
+  // useEffect(() => {
+  //   let timer: NodeJS.Timeout;
+  //   const resetTimer = () => {
+  //     clearTimeout(timer);
+  //     timer = setTimeout(() => {
+  //       logout();
+  //     }, 15 * 60 * 1000); // 15 minutes
+  //   };
+  //   window.addEventListener("mousemove", resetTimer);
+  //   window.addEventListener("keydown", resetTimer);
+  //   resetTimer();
+  //   return () => {
+  //     clearTimeout(timer);
+  //     window.removeEventListener("mousemove", resetTimer);
+  //     window.removeEventListener("keydown", resetTimer);
+  //   };
+  // }, []);
 
   return (
     <AuthContext.Provider

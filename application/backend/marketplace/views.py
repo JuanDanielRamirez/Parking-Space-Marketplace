@@ -411,7 +411,23 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
         return [permission() for permission in self.permission_classes]
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user, status='pending')
+        
+        booking_id = self.request.data.get('booking_id')
+        
+        booking = None
+        
+        if booking_id:
+
+
+            try:
+                booking = Booking.objects.get(booking_id=booking_id, renter=self.request.user)
+
+            except Booking.DoesNotExist:
+                
+
+                pass  
+        
+        serializer.save(user=self.request.user, status='pending', booking=booking)
 
     def get_queryset(self):
         user = self.request.user

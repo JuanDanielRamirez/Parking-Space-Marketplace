@@ -226,16 +226,25 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
     booking_id = serializers.ReadOnlyField(source='booking.booking_id')
     user = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
+        default=serializers.CurrentUserDefault(),
         write_only=True
     )
     
     class Meta:
         model = ServiceRequest
         fields = ('request_id', 'booking', 'booking_id', 'user', 'user_email',
-                  'service_type', 'status', 'created_at', 'resolved_at', 'notes')
+
+
+                  'service_type', 'status', 'created_at', 'resolved_at', 'notes',
+                  
+                   'location', 'vehicle_info', 'description', 'urgency', 
+
+                  'contact_number', 'preferred_provider')
         read_only_fields = ('request_id', 'user', 'user_email', 'created_at', 'resolved_at')
         extra_kwargs = {
-            'booking': {'write_only': True, 'required': True}, 
+
+            'booking': {'write_only': True, 'required': False}, 
+            
             'status': {'read_only': True},
         }
         
