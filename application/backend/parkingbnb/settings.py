@@ -122,7 +122,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en-us, en-gb, en-ca, en-au, en-nz, sp-en, fr-fr, de-de, it-it, pt-br, ru-ru, zh-cn, ja-jp, ko-kr, sp-es, ar-sa, hi-in, bn-bd, ur-pk, tr-tr, vi-vn, th-th, id-id, ms-my, fil-ph"
 
 TIME_ZONE = "UTC"
 
