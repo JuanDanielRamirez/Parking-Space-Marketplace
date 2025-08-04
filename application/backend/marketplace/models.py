@@ -291,6 +291,29 @@ class ServiceRequest(models.Model):
     resolved_at = models.DateTimeField(blank=True, null=True)
     notes = models.TextField(blank=True, null=True)
     
+    
+    location = models.CharField(max_length=255, blank=True, null=True)
+    
+    vehicle_info = models.CharField(max_length=255, blank=True, null=True)
+
+
+    description = models.TextField(blank=True, null=True)
+    urgency = models.CharField(
+
+        max_length=10,
+
+        choices=[('low','Low'),('normal','Normal'),('high','High')],
+        default='normal',
+
+
+        blank=True,
+        null=True
+    )
+
+
+    contact_number = models.CharField(max_length=20, blank=True, null=True)
+    
+    preferred_provider = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
         indexes = [

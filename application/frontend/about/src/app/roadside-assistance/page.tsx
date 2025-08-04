@@ -40,7 +40,8 @@ export default function RoadsideAssistancePage() {
     "idle" | "success" | "error"
   >("idle");
 
-  const [userBookings] = useState([]);
+
+   const [userBookings] = useState<any[]>([]);
 
   const [selectedBooking, setSelectedBooking] = useState<string>("");
 
@@ -165,9 +166,13 @@ export default function RoadsideAssistancePage() {
 
       setSubmissionStatus("success");
 
+      
       setTimeout(() => {
         router.push("/service-requests");
-      }, 2000);
+
+      }, 3000);
+
+      
     } catch (error) {
       console.error("Error submitting service request:", error);
 
