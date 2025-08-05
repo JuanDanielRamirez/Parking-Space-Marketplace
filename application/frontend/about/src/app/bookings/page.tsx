@@ -133,6 +133,7 @@ export default function BookingsPage() {
     if (!newMessage.trim() || !messageTarget) return;
     const recipientId = messageTarget.owner_id; 
     if (!recipientId) {
+      console.error("Booking object:", messageTarget);
       alert("Cannot send message: recipient ID is missing.");
       return;
     }
