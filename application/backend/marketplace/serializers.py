@@ -75,7 +75,8 @@ class MessageSerializer(serializers.ModelSerializer):
             user = User.objects.get(user_id=value)
             return user
         except User.DoesNotExist:
-            if str(value) == 'admin':
+            # Accept "admin-user-id" as a special case
+            if str(value) == 'admin-user-id':
                 admin_user = admin.get_admin_user()
                 if admin_user:
                     return admin_user

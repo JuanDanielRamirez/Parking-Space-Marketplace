@@ -195,6 +195,7 @@ def update_booking_payment_status(sender, instance, created, **kwargs):
 
 class Message(models.Model):
     message_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    room_id = models.ForeignKey('Rooms', on_delete=models.CASCADE, related_name='messages')
     sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True)
@@ -212,6 +213,52 @@ class Message(models.Model):
             models.Index(fields=['recipient']),
             models.Index(fields=['sent_at']),
         ]
+        
+class Rooms(models.Model):
+    room_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    room_owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='owned_rooms')
+    room_name = models.CharField(max_length=100, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['room_name']),
+            models.Index(fields=['room_owner']),
+        ]
+
+    def __str__(self):
+        return f"Room {self.room_name} owned by {self.room_owner.email}"
+
+@receiver(post_save, sender=Rooms)
+def create_chat_room(sender, instance, created, **kwargs):
+    if created:
+        # Create a chat room for the two users
+        room = Rooms.objects.create(
+            room_owner=instance.room_owner,
+            room_name=f"Chat Room between {instance.room_owner.email} and {instance.user2.email}"
+        )
+        
+class RoomMembers(models.Model):
+    room_id = models.ForeignKey(Rooms, on_delete=models.CASCADE, related_name='members')
+    user_id = models.ForeignKey(User, on_delete=models.CASCADE, related_name='room_members')
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('room_id', 'user_id')
+        indexes = [
+            models.Index(fields=['room_id']),
+            models.Index(fields=['user_id']),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id.email} in {self.room_id.room_name}"
+
+@receiver(post_save, sender=RoomMembers)
+def create_room_member(sender, instance, created, **kwargs):
+    if created:
+        # Add the user to the room's member list
+        instance.room_id.members.add(instance.user_id)
 
 class Review(models.Model):
     review_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
