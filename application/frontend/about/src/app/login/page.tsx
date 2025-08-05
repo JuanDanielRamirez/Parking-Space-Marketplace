@@ -115,7 +115,7 @@ export default function LoginPage() {
                   }
                   className="w-4 h-4 text-blue-600 bg-slate-100 border-slate-300 rounded focus:ring-blue-500 focus:ring-2"
                 />
-                <span className="ml-2 text-sm text-slate-600">Remember me</span>
+                <span className="ml-2 text-sm text-slate-600">I am a student</span>
               </label>
               <Link
                 href="#"
