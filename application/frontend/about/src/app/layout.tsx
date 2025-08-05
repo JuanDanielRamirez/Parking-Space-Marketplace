@@ -1,4 +1,4 @@
-import type { Metadata } from "next"; //FIX NOTIFICATION WIDGET SO TIT IS VISIBLE
+import type { Metadata } from "next"; //FIX NOTIFICATION WIDGET SO IT IS VISIBLE
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -33,7 +33,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${inter.variable} ${sfPro.variable} antialiased`}>
+      
+       <body className={`${inter.variable} ${sfPro.variable} antialiased bg-slate-50`}>
         <AuthProvider>
           <QueryProvider>
             <APIProvider>
@@ -47,7 +48,9 @@ export default function RootLayout({
           </QueryProvider>
         </AuthProvider>
 
-        <footer className="bg-gradient-to-r from-slate-50 via-white to-slate-50 border-t border-gray-200">
+
+         <footer className="bg-slate-50 border-t border-gray-200">
+
           <div className="max-w-7xl mx-auto px-6 py-12">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
               <div className="col-span-1 md:col-span-2">
@@ -85,12 +88,12 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a
+                    {/* <a
                       href="/pricing"
                       className="hover:text-blue-600 transition-colors duration-200"
                     >
                       Pricing
-                    </a>
+                    </a> */}
                   </li>
                 </ul>
               </div>
@@ -106,7 +109,7 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a
+                    <a //link to service request
                       href="/support"
                       className="hover:text-blue-600 transition-colors duration-200"
                     >

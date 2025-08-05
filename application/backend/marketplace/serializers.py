@@ -141,9 +141,11 @@ class PaymentSerializer(serializers.ModelSerializer):
         validated_data['payment_method'] = payment_method
         
         validated_data['transaction_ref'] = f"txn_{booking.booking_id}"
+        
+        validated_data['status'] = 'completed' 
 
         payment = super().create(validated_data)
-        if payment.status == 'succeeded':
+        if payment.status == 'completed':
             booking = payment.booking
             booking.status = 'completed'
             booking.payment_status = 'paid'

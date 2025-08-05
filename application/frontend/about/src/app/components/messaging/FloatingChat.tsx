@@ -73,47 +73,91 @@ export default function FloatingChat() {
       {/* Floating button */}
       {!open && (
         <button
-          className="fixed bottom-6 right-6 z-50 bg-blue-600 text-white rounded-full p-4 shadow-xl hover:bg-blue-700 transition"
+
+           className="fixed bottom-6 left-6 z-50 bg-gradient-to-r from-purple-600 via-purple-500 to-blue-600 text-white rounded-full p-4 shadow-2xl hover:shadow-purple-500/25 hover:scale-110 transition-all duration-300 transform border-2 border-purple-100 hover:border-purple-300"
+
           onClick={() => setOpen(true)}
           aria-label="Open chat"
         >
           <MessageCircle size={28} />
+
+           <div className="absolute -top-1 -right-1 bg-gradient-to-r from-red-500 to-pink-500 rounded-full w-4 h-4 flex items-center justify-center border border-white shadow-lg">
+
+            <span className="text-xs text-white font-bold">1</span>
+            
+
+          </div>
+
         </button>
       )}
       {open && (
         <div
-          className="fixed bottom-6 right-6 z-50 w-full max-w-sm sm:max-w-md md:max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col"
-          style={{ minHeight: 400, maxHeight: "70vh" }}
+
+            className="fixed bottom-6 left-6 z-50 w-full max-w-sm sm:max-w-md md:max-w-lg bg-gradient-to-br from-white via-purple-50/30 to-blue-50/30 rounded-3xl shadow-2xl flex flex-col border border-purple-200/50 backdrop-blur-xl overflow-hidden"
+
+
+          style={{ minHeight: 400, maxHeight: "70vh", maxWidth: "400px" }}
         >
-          <div className="flex justify-between items-center p-2 border-b bg-blue-600 rounded-t-2xl">
-            <span className="text-white font-semibold flex items-center gap-2">
+          
+           <div className="flex justify-between items-center p-4 bg-gradient-to-r from-purple-600 via-purple-500 to-blue-600 text-white rounded-t-3xl">
+
+            <span className="font-bold text-lg flex items-center gap-3">
+
+
               {chatMode === "support" ? (
-                <Headset size={18} />
+
+                 <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+
+                   <Headset size={18} />
+                  
+                </div>
               ) : (
-                <User2 size={18} />
+                 <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+
+                   <User2 size={18} />
+                </div>
               )}
-              {chatMode === "support" ? "Support" : "User Chat"}
+
+              {chatMode === "support" ? "Support Chat" : "User Chat"}
             </span>
-            <div className="flex gap-2">
+
+             <div className="flex gap-2 items-center">
               <button
                 onClick={() =>
                   setChatMode(chatMode === "support" ? "user" : "support")
                 }
-                className="text-white bg-blue-700 px-2 py-1 rounded hover:bg-blue-900"
+
+                 className="text-white bg-white/20 px-3 py-2 rounded-xl hover:bg-white/30 transition-all duration-200 font-medium text-sm"
               >
                 {chatMode === "support" ? "User Chat" : "Support"}
               </button>
-              <button onClick={() => setOpen(false)} className="text-white">
-                <X size={24} />
+              <button 
+
+                onClick={() => setOpen(false)} 
+
+                 className="text-white p-2 rounded-full hover:bg-white/20 transition-all duration-200"
+
+                  aria-label="Close chat"
+              >
+
+                <X size={20} />
+
               </button>
             </div>
           </div>
+          
+          
           {chatMode === "user" && (
-            <div className="p-2 bg-slate-100 border-b">
+
+             <div className="p-4 bg-gradient-to-r from-slate-50 to-purple-50/50 border-b border-purple-200/50">
+
+
               <select
                 value={selectedUser}
                 onChange={(e) => setSelectedUser(e.target.value)}
-                className="p-2 rounded border"
+
+                 className="w-full p-3 bg-white border-2 border-purple-200/50 rounded-2xl text-slate-700 focus:outline-none focus:border-purple-400 focus:ring-4 focus:ring-purple-400/20 transition-all duration-300 font-medium"
+
               >
                 {users.map((u) => (
                   <option value={u.user_id} key={u.user_id}>
@@ -123,20 +167,38 @@ export default function FloatingChat() {
               </select>
             </div>
           )}
-          <div className="flex-1 flex flex-col h-full">
-            <div className="flex-1 flex flex-col h-full overflow-hidden">
-              {chatMode === "user" && (
-                <div className="p-2 border-t bg-white">
-                  <button
-                    className="bg-red-600 text-white w-full p-2 rounded hover:bg-red-700"
-                    onClick={handlingAdminAction}
-                  >
-                    Block and Report
-                  </button>
-                </div>
-              )}
-            </div>
-            <ChatBox recipientId={recipientId} wsRoomId={wsRoomId} />
+          
+          
+          <div className="flex-1 flex flex-col h-full overflow-hidden">
+
+            
+
+            {chatMode === "user" && (
+
+              <div className="p-4 bg-gradient-to-r from-red-50 to-pink-50/50 border-b border-red-200/50">
+
+                <button
+
+                  className="w-full p-3 bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-2xl hover:from-red-700 hover:to-pink-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02]"
+
+                  onClick={handlingAdminAction}
+
+                >
+
+                   Block and Report User
+
+                </button>
+
+              </div>
+
+            )}
+            
+            
+            <div className="flex-1 overflow-hidden">
+
+               <ChatBox recipientId={recipientId} wsRoomId={wsRoomId} />
+
+             </div>
           </div>
         </div>
       )}
