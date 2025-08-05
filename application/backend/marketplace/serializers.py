@@ -48,6 +48,7 @@ class ParkingSpaceSerializer(serializers.ModelSerializer):
 class BookingSerializer(serializers.ModelSerializer):
     renter = UserSerializer(read_only=True)
     owner = serializers.PrimaryKeyRelatedField(read_only=True, source='space.owner')
+    owner_id = serializers.ReadOnlyField(source='space.owner.user_id')
     space = serializers.PrimaryKeyRelatedField(
         queryset=ParkingSpace.objects.all()
     )
@@ -57,9 +58,9 @@ class BookingSerializer(serializers.ModelSerializer):
         model = Booking
         fields = [
             'booking_id', 'renter', 'space', 'start_time', 'end_time',
-            'amount_total', 'status', 'payment_status', 'owner',
+            'amount_total', 'status', 'payment_status', 'owner', 'owner_id',
         ]
-        read_only_fields = ('renter', 'owner')
+        read_only_fields = ('renter', 'owner', 'owner_id')
         
 class MessageSerializer(serializers.ModelSerializer):
     sender_email = serializers.ReadOnlyField(source='sender.email')
