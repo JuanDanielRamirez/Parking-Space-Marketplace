@@ -150,10 +150,12 @@ export default function AccountPage() {
 
     if (!cardNumber || !expiry || !ccv || !name) {
       setPaymentMessage("Please fill out all payment fields.");
+      alert("Please fill out all payment fields.");
       return;
     }
     if (!/^\d{2}\/\d{4}$/.test(expiry)) {
       setPaymentMessage("Expiration date must be in MM/YYYY format.");
+      alert("Expiration date must be in MM/YYYY format.")
       return;
     }
 
@@ -185,6 +187,7 @@ export default function AccountPage() {
     } catch (e) {
       setPaymentMessage("Failed to save payment method");
     }
+    setSidebarToggled(false);
   }
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -275,7 +278,7 @@ export default function AccountPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, firstName: e.target.value })
                       }
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                      className="w-full px-4 py-3 border border-slate-200 text-black rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     />
                   ) : (
                     <p className="text-slate-900 py-3">
@@ -294,7 +297,7 @@ export default function AccountPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, lastName: e.target.value })
                       }
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                      className="w-full px-4 py-3 border border-slate-200 text-black rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     />
                   ) : (
                     <p className="text-slate-900 py-3">
@@ -320,7 +323,8 @@ export default function AccountPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, phone: e.target.value })
                     }
-                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                    className="w-full px-4 py-3 border border-slate-200 text-black rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                    placeholder="(999) 999-9999"
                   />
                 ) : (
                   <p className="text-slate-900 py-3">
@@ -339,7 +343,7 @@ export default function AccountPage() {
                       setFormData({ ...formData, bio: e.target.value })
                     }
                     rows={4}
-                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                    className="w-full px-4 py-3 border border-slate-200 text-black rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     placeholder="Tell us about yourself..."
                   />
                 ) : (
