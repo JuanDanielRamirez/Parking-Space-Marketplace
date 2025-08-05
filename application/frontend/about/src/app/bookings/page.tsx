@@ -393,7 +393,7 @@ export default function BookingsPage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-3">
-                    <button
+                    {/* <button
                       className="px-4 py-2 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 transition"
                       onClick={() => openMessages(booking)}
                     >
@@ -401,7 +401,7 @@ export default function BookingsPage() {
                     </button>
                     <button className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition">
                       View Details
-                    </button>
+                    </button> */}
                     {booking.status === "pending" && (
                       <button
                         className="px-4 py-2 border border-red-200 text-red-600 rounded-xl hover:bg-red-50 transition"
