@@ -185,13 +185,14 @@ class ReviewSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"author": "You can only review parking spaces for completed bookings you made."})
         return data
 
-        # if not Booking.objects.filter(
-        #     renter=requesting_user, 
-        #     space=data['parking_space'],
-        #     status='completed'
-        # ).exists():
-        #     raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
-        # return data
+    
+
+      #      renter=requesting_user, 
+      #       space=data['parking_space'],
+      #       status='completed'
+      #  ).exists():
+      #      raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
+      #   return data
 
 
 class AdminActionSerializer(serializers.ModelSerializer):

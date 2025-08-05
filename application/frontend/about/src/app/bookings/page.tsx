@@ -89,21 +89,21 @@ export default function BookingsPage() {
       }
 
       //get space id and author id
-      const targetId = booking.space?.id;
+      const targetId = booking.space?.id || booking.space?.id;
       const authorId = user?.user_id;
       const targetType = "space";
 
-      if (!targetId || !authorId) {
-        toast.error("Missing space or user info.");
+      if (!user) {
+        toast.error("You must be logged in to leave a review")
         return;
       }
 
       try {
         await api.post("/reviews/", {
           booking: bookingId,
-          author: authorId,
-          target_type: targetType,
-          target_id: targetId,
+          author: user?.user_id,
+          target_type: "space",
+          target_id: booking.space?.id,
           rating,
           comment: reviewText,
         });
