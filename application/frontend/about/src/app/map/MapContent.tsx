@@ -1,3 +1,4 @@
+
 //MapContent.tsx
 "use client";
 
@@ -10,7 +11,7 @@ import React, {
 } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { GoogleMap, useLoadScript, MarkerF } from "@react-google-maps/api";
+import { GoogleMap, useLoadScript, MarkerF,StandaloneSearchBox } from "@react-google-maps/api";
 import { useAPI } from "../context/useAPI"; // API connection for making requests
 import { useAuth } from "../context/AuthContext";
 
@@ -24,7 +25,7 @@ const defaultCenter = {
   lng: -122.4194, // SF longitude
 };
 
-const libraries: "places"[] = ["places"];
+const libraries: ("places")[] = ["places"];
 
 export default function MapContent() {
   const router = useRouter();
@@ -55,9 +56,18 @@ export default function MapContent() {
   );
 
   const mapRef = useRef<google.maps.Map | null>(null);
+  //refs to hold searchbox instances
+  const searchboxRef = useRef<google.maps.places.SearchBox | null>(null);
+
+  //state for controlling state zoom of map
+  const [mapCenter, setMapCenter] = useState(defaultCenter);
+  const [mapZoom, setMapZoom] = useState(12);
+
   const onMapLoad = useCallback((map: google.maps.Map) => {
     mapRef.current = map;
   }, []);
+
+  
 
   // --- Fetch real parking spaces from backend
   const [parkingSpaces, setParkingSpaces] = useState<any[]>([]);
@@ -120,6 +130,26 @@ export default function MapContent() {
     }
   }, [searchParams]);
 
+  //handle when a place is selected from autocomplete box
+  const handlePlaceChanged = () => {
+    const places = searchboxRef.current?.getPlaces();
+    if (places && places.length > 0) {
+      const place = places [0];
+      const location = place.geometry?.location;
+      if (location) {
+        const lat = location.lat();
+        const lng = location.lng();
+        setMapCenter({ lat, lng});
+        setMapZoom(15);
+        if (mapRef.current) {
+          mapRef.current.panTo({ lat, lng});
+          mapRef.current.setZoom(15);
+        }
+        setSearchQuery(place.formatted_address || "");
+      }
+    }
+  };
+
   const shouldShowMap = hasValidApiKey && isLoaded && !loadError;
 
   if (hasValidApiKey && !isLoaded)
@@ -160,6 +190,10 @@ export default function MapContent() {
                     />
                   </svg>
                 </div>
+                <StandaloneSearchBox
+                  onLoad={(ref) => (searchboxRef.current = ref)}
+                  onPlacesChanged={handlePlaceChanged}
+                >
                 <input
                   type="text"
                   placeholder={
@@ -171,6 +205,7 @@ export default function MapContent() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                 />
+                </StandaloneSearchBox>
               </div>
             </div>
             {/* Filter Toggle */}
@@ -256,8 +291,8 @@ export default function MapContent() {
                 {shouldShowMap ? (
                   <GoogleMap
                     mapContainerStyle={containerStyle}
-                    center={defaultCenter}
-                    zoom={12}
+                    center={mapCenter}
+                    zoom={mapZoom}
                     options={mapOptions}
                     onLoad={onMapLoad}
                   >

@@ -160,7 +160,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ('payment_id', 'user', 'created_at', 'refunded_at', 'transaction_ref', 'amount')
         
-class ReviewSerializer(serializers.ModelSerializer):
+class ReviewSerializer(serializers.ModelSerializer):  #This is the ReviewSerializer (lines 163-187). Please don't make two of them
     author = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         default=serializers.CurrentUserDefault(),
@@ -186,13 +186,14 @@ class ReviewSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"author": "You can only review parking spaces for completed bookings you made."})
         return data
 
-        # if not Booking.objects.filter(
-        #     renter=requesting_user, 
-        #     space=data['parking_space'],
-        #     status='completed'
-        # ).exists():
-        #     raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
-        # return data
+    
+
+      #      renter=requesting_user, 
+      #       space=data['parking_space'],
+      #       status='completed'
+      #  ).exists():
+      #      raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
+      #   return data
 
 
 class AdminActionSerializer(serializers.ModelSerializer):
@@ -252,3 +253,4 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = ('notification_id', 'user', 'user_email', 'type', 'content', 'is_read', 'sent_at')
         read_only_fields = ('notification_id', 'user', 'user_email', 'sent_at', 'is_read')
+

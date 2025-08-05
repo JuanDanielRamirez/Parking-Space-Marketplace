@@ -1,6 +1,7 @@
 //bookings/page.tsx this file handles the user's bookings, edits, payments, messages, and reviews
 "use client"; //FIX REVIEWS BEFORE TUESDAY!!!!!
 
+import { toast } from "react-toastify"; 
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useAPI } from "../context/useAPI"; // API connection for making requests
@@ -80,7 +81,10 @@ export default function BookingsPage() {
     const targetType = "space";
     const targetId = reviewTarget?.space;
 
-    if (!targetId) return setReviewError("No parking space found for review.");
+      if (!user) {
+        toast.error("You must be logged in to leave a review")
+        return;
+      }
 
     try {
       console.log("Review payload", {
@@ -429,7 +433,7 @@ export default function BookingsPage() {
                       </button>
                       <button
                         className="px-4 py-2 rounded-xl bg-blue-600 text-white"
-                        onClick={handleReviewSubmit}
+                        onClick={() => handleReviewSubmit(booking.booking_id)}
                       >
                         Submit Review
                       </button>
