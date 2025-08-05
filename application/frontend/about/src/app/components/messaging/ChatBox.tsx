@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useAPI } from "../../context/useAPI"; // API connection for making requests
 import { useAuth } from "../../context/AuthContext";
-import { useWebSocket } from "../hooks/useWebSocket"; // Custom hook for WebSocket connection
+import { io, Socket } from "socket.io-client";
 import { Paperclip } from "lucide-react";
 
 interface Message {
@@ -23,6 +23,7 @@ interface ChatBoxProps {
 }
 
 const WS_BASE = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/^http/, "ws");
+const SOCKET_IO_URL = process.env.NEXT_PUBLIC_SOCKET_IO_URL || "http://localhost:4000"; // Your Socket.IO server
 
 export default function ChatBox({
   recipientId,
@@ -40,8 +41,44 @@ export default function ChatBox({
   const [file, setFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+  const sioRef = useRef<Socket | null>(null);
 
-  //add another useeffect
+  useEffect(() => {
+    let connected = false;
+
+    // Try WebSocket first
+    try {
+      wsRef.current = new WebSocket(`${WS_BASE}/ws/chat/${wsRoomId}/`);
+      wsRef.current.onopen = () => { connected = true; };
+      wsRef.current.onmessage = (evt) => {
+        setMessages((msgs) => [...msgs, JSON.parse(evt.data)]);
+      };
+      wsRef.current.onerror = () => {
+        if (!connected) {
+          // Fallback to Socket.IO
+          sioRef.current = io(SOCKET_IO_URL, { transports: ["websocket"] });
+          sioRef.current.on("connect", () => {});
+          sioRef.current.on("chat_message", (msg) => {
+            setMessages((msgs) => [...msgs, msg]);
+          });
+        }
+      };
+    } catch {
+      // Fallback to Socket.IO
+      sioRef.current = io(SOCKET_IO_URL, { transports: ["websocket"] });
+      sioRef.current.on("connect", () => {});
+      sioRef.current.on("chat_message", (msg) => {
+        setMessages((msgs) => [...msgs, msg]);
+      });
+    }
+
+    return () => {
+      wsRef.current?.close();
+      sioRef.current?.disconnect();
+    };
+  }, [wsRoomId]);
+
   useEffect(() => {
     const fetchMessages = async () => {
       try {
@@ -56,7 +93,6 @@ export default function ChatBox({
       }
     };
 
-    // Call the async function
     fetchMessages();
   }, [get, recipientId, bookingId]);
 
