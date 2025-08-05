@@ -5,7 +5,7 @@ from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-class UserManager(BaseUserManager):
+class UserManager(BaseUserManager):    #Lines 8-61 is the 'User Model'. No need to import it.
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError('Email is required')
@@ -22,7 +22,7 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault('is_staff', True)
         return self.create_user(email, password, **extra_fields)
 
-class User(AbstractBaseUser, PermissionsMixin):
+class User(AbstractBaseUser, PermissionsMixin):  #This is included in the User M
     user_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(unique=True, db_index=True)
     first_name = models.CharField(max_length=100)
@@ -119,9 +119,6 @@ class Booking(models.Model):
     def duration_hours(self):
 
 
-        """Calculate the duration of the booking in hours"""
-
-
         if self.start_time and self.end_time:
             
 
@@ -170,7 +167,7 @@ class Payment(models.Model):
     amount = models.DecimalField(max_digits=8, decimal_places=2)
     status = models.CharField(
         max_length=12,
-        choices=[('pending','Pending'),('succeeded','Succeeded'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
+        choices=[('pending','Pending'),('completed','Completed'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
         db_index=True,
         default='pending'
     )
@@ -190,7 +187,7 @@ class Payment(models.Model):
 
 @receiver(post_save, sender=Payment)
 def update_booking_payment_status(sender, instance, created, **kwargs):
-    if created and instance.status == 'succeeded':
+    if created and instance.status == 'completed':
         booking = instance.booking
         if booking.payment_status != 'paid':
             booking.payment_status = 'paid'
