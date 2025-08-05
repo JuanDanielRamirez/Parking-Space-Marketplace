@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useAPI } from "../context/useAPI"; // API connection for making requests
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ChatBox from "../components/messaging/ChatBox";
 
 type Booking = {
   booking_id: string;
@@ -74,15 +75,22 @@ export default function BookingsPage() {
     setCancelLoadingId(null);
   }
 
-  // Submit review
   async function handleReviewSubmit() {
     if (!reviewText) return setReviewError("Enter your review");
     const targetType = "space";
-    const targetId = reviewTarget?.space?.space_id;
+    const targetId = reviewTarget?.space;
 
     if (!targetId) return setReviewError("No parking space found for review.");
 
     try {
+      console.log("Review payload", {
+        booking: reviewTarget?.booking_id,
+        author: user?.user_id,
+        target_type: targetType,
+        target_id: targetId,
+        rating,
+        comment: reviewText,
+      });
       await api.post(`/reviews/`, {
         booking: reviewTarget!.booking_id,
         author: user?.user_id,
@@ -140,8 +148,8 @@ export default function BookingsPage() {
         "Attempting to post to /payments/ with bookingId:",
         bookingId,
       );
-      await api.post(`/payments/`, { booking: bookingId, user: user?.user_id });
-      await fetchBookings(); // <-- refetch from backend
+      await api.post(`/payments/`, { booking: bookingId, user_id: user?.user_id });
+      await fetchBookings(); 
       console.log("Payment API call successful!");
       setPaymentSuccess("Payment successful!");
       setBookings((bks) =>
