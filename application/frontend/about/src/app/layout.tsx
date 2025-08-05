@@ -9,6 +9,9 @@ import FloatingChat from "./components/messaging/FloatingChat";
 import FloatingNotification from "./components/messaging/FloatingNotification";
 import QueryProvider from "./context/QueryProvider";
 
+import { ToastContainer} from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
+
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -46,6 +49,8 @@ export default function RootLayout({
             </APIProvider>
           </QueryProvider>
         </AuthProvider>
+
+      <ToastContainer aria-label="notification" />
 
         <footer className="bg-gradient-to-r from-slate-50 via-white to-slate-50 border-t border-gray-200">
           <div className="max-w-7xl mx-auto px-6 py-12">
