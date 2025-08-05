@@ -189,10 +189,15 @@ export default function Navigation() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-3 group">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg transform transition-transform duration-200 group-hover:scale-105">
+
+            <div className="w-10 h-10 bg-gradient-to-br from-purple-600 via-purple-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg transform transition-transform duration-200 group-hover:scale-105 shadow-purple-glow hover:shadow-purple-glow">
+
+
               <span className="text-white font-bold text-xl">P</span>
             </div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+
+            <span className="text-2xl font-bold bg-gradient-to-r from-slate-900 via-purple-900 to-slate-700 bg-clip-text text-transparent">
+              
               ParkSpace
             </span>
           </Link>
@@ -226,16 +231,14 @@ export default function Navigation() {
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder={
-                    user
-                      ? "Search addresses, locations, or pages..."
-                      : "Search locations"
-                  }
+                  placeholder="Search"
                   value={searchQuery}
                   onChange={handleInputChange}
                   onFocus={() => setShowSuggestions(true)}
                   onKeyDown={handleKeyDown}
-                  className="w-full pl-12 pr-4 py-3 bg-slate-50/50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 hover:bg-slate-50"
+
+                   className="w-full pl-12 pr-4 py-3 bg-gradient-to-r from-white/80 via-purple-50/40 to-white/80 backdrop-blur-sm border-2 border-purple-200/30 rounded-3xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-purple-500/30 focus:border-purple-500 transition-all duration-500 hover:bg-white/90 hover:border-purple-400/50 hover:shadow-purple-glow focus:shadow-purple-glow transform hover:scale-[1.02] focus:scale-[1.02]"
+
                   autoComplete="off"
                 />
                 {searchQuery && (
@@ -605,12 +608,12 @@ export default function Navigation() {
                 </div>
                 <input
                   type="text"
-                  placeholder={
-                    user ? "Search addresses, locations..." : "Search locations"
-                  }
+                  placeholder="Search"
                   value={searchQuery}
                   onChange={handleInputChange}
-                  className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+
+                   className="w-full pl-12 pr-4 py-3 bg-gradient-to-r from-white/80 via-purple-50/40 to-white/80 backdrop-blur-sm border-2 border-purple-200/30 rounded-3xl text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-purple-500/30 focus:border-purple-500 transition-all duration-500 hover:bg-white/90 hover:border-purple-400/50 hover:shadow-purple-glow focus:shadow-purple-glow transform hover:scale-[1.02] focus:scale-[1.02]"
+
                   autoComplete="off"
                 />
               </div>
