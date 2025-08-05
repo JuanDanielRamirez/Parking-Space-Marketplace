@@ -2,8 +2,8 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import (MeView, LoginView, RegisterView, UserViewSet, ParkingSpaceViewSet,
                     BookingViewSet, PaymentMethodViewSet, PaymentViewSet, MessageViewSet, ReviewViewSet,
-                    AdminActionViewSet, SupportTicketViewSet, ServiceRequestViewSet, NotificationViewSet,
-                    create_review)
+                    AdminActionViewSet, SupportTicketViewSet, ServiceRequestViewSet, NotificationViewSet)
+                    #create_review)
 # from rest_framework.decorators import api_view
 # from rest_framework.response import Response
 #from .serializers import PaymentMethodSerializer
@@ -32,7 +32,7 @@ urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),
     path('login/', LoginView.as_view(), name='login'),
     path('me/', MeView.as_view(), name='me'),
-    path('api/', include('marketplace.urls'))
+    #path('api/', include('marketplace.urls')) This is already being called in parkingbnb/urls.py and settings.py
 ]
 
 
