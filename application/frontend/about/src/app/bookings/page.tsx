@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import { useAPI } from "../context/useAPI"; // API connection for making requests
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ChatBox from "../components/messaging/ChatBox";
 
 type Booking = {
   booking_id: string;
@@ -75,49 +76,42 @@ export default function BookingsPage() {
     setCancelLoadingId(null);
   }
 
-  // Submit review
-  const handleReviewSubmit = async (bookingId: string) => {
-    if (!reviewText) {
-      toast.error("Enter your review");
-      return;
-    }
-      //find booking
-      const booking = bookings.find((b: Booking) => b.booking_id === String(bookingId));
-      if (!booking) {
-        toast.error("Booking not found.");
-        return;
-      }
-
-      //get space id and author id
-      const targetId = booking.space?.id || booking.space?.id;
-      const authorId = user?.user_id;
-      const targetType = "space";
+  async function handleReviewSubmit() {
+    if (!reviewText) return setReviewError("Enter your review");
+    const targetType = "space";
+    const targetId = reviewTarget?.space;
 
       if (!user) {
         toast.error("You must be logged in to leave a review")
         return;
       }
 
-      try {
-        await api.post("/reviews/", {
-          booking: bookingId,
-          author: user?.user_id,
-          target_type: "space",
-          target_id: booking.space?.id,
-          rating,
-          comment: reviewText,
-        });
-
-       toast.success("Review submitted successfully!");
-       setReviewTarget(null);
-       setReviewText("");
-       setRating(0);
-      } catch (error) {
-        console.error("Review error:", error);
-        toast.error("Failed to submit review");
-      }
-    };
-  
+    try {
+      console.log("Review payload", {
+        booking: reviewTarget?.booking_id,
+        author: user?.user_id,
+        target_type: targetType,
+        target_id: targetId,
+        rating,
+        comment: reviewText,
+      });
+      await api.post(`/reviews/`, {
+        booking: reviewTarget!.booking_id,
+        author: user?.user_id,
+        target_type: targetType,
+        target_id: targetId,
+        rating: rating,
+        comment: reviewText,
+      });
+      setReviewSuccess("Review submitted!");
+      setTimeout(() => {
+        setReviewSuccess("");
+        setReviewTarget(null);
+      }, 1200);
+    } catch {
+      setReviewError("Failed to submit review.");
+    }
+  }
 
   async function openMessages(b: Booking) {
     setMessageTarget(b);
@@ -158,8 +152,8 @@ export default function BookingsPage() {
         "Attempting to post to /payments/ with bookingId:",
         bookingId,
       );
-      await api.post(`/payments/`, { booking: bookingId, user: user?.user_id });
-      await fetchBookings(); // <-- refetch from backend
+      await api.post(`/payments/`, { booking: bookingId, user_id: user?.user_id });
+      await fetchBookings(); 
       console.log("Payment API call successful!");
       setPaymentSuccess("Payment successful!");
       setBookings((bks) =>
