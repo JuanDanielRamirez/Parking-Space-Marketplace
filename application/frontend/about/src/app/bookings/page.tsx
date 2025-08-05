@@ -33,6 +33,7 @@ export default function BookingsPage() {
   const [reviewError, setReviewError] = useState("");
   const [reviewSuccess, setReviewSuccess] = useState("");
   const [rating, setRating] = useState(5);
+  const [reviews, setReviews] = useState<Record<string, any[]>>({});
 
   // Cancel
   const [cancelLoadingId, setCancelLoadingId] = useState<string | null>(null);
@@ -55,13 +56,33 @@ export default function BookingsPage() {
       try {
         const res = await api.get(`/bookings/`); // Fetch bookings from API
         setBookings(res.data);
+
+        //Fetch reviews here
+        const reviewsMap: Record<string, any[]> = {};
+        await Promise.all(
+          res.data.map(async (b: Booking) => {
+            if (b.space?.id) {
+              try {
+                const revRes = await api.get(
+                  '/reviews/?target_type=space&target_id=${b.space.id}',
+                );
+                  reviewsMap[b.space.id] = revRes.data;
+              } catch {
+                reviewsMap[b.space.id] = [];
+              }
+            }
+          })
+        );
+        setReviews(reviewsMap); 
       } catch {
         setBookings([]);
       }
       setLoading(false);
     }
+   
     if (user) fetchBookings();
   }, [user, isLoading, router, api]);
+  
 
   // Cancel booking
   async function handleCancel(bookingId: string) {
@@ -87,23 +108,55 @@ export default function BookingsPage() {
         toast.error("Booking not found.");
         return;
       }
+      // Logs
+      console.log("Review booking object:", booking);
+      console.log("Booking.space:", booking.space);
 
-      //get space id and author id
-      const targetId = booking.space?.id || booking.space?.id;
-      const authorId = user?.user_id;
-      const targetType = "space";
+      // //get space id and author id
+      // const targetId = booking.space?.id || booking.space?.id;
+      // const authorId = user?.user_id;
+      // const targetType = "space";
 
       if (!user) {
         toast.error("You must be logged in to leave a review")
         return;
       }
 
+      let targetId: string | null = null;
+
+      if (!booking.space) {
+        toast.error("Missing ID for review");
+        return;
+      }
+      
+      targetId = booking.space;
+
+      if (booking.status !== "completed") {
+        toast.error("You can only review completed bookings.");
+        return;
+      }
+
+      // testing
+      if (!user?.user_id) {
+        toast.error("Missing User ID for review")
+        return;
+      }
+
+      console.log("Review submit payload:", {
+        booking: bookingId,
+        target_type: "space",
+        target_id: targetId,
+        rating,
+        comment: reviewText,
+        author: user.user_id,
+
+      });
+
       try {
         await api.post("/reviews/", {
           booking: bookingId,
-          author: user?.user_id,
           target_type: "space",
-          target_id: booking.space?.id,
+          target_id: targetId,
           rating,
           comment: reviewText,
         });
@@ -112,8 +165,17 @@ export default function BookingsPage() {
        setReviewTarget(null);
        setReviewText("");
        setRating(0);
-      } catch (error) {
-        console.error("Review error:", error);
+      } catch (error: any) {
+        console.error("❌ Full error object:", error);
+
+        if (error.response?.data) {
+          console.error("❌ Backend response:", JSON.stringify(error.response.data, null, 2));
+        } else if (error.message) {
+          console.error("❌ Error message:", error.message);
+        } else {
+          console.error("❌ Unknown error:", error);
+        }
+
         toast.error("Failed to submit review");
       }
     };

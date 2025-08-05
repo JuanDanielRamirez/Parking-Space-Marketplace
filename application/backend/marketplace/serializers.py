@@ -159,31 +159,31 @@ class PaymentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ('payment_id', 'user', 'created_at', 'refunded_at', 'transaction_ref', 'amount')
         
-class ReviewSerializer(serializers.ModelSerializer):
-    author = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.all(),
-        default=serializers.CurrentUserDefault(),
-        write_only=True
-    )
-    class Meta:
-        model = Review
-        fields = (
-            'review_id', 'author', 'booking', 'target_type', 'target_id',
-            'rating', 'comment', 'created_at', 'is_visible'
-        )
-        read_only_fields = ('review_id', 'created_at', 'is_visible')
+# class ReviewSerializer(serializers.ModelSerializer):
+#     author = serializers.PrimaryKeyRelatedField(
+#         queryset=User.objects.all(),
+#         default=serializers.CurrentUserDefault(),
+#         write_only=True
+#     )
+#     class Meta:
+#         model = Review
+#         fields = (
+#             'review_id', 'author', 'booking', 'target_type', 'target_id',
+#             'rating', 'comment', 'created_at', 'is_visible'
+#         )
+#         read_only_fields = ('review_id', 'created_at', 'is_visible')
 
-    def validate(self, data):
-        if not (1 <= data['rating'] <= 5):
-            raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
+#     def validate(self, data):
+#         if not (1 <= data['rating'] <= 5):
+#             raise serializers.ValidationError({"rating": "Rating must be between 1 and 5."})
         
-        requesting_user = data['author']
+#         requesting_user = data['author']
         
         
-        booking = data.get('booking')
-        if not booking or booking.renter != requesting_user or booking.status != 'completed':
-            raise serializers.ValidationError({"author": "You can only review parking spaces for completed bookings you made."})
-        return data
+#         booking = data.get('booking')
+#         if not booking or booking.renter != requesting_user or booking.status != 'completed':
+#             raise serializers.ValidationError({"author": "You can only review parking spaces for completed bookings you made."})
+#         return data
 
     
 
@@ -256,4 +256,6 @@ class NotificationSerializer(serializers.ModelSerializer):
 class ReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = '_all_'
+        fields = '__all__'
+        read_only_fields = ['author']
+
