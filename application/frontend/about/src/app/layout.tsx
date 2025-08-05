@@ -1,4 +1,4 @@
-import type { Metadata } from "next"; //FIX NOTIFICATION WIDGET SO TIT IS VISIBLE
+import type { Metadata } from "next"; //FIX NOTIFICATION WIDGET SO IT IS VISIBLE
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -85,12 +85,12 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a
+                    {/* <a
                       href="/pricing"
                       className="hover:text-blue-600 transition-colors duration-200"
                     >
                       Pricing
-                    </a>
+                    </a> */}
                   </li>
                 </ul>
               </div>
@@ -106,7 +106,7 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a
+                    <a //link to service request
                       href="/support"
                       className="hover:text-blue-600 transition-colors duration-200"
                     >

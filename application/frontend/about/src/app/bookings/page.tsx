@@ -46,19 +46,19 @@ export default function BookingsPage() {
   const [payLoadingId, setPayLoadingId] = useState<string | null>(null);
   const [paymentSuccess, setPaymentSuccess] = useState("");
 
-  useEffect(() => {
-    // API connection for redirecting to login if user is not authenticated
-    if (!isLoading && !user) router.push("/login");
-    async function fetchBookings() {
-      setLoading(true);
-      try {
-        const res = await api.get(`/bookings/`); // Fetch bookings from API
-        setBookings(res.data);
-      } catch {
-        setBookings([]);
-      }
-      setLoading(false);
+  async function fetchBookings() {
+    setLoading(true);
+    try {
+      const res = await api.get(`/bookings/`); // Fetch bookings from API
+      setBookings(res.data);
+    } catch {
+      setBookings([]);
     }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    if (!isLoading && !user) router.push("/login");
     if (user) fetchBookings();
   }, [user, isLoading, router, api]);
 
@@ -101,12 +101,11 @@ export default function BookingsPage() {
     }
   }
 
-  // Fetch messages for a booking
   async function openMessages(b: Booking) {
     setMessageTarget(b);
     setMessageLoading(true);
     try {
-      const res = await api.get(`/messages/?booking=${b.booking_id}`); // API connection for fetching messages
+      const res = await api.get(`/messages/?booking=${b.booking_id}`);
       setMessages(res.data);
     } catch {
       setMessages([]);
@@ -118,15 +117,13 @@ export default function BookingsPage() {
     setMessageLoading(true);
     try {
       await api.post(`/messages/`, {
-        // API connection for sending a message
         booking: messageTarget.booking_id,
         sender: user?.email,
         text: newMessage,
       });
-      // Refresh messages
       const res = await api.get(
         `/messages/?booking=${messageTarget.booking_id}`,
-      ); // API connection for fetching messages
+      ); 
       setMessages(res.data);
       setNewMessage("");
     } catch {}
@@ -143,10 +140,8 @@ export default function BookingsPage() {
         "Attempting to post to /payments/ with bookingId:",
         bookingId,
       );
-      await api.post(`/payments/`, {
-        booking: bookingId,
-        user: user?.user_id,
-      });
+      await api.post(`/payments/`, { booking: bookingId, user: user?.user_id });
+      await fetchBookings(); // <-- refetch from backend
       console.log("Payment API call successful!");
       setPaymentSuccess("Payment successful!");
       setBookings((bks) =>
@@ -173,7 +168,35 @@ export default function BookingsPage() {
     }
   }
 
-  const getStatusColor = (status: string) => {
+  function getCombinedStatus(booking: Booking) {
+    if (booking.status === "pending") {
+      return { label: "Pending", color: "bg-yellow-100 text-yellow-800" };
+    }
+    if (booking.status === "confirmed") {
+      return { label: "Confirmed", color: "bg-emerald-100 text-emerald-800" };
+    }
+    if (booking.status === "no-show") {
+      return { label: "No-Show", color: "bg-red-100 text-red-800" };
+    }
+    if (booking.status === "active") {
+      if (booking.payment_status === "paid") {
+        return { label: "Active (Paid)", color: "bg-blue-100 text-blue-800" };
+      }
+      if (booking.payment_status === "pending") {
+        return { label: "Active (Payment Pending)", color: "bg-yellow-100 text-yellow-800" };
+      }
+      return { label: "Active", color: "bg-blue-100 text-blue-800" };
+    }
+    if (booking.status === "completed") {
+      if (booking.payment_status === "paid") {
+        return { label: "Completed", color: "bg-slate-100 text-slate-800" };
+      }
+      return { label: "Completed (Unpaid)", color: "bg-red-100 text-red-800" };
+    }
+    return { label: booking.status, color: "bg-slate-100 text-slate-800" };
+  }
+
+  const getStatusColor = (status: string, ) => {
     switch (status) {
       case "confirmed":
         return "bg-emerald-100 text-emerald-800";
@@ -261,9 +284,9 @@ export default function BookingsPage() {
                   </div>
                   <div className="flex items-center mt-2 space-x-4">
                     <span
-                      className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(booking.status)}`}
+                      className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getCombinedStatus(booking).color}`}
                     >
-                      {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                      {getCombinedStatus(booking).label}
                     </span>
                   </div>
                 </div>
@@ -274,17 +297,29 @@ export default function BookingsPage() {
                   <div className="mt-1 text-slate-700">
                     Payment:{" "}
                     <span className="font-semibold">
-                      {booking.payment_status || "unpaid"}
+                      {booking.payment_status === "paid"
+                        ? "paid"
+                        : booking.payment_status === "pending"
+                        ? "pending"
+                        : booking.payment_status === "failed"
+                        ? "failed"
+                        : booking.payment_status === "refunded"
+                        ? "refunded"
+                        : booking.payment_status === "disputed"
+                        ? "disputed"
+                        : booking.payment_status === "in_progress"
+                        ? "in progress"
+                        : booking.payment_status
+                        ? "paid"
+                        : "unpaid"}
                     </span>
                     {booking.payment_status !== "paid" && (
                       <button
-                        className="ml-2 px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-medium shadow hover:from-blue-700 hover:to-purple-700 transition"
+                        className="ml-2 px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-medium shadow"
                         onClick={() => handlePay(booking.booking_id)}
                         disabled={payLoadingId === booking.booking_id}
                       >
-                        {payLoadingId === booking.booking_id
-                          ? "Paying..."
-                          : "Pay"}
+                        {payLoadingId === booking.booking_id ? "Paying..." : "Pay"}
                       </button>
                     )}
                     {paymentSuccess && payLoadingId === booking.booking_id && (
@@ -312,7 +347,7 @@ export default function BookingsPage() {
                   <button className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 transition">
                     View Details
                   </button>
-                  {booking.status === "completed" && (     //add other statuses later!
+                  {booking.status === "pending" && (
                     <button
                       className="px-4 py-2 border border-red-200 text-red-600 rounded-xl hover:bg-red-50 transition"
                       disabled={cancelLoadingId === booking.booking_id}
