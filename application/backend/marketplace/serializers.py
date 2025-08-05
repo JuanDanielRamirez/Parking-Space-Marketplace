@@ -1,5 +1,6 @@
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import serializers
+from .models import Review
 
 from . import admin
 
@@ -186,13 +187,14 @@ class ReviewSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"author": "You can only review parking spaces for completed bookings you made."})
         return data
 
-        # if not Booking.objects.filter(
-        #     renter=requesting_user, 
-        #     space=data['parking_space'],
-        #     status='completed'
-        # ).exists():
-        #     raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
-        # return data
+    
+
+      #      renter=requesting_user, 
+      #       space=data['parking_space'],
+      #       status='completed'
+      #  ).exists():
+      #      raise serializers.ValidationError({"user": "You can only review parking spaces for completed bookings."})
+      #   return data
 
 
 class AdminActionSerializer(serializers.ModelSerializer):
@@ -252,3 +254,8 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
         fields = ('notification_id', 'user', 'user_email', 'type', 'content', 'is_read', 'sent_at')
         read_only_fields = ('notification_id', 'user', 'user_email', 'sent_at', 'is_read')
+
+class ReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = '_all_'
