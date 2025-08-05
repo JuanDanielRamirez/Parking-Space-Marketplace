@@ -354,6 +354,8 @@ class ReviewViewSet(viewsets.ModelViewSet):
             return Review.objects.filter(is_visible=True) 
         return super().get_queryset()
 
+#Try api_view right here Juliana!
+
 
 class AdminActionViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = AdminAction.objects.all()
@@ -472,10 +474,10 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     
         return Response(serializer.data)
 
-@api_view(['POST'])
-def create_review(request):
-    serializer = ReviewSerializer(data=request.data)
-    if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+# @api_view(['POST'])       This is inside of the NotificationView. Try it on line 357 instead.
+# def create_review(request):
+#     serializer = ReviewSerializer(data=request.data)
+#     if serializer.is_valid():
+#         serializer.save()
+#         return Response(serializer.data, status=status.HTTP_201_CREATED)
+#     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
