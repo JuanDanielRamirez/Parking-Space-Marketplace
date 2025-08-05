@@ -73,7 +73,7 @@ export default function FloatingChat() {
       {/* Floating button */}
       {!open && (
         <button
-          className="fixed bottom-6 right-6 z-50 bg-blue-600 text-white rounded-full p-4 shadow-xl hover:bg-blue-700 transition"
+          className="fixed bottom-20 right-6 z-[9999] bg-blue-600 text-white rounded-full p-4 shadow-xl hover:bg-blue-700 transition"
           onClick={() => setOpen(true)}
           aria-label="Open chat"
         >
@@ -82,8 +82,18 @@ export default function FloatingChat() {
       )}
       {open && (
         <div
-          className="fixed bottom-6 right-6 z-50 w-full max-w-sm sm:max-w-md md:max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col"
-          style={{ minHeight: 400, maxHeight: "70vh" }}
+          className="
+      fixed bottom-4 right-2 z-[9999]
+      w-[95vw] max-w-sm
+      sm:right-6 sm:bottom-32 sm:max-w-md
+      md:max-w-lg
+      bg-white rounded-2xl shadow-2xl flex flex-col
+    "
+          style={{
+            minHeight: 320,
+            maxHeight: "80vh",
+            height: "calc(100vh - 2rem)",
+          }}
         >
           <div className="flex justify-between items-center p-2 border-b bg-blue-600 rounded-t-2xl">
             <span className="text-white font-semibold flex items-center gap-2">
@@ -123,20 +133,18 @@ export default function FloatingChat() {
               </select>
             </div>
           )}
-          <div className="flex-1 flex flex-col h-full">
-            <div className="flex-1 flex flex-col h-full overflow-hidden">
-              {chatMode === "user" && (
-                <div className="p-2 border-t bg-white">
-                  <button
-                    className="bg-red-600 text-white w-full p-2 rounded hover:bg-red-700"
-                    onClick={handlingAdminAction}
-                  >
-                    Block and Report
-                  </button>
-                </div>
-              )}
-            </div>
+          <div className="flex-1 flex flex-col h-full overflow-y-auto">
             <ChatBox recipientId={recipientId} wsRoomId={wsRoomId} />
+            {chatMode === "user" && (
+              <div className="p-2 border-t bg-white">
+                <button
+                  className="bg-red-600 text-white w-full p-2 rounded hover:bg-red-700"
+                  onClick={handlingAdminAction}
+                >
+                  Block and Report
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

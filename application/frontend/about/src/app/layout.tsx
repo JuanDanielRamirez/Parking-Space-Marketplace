@@ -1,4 +1,4 @@
-import type { Metadata } from "next"; //FIX NOTIFICATION WIDGET SO TIT IS VISIBLE
+import type { Metadata } from "next"; //FIX NOTIFICATION WIDGET SO IT IS VISIBLE
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -31,27 +31,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="scroll-smooth">
       <body className={`${inter.variable} ${sfPro.variable} antialiased`}>
         <AuthProvider>
           <QueryProvider>
             <APIProvider>
-              <Navigation />  
+              <Navigation />
               <main className="min-h-screen">{children}</main>
-              {/* Floating chat and notification buttons TODO: Move chat widget to a more visible position */}
-              <FloatingChat />  {/*FIXME: This is always rendered, always visible */}
-              {/* <- This is always rendered, always visible */}
+              {/* Floating Notification (above) */}
               <FloatingNotification />
+              {/* Floating Chat (below) */}
+              <FloatingChat />
             </APIProvider>
           </QueryProvider>
         </AuthProvider>
-
-      <ToastContainer aria-label="notification" />
-
+        <ToastContainer aria-label="notification" />
         <footer className="bg-gradient-to-r from-slate-50 via-white to-slate-50 border-t border-gray-200">
           <div className="max-w-7xl mx-auto px-6 py-12">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -90,12 +86,12 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a
+                    {/* <a
                       href="/pricing"
                       className="hover:text-blue-600 transition-colors duration-200"
                     >
                       Pricing
-                    </a>
+                    </a> */}
                   </li>
                 </ul>
               </div>
@@ -111,7 +107,7 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a
+                    <a //link to service request
                       href="/support"
                       className="hover:text-blue-600 transition-colors duration-200"
                     >

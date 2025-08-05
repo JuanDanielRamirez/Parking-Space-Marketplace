@@ -1,11 +1,11 @@
 import uuid
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin, get_user_model
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-class UserManager(BaseUserManager):
+class UserManager(BaseUserManager):    #Lines 8-61 is the 'User Model'. No need to import it.
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError('Email is required')
@@ -22,7 +22,7 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault('is_staff', True)
         return self.create_user(email, password, **extra_fields)
 
-class User(AbstractBaseUser, PermissionsMixin):
+class User(AbstractBaseUser, PermissionsMixin):  #This is included in the User M
     user_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(unique=True, db_index=True)
     first_name = models.CharField(max_length=100)
@@ -119,9 +119,6 @@ class Booking(models.Model):
     def duration_hours(self):
 
 
-        """Calculate the duration of the booking in hours"""
-
-
         if self.start_time and self.end_time:
             
 
@@ -170,7 +167,7 @@ class Payment(models.Model):
     amount = models.DecimalField(max_digits=8, decimal_places=2)
     status = models.CharField(
         max_length=12,
-        choices=[('pending','Pending'),('succeeded','Succeeded'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
+        choices=[('pending','Pending'),('completed','Completed'),('failed','Failed'),('refunded','Refunded'),('disputed','Disputed')],
         db_index=True,
         default='pending'
     )
@@ -190,7 +187,7 @@ class Payment(models.Model):
 
 @receiver(post_save, sender=Payment)
 def update_booking_payment_status(sender, instance, created, **kwargs):
-    if created and instance.status == 'succeeded':
+    if created and instance.status == 'completed':
         booking = instance.booking
         if booking.payment_status != 'paid':
             booking.payment_status = 'paid'
@@ -198,6 +195,7 @@ def update_booking_payment_status(sender, instance, created, **kwargs):
 
 class Message(models.Model):
     message_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    room_id = models.ForeignKey('Rooms', on_delete=models.CASCADE, related_name='messages')
     sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True)
@@ -215,6 +213,50 @@ class Message(models.Model):
             models.Index(fields=['recipient']),
             models.Index(fields=['sent_at']),
         ]
+        
+class Rooms(models.Model):
+    room_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    room_owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='owned_rooms')
+    room_name = models.CharField(max_length=100, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['room_name']),
+            models.Index(fields=['room_owner']),
+        ]
+
+    def __str__(self):
+        return f"Room {self.room_name} owned by {self.room_owner.email}"
+
+@receiver(post_save, sender=Rooms)
+def create_chat_room(sender, instance, created, **kwargs):
+    if created:
+        room = Rooms.objects.create(
+            room_owner=instance.room_owner,
+            room_name=f"Chat Room between {instance.room_owner.email} and {instance.user2.email}"
+        )
+        
+class RoomMembers(models.Model):
+    room_id = models.ForeignKey(Rooms, on_delete=models.CASCADE, related_name='members')
+    user_id = models.ForeignKey(User, on_delete=models.CASCADE, related_name='room_members')
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('room_id', 'user_id')
+        indexes = [
+            models.Index(fields=['room_id']),
+            models.Index(fields=['user_id']),
+        ]
+
+    def __str__(self):
+        return f"{self.user_id.email} in {self.room_id.room_name}"
+
+@receiver(post_save, sender=RoomMembers)
+def create_room_member(sender, instance, created, **kwargs):
+    if created:
+        instance.room_id.members.add(instance.user_id)
 
 class Review(models.Model):
     review_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -317,17 +359,3 @@ class Notification(models.Model):
             models.Index(fields=['type']),
             models.Index(fields=['is_read']),
         ]
-
-User = get_user_model()
-
-class Review(models.Model):
-    booking = models.ForeignKey('Booking', on_delete=models.CASCADE, related_name='reviews')
-    author = models.ForeignKey(User, on_delete=models.CASCADE)
-    target_type = models.CharField(max_length=50)
-    target_id = models.IntegerField()
-    rating = models.PositiveIntegerField()
-    comment = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f'Review by {self.author.email} on {self.target_type} {self.target_id}'
