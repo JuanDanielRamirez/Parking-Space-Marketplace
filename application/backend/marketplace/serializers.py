@@ -160,7 +160,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ('payment_id', 'user', 'created_at', 'refunded_at', 'transaction_ref', 'amount')
         
-class ReviewSerializer(serializers.ModelSerializer):
+class ReviewSerializer(serializers.ModelSerializer):  #This is the ReviewSerializer (lines 163-187). Please don't make two of them
     author = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         default=serializers.CurrentUserDefault(),
@@ -254,7 +254,3 @@ class NotificationSerializer(serializers.ModelSerializer):
         fields = ('notification_id', 'user', 'user_email', 'type', 'content', 'is_read', 'sent_at')
         read_only_fields = ('notification_id', 'user', 'user_email', 'sent_at', 'is_read')
 
-class ReviewSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Review
-        fields = '_all_'
