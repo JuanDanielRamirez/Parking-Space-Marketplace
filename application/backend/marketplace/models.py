@@ -233,7 +233,6 @@ class Rooms(models.Model):
 @receiver(post_save, sender=Rooms)
 def create_chat_room(sender, instance, created, **kwargs):
     if created:
-        # Create a chat room for the two users
         room = Rooms.objects.create(
             room_owner=instance.room_owner,
             room_name=f"Chat Room between {instance.room_owner.email} and {instance.user2.email}"
@@ -257,7 +256,6 @@ class RoomMembers(models.Model):
 @receiver(post_save, sender=RoomMembers)
 def create_room_member(sender, instance, created, **kwargs):
     if created:
-        # Add the user to the room's member list
         instance.room_id.members.add(instance.user_id)
 
 class Review(models.Model):
