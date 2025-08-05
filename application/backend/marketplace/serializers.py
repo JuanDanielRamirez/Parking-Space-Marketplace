@@ -1,6 +1,5 @@
 from rest_framework.exceptions import PermissionDenied
 from rest_framework import serializers
-from .models import Review
 
 from . import admin
 
